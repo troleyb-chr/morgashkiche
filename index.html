@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MorgashkiCHE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#14161b;color:#f1f3f5;font-family:-apple-system,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;background:#1c1f26;display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#16181e}
+.brand{font-weight:800;font-size:16px;color:#ef4444}.brand span{color:#fff}
+.pause{background:#2b303b;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:14px}
+canvas{display:block;width:100%;height:240px;background:#232730}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 6px;background:#22262f;border-top:1px solid #2f3542;border-bottom:1px solid #2f3542}
+.sl{font-size:12px;color:#a6adbb}.sv{font-size:18px;font-weight:700;margin-top:2px}
+.ctrl-area{padding:12px;display:flex;flex-direction:column;gap:8px}
+.sel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;background:#2a2f3a;color:#fff;border:1px solid #3f4656;border-radius:10px;padding:8px;font-size:13px;font-weight:600}
+.banner{background:#2a2f3a;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.b{border:none;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:700;background:#2c313d;color:#f1f3f5}
+button.b.on{background:#bde0fe;color:#102a43}
+button.b.high{background:#60a5fa;color:#0b192c}
+button.b.warn{background:#fbbf24;color:#1f1600}
+button.b.poles{background:#f87171;color:#2b0909}
+button.b.horn{background:#dc2626;color:#fff}
+button.b.rst{background:#252933;color:#9aa1b0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">Morgashki<span>CHE</span></div>
+    <button class="pause" id="pauseBtn">⏸</button>
+  </div>
+  <canvas id="c" width="440" height="240"></canvas>
+  <div class="stats">
+    <div><div class="sl">Свет и сигнал</div><div class="sv" id="stLight">Выкл</div></div>
+    <div><div class="sl">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
+    <div><div class="sl">Приветствия</div><div class="sv" id="stGreet">0</div></div>
+  </div>
+  <div class="ctrl-area">
+    <div class="sel-row">
+      <select id="selTrolley"></select>
+      <select id="selRoute"></select>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="row3">
+      <button class="b on" id="bOff">Выкл. фары</button>
+      <button class="b" id="bLow">Ближний</button>
+      <button class="b" id="bHigh">Дальний</button>
+    </div>
+    <div class="row2">
+      <button class="b" id="bFlash">⚡ Моргнуть</button>
+      <button class="b horn" id="bHorn">📯 Гудок</button>
+    </div>
+    <div class="row2">
+      <button class="b" id="bHaz">⚠️ Аварийка</button>
+      <button class="b" id="bPoles">🔌 Снять штанги</button>
+    </div>
+    <button class="b rst" id="bReset">↻ Сбросить всё</button>
+  </div>
+</div>
+<script>
+var ROUTES=[
+  {id:"1",name:"1 • Університет – Ясська",t:"1 Університет-Ясська"},
+  {id:"2",name:"2 • Університет – Гравітон",t:"2 Університет-Гравіт"},
+  {id:"3",name:"3 • Уч. №15 – Дріжджзавод",t:"3 Уч.15-Дріжджзав."},
+  {id:"4",name:"4 • Університет – Музей",t:"4 Університет-Музей"},
+  {id:"5",name:"5 • Півд.-Кільц. – Калинівський",t:"5 Півд.-Кільц.-Ринок"},
+  {id:"6",name:"6 • Соборна – Уч. №15",t:"6 Соборна-Уч.№15"},
+  {id:"8",name:"8 • Університет – Півд.-Кільц.",t:"8 Університет-Півд."}
+];
+var TROLLEYS=[
+  {num:"208",model:"Škoda 9Tr Ретро",r:"3",top:"#f3ebd3",bot:"#b91c1c",art:0,flags:1,emb:0,txt:"ЕКСКУРСІЙНИЙ"},
+  {num:"294",model:"Škoda 14Tr",r:"3",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:0},
+  {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",art:0,flags:0,emb:0},
+  {num:"345",model:"Hess / Volvo",r:"8",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
+  {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:1},
+  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"394",model:"Гармошка 394",r:"6",top:"#34d399",bot:"#dc2626",art:1,flags:0,emb:0},
+  {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0}
+];
+var st={idx:0,route:"3",light:"off",flash:0,haz:0,poles:0,pProg:0,paused:0,spot:0,greet:0,road:0,spark:0,w1:0,w2:0,f1:0,f2:0,cd:0};
+var cv=document.getElementById("c"),ctx=cv.getContext("2d");
+var selT=document.getElementById("selTrolley"),selR=document.getElementById("selRoute");
+var banner=document.getElementById("banner"),stLight=document.getElementById("stLight"),stSpot=document.getElementById("stSpot"),stGreet=document.getElementById("stGreet");
+var bOff=document.getElementById("bOff"),bLow=document.getElementById("bLow"),bHigh=document.getElementById("bHigh");
+var bFlash=document.getElementById("bFlash"),bHorn=document.getElementById("bHorn"),bHaz=document.getElementById("bHaz"),bPoles=document.getElementById("bPoles"),bReset=document.getElementById("bReset"),pauseBtn=document.getElementById("pauseBtn");
+
+var ac=null;
+function audio(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==="suspended")ac.resume();return ac;}
+function horn(){var a=audio();if(!a)return;var n=a.currentTime;[340,425].forEach(function(f){var o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(0.001,n);g.gain.exponentialRampToValueAtTime(0.1,n+0.04);g.gain.exponentialRampToValueAtTime(0.001,n+0.42);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+0.43);});}
+function beep(f){var a=audio();if(!a)return;var n=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(0.05,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.03);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+0.035);}
+
+function getR(){for(var i=0;i<ROUTES.length;i++)if(ROUTES[i].id===st.route)return ROUTES[i];return ROUTES[0];}
+function ui(){
+  var t=TROLLEYS[st.idx],r=getR();
+  selT.value=st.idx; selR.value=st.route;
+  banner.textContent=t.model+" • № "+t.num+" • маршрут "+r.id;
+  bOff.className="b"+(st.light==="off"?" on":"");
+  bLow.className="b"+(st.light==="low"?" on":"");
+  bHigh.className="b"+(st.light==="high"?" high":"");
+  stLight.textContent=st.flash>0?"Моргание":(st.light==="off"?"Выкл":(st.light==="low"?"Ближний":"Дальний"));
+  bHaz.className="b"+(st.haz?" warn":"");
+  bPoles.className="b"+(st.poles?" poles":"");
+  bPoles.textContent=st.poles?"🔌 Поднять штанги":"🔌 Снять штанги";
+  stSpot.textContent=st.spot; stGreet.textContent=st.greet;
+  pauseBtn.textContent=st.paused?"▶":"⏸";
+}
+function react(isG){if(st.cd<=0){st.w1=1.2;st.w2=1.2;st.f1=0.3;st.f2=0.3;st.cd=1.1;st.spot+=1;if(isG)st.greet+=1;beep(1150);ui();}}
+
+TROLLEYS.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent="№ "+t.num+" ("+t.model.split(" ")[0]+")";selT.appendChild(o);});
+ROUTES.forEach(function(r){var o=document.createElement("option");o.value=r.id;o.textContent=r.name;selR.appendChild(o);});
+
+selT.onchange=function(e){st.idx=Number(e.target.value);st.route=TROLLEYS[st.idx].r;ui();};
+selR.onchange=function(e){st.route=e.target.value;ui();};
+bOff.onclick=function(){st.light="off";beep(500);ui();};
+bLow.onclick=function(){st.light="low";beep(650);react(0);ui();};
+bHigh.onclick=function(){st.light="high";beep(800);react(0);ui();};
+bFlash.onclick=function(){st.flash=0.45;beep(950);react(1);ui();};
+bHorn.onclick=function(){horn();react(1);};
+bHaz.onclick=function(){st.haz=st.haz?0:1;beep(600);if(st.haz)react(1);ui();};
+bPoles.onclick=function(){st.poles=st.poles?0:1;st.spark=0.35;beep(420);react(0);ui();};
+pauseBtn.onclick=function(){st.paused=st.paused?0:1;ui();};
+bReset.onclick=function(){st.light="off";st.flash=0;st.haz=0;st.poles=0;st.spot=0;st.greet=0;ui();};
+
+function drawScene(sec){
+  var w=cv.width,h=cv.height,t=TROLLEYS[st.idx],r=getR();
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#475569";ctx.fillRect(0,0,w,140);
+  ctx.fillStyle="#4d6b53";
+  ctx.beginPath();ctx.arc(70,95,52,0,6.28);ctx.arc(165,90,58,0,6.28);ctx.arc(290,92,55,0,6.28);ctx.arc(385,96,50,0,6.28);ctx.fill();
+  ctx.fillStyle="#6e473b";ctx.fillRect(16,72,105,68);
+  ctx.fillStyle="#1e293b";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
+  ctx.fillStyle="#525866";ctx.fillRect(0,140,w,14);
+  ctx.fillStyle="#333842";ctx.fillRect(0,154,w,h-154);
+  ctx.fillStyle="#cbd5e1";
+  var sh=st.road%56;
+  for(var x=-sh;x<w;x+=56)ctx.fillRect(x,202,24,3);
+
+  // Споттеры
+  function spotter(sx,dir,col,wv,fl){
+    ctx.fillStyle=col;ctx.fillRect(sx-7,174,14,15);
+    ctx.fillStyle="#111827";ctx.fillRect(sx-5,189,4,12);ctx.fillRect(sx+1,189,4,12);
+    ctx.fillStyle="#fbd38d";ctx.beginPath();ctx.arc(sx,168,5,0,6.28);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,178);ctx.lineTo(sx+dir*9,wv>0?164:177);ctx.stroke();
+    ctx.fillStyle="#0f172a";ctx.fillRect(sx+(dir>0?6:-12),172,6,5);
+    if(fl>0){ctx.fillStyle="rgba(255,255,210,0.7)";ctx.beginPath();ctx.arc(sx+dir*9,174,16,0,6.28);ctx.fill();}
+  }
+  spotter(44,1,"#3b82f6",st.w1,st.f1);
+  spotter(396,-1,"#f97316",st.w2,st.f2);
+
+  // Троллейбус
+  var by=st.paused?0:Math.sin(sec*14)*1.1;
+  var fx=112,fy=70+by,fw=104,fh=114;
+  var sx2=fx+fw-3,ex2=t.art?366:324;
+
+  // Борт
+  ctx.fillStyle=t.top;ctx.fillRect(sx2,fy+4,ex2-sx2,50);
+  ctx.fillStyle=t.bot;ctx.fillRect(sx2,fy+54,ex2-sx2,50);
+  ctx.fillStyle="#1e242b";
+  var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
+  for(var i=0;i<wc;i++)ctx.fillRect(sx2+6+i*sw,fy+12,sw-5,30);
+  if(t.art){ctx.fillStyle="#27272a";ctx.fillRect(sx2+(ex2-sx2)*0.5,fy+6,12,96);}
+  ctx.fillStyle="#111317";
+  [234,302].concat(t.art?[346]:[]).forEach(function(wx){ctx.beginPath();ctx.arc(wx,fy+106,12,0,6.28);ctx.fill();ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,fy+106,5,0,6.28);ctx.fill();ctx.fillStyle="#111317";});
+
+  // Штанги
+  var p=st.pProg;
+  var t1x=245+(295-245)*p,t1y=23+(fy+8-23)*p;
+  var t2x=265+(310-265)*p,t2y=31+(fy+10-31)*p;
+  ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(fx+68,fy-2);ctx.lineTo(t1x,t1y);ctx.moveTo(fx+84,fy-1);ctx.lineTo(t2x,t2y);ctx.stroke();
+  if(st.spark>0&&p<0.25){ctx.fillStyle="#67e8f9";ctx.beginPath();ctx.arc(t1x,t1y,8,0,6.28);ctx.arc(t2x,t2y,8,0,6.28);ctx.fill();}
+
+  // Флажки №208
+  if(t.flags){
+    [fx+28,fx+44].forEach(function(flx){
+      ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(flx,fy);ctx.lineTo(flx-2,fy-13);ctx.stroke();
+      ctx.fillStyle="#2563eb";ctx.fillRect(flx-12,fy-13,10,4);
+      ctx.fillStyle="#facc15";ctx.fillRect(flx-12,fy-9,10,4);
+    });
+  }
+
+  // Маска
+  ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
+  ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
+  ctx.fillStyle="#111317";ctx.fillRect(fx+8,fy+6,fw-16,15);
+  ctx.fillStyle=t.txt?"#f8fafc":"#fbbf24";ctx.font="bold 9px monospace";ctx.textAlign="center";
+  ctx.fillText((t.txt||r.t).slice(0,18),fx+fw/2,fy+16.5);
+
+  ctx.fillStyle="#1f2937";ctx.fillRect(fx+8,fy+24,fw-16,40);
+  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+50,5.5,0,6.28);ctx.fill();
+  ctx.fillStyle="#fef08a";ctx.fillRect(fx+11,fy+47,14,14);
+  ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.fillText(r.id,fx+18,fy+58);
+
+  ctx.fillStyle="#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";ctx.fillText(t.num,fx+12,fy+80);
+  if(t.emb){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+52,fy+84);ctx.lineTo(fx+36,fy+93);ctx.lineTo(fx+52,fy+100);ctx.lineTo(fx+68,fy+93);ctx.closePath();ctx.fill();}
+
+  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
+  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,16,6);ctx.fillRect(fx+fw-24,fy+fh-2,16,6);
+
+  // Свет и аварийка
+  var al=st.flash>0?"high":st.light;
+  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
+  if(al!=="off"){
+    var bl=al==="high"?58:34,bs=al==="high"?24:15;
+    ctx.fillStyle=al==="high"?"rgba(255,250,210,0.45)":"rgba(255,250,210,0.28)";
+    [lx,rx].forEach(function(hx){ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();});
+  }
+  ctx.fillStyle=al!=="off"?"#fef9c3":"#94a3b8";
+  ctx.beginPath();ctx.arc(lx,hy,5.5,0,6.28);ctx.arc(rx,hy,5.5,0,6.28);ctx.fill();
+
+  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
+  ctx.fillStyle=bon?"#fb923c":"#7c2d12";
+  ctx.fillRect(fx+4,fy+90,6,8);ctx.fillRect(fx+fw-10,fy+90,6,8);
+}
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
+  if(!st.paused){
+    st.road+=(st.poles?24:75)*dt;
+    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
+    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
+    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
+    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
+    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
+    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
+  }
+  drawScene(sec);
+  requestAnimationFrame(frame);
+}
+ui();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
