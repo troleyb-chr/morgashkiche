@@ -11,8 +11,8 @@ body{background:#14161b;color:#f1f3f5;font-family:-apple-system,sans-serif;displ
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#16181e}
 .brand{font-weight:800;font-size:16px;color:#ef4444}.brand span{color:#fff}
 .top-right{display:flex;align-items:center;gap:6px}
-.icon-top{background:#2b303b;color:#fff;border:none;border-radius:999px;height:34px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
-.pause{background:#2b303b;color:#fff;border:none;border-radius:999px;height:34px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
+.icon-top,.pause,.lang-btn{background:#2b303b;color:#fff;border:none;border-radius:999px;height:34px;padding:0 11px;font-size:12px;font-weight:700;cursor:pointer}
+.lang-btn{background:#333947;color:#fbbf24;border:1px solid #475063}
 canvas{display:block;width:100%;height:240px;background:#232730}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 6px;background:#22262f;border-top:1px solid #2f3542;border-bottom:1px solid #2f3542}
 .sl{font-size:12px;color:#a6adbb}.sv{font-size:18px;font-weight:700;margin-top:2px}
@@ -48,15 +48,16 @@ input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
   <div class="top">
     <div class="brand">Morgashki<span>CHE</span></div>
     <div class="top-right">
+      <button class="lang-btn" id="langBtn">UA</button>
       <button class="icon-top" id="sndBtn">Звук</button>
       <button class="pause" id="pauseBtn">Пауза</button>
     </div>
   </div>
   <canvas id="c" width="440" height="240"></canvas>
   <div class="stats">
-    <div><div class="sl">Свет и сигнал</div><div class="sv" id="stLight">Выкл</div></div>
-    <div><div class="sl">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
-    <div><div class="sl">Приветствия</div><div class="sv" id="stGreet">0</div></div>
+    <div><div class="sl" id="lblLight">Свет и сигнал</div><div class="sv" id="stLight">Выкл</div></div>
+    <div><div class="sl" id="lblSpot">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
+    <div><div class="sl" id="lblGreet">Приветствия</div><div class="sv" id="stGreet">0</div></div>
   </div>
   <div class="ctrl-area">
     <div class="sel-row">
@@ -64,22 +65,9 @@ input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
       <select id="selRoute"></select>
     </div>
     <div class="env-row">
-      <select id="selSeason" title="Время года">
-        <option value="summer">Лето</option>
-        <option value="autumn">Осень</option>
-        <option value="winter">Зима</option>
-        <option value="spring">Весна</option>
-      </select>
-      <select id="selWeather" title="Погода">
-        <option value="clear">Ясно</option>
-        <option value="cloudy">Пасмурно</option>
-        <option value="precip">Осадки</option>
-      </select>
-      <select id="selDaytime" title="Время дня">
-        <option value="day">День</option>
-        <option value="evening">Вечер</option>
-        <option value="night">Ночь</option>
-      </select>
+      <select id="selSeason"></select>
+      <select id="selWeather"></select>
+      <select id="selDaytime"></select>
     </div>
     <div class="banner" id="banner"></div>
     <div class="row3">
@@ -102,25 +90,60 @@ input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
 <div class="modal-bg" id="sndModal">
   <div class="modal">
     <div class="modal-hd">
-      <h3>Настройки звука</h3>
+      <h3 id="modalTitle">Настройки звука</h3>
       <button class="modal-x" id="closeSnd">Закрыть</button>
     </div>
     <div class="vol-item">
-      <div class="vol-lbl"><span>Громкость гудка</span><b id="vHornTxt">100%</b></div>
+      <div class="vol-lbl"><span id="lblVHorn">Громкость гудка</span><b id="vHornTxt">100%</b></div>
       <input type="range" id="vHorn" min="0" max="100" value="100">
     </div>
     <div class="vol-item">
-      <div class="vol-lbl"><span>Реле аварийки</span><b id="vRelayTxt">100%</b></div>
+      <div class="vol-lbl"><span id="lblVRelay">Реле аварийки</span><b id="vRelayTxt">100%</b></div>
       <input type="range" id="vRelay" min="0" max="100" value="100">
     </div>
     <div class="vol-item">
-      <div class="vol-lbl"><span>Искра дуги штанг</span><b id="vSparkTxt">100%</b></div>
+      <div class="vol-lbl"><span id="lblVSpark">Искра дуги штанг</span><b id="vSparkTxt">100%</b></div>
       <input type="range" id="vSpark" min="0" max="100" value="100">
     </div>
   </div>
 </div>
 
 <script>
+var I18N={
+  ru:{
+    snd:"Звук",pause:"Пауза",cont:"Продолжить",
+    lblLight:"Свет и сигнал",lblSpot:"Кадры споттеров",lblGreet:"Приветствия",
+    stOff:"Выкл",stLow:"Ближний",stHigh:"Дальний",stFlash:"Моргание",
+    noRoute:"— Без маршрута —",
+    depoBanner:"Депо (без маршрута)",routeBanner:"маршрут ",
+    bOff:"Выкл. фары",bLow:"Ближний",bHigh:"Дальний",
+    bFlash:"Моргнуть",bHorn:"Гудок",bHaz:"Аварийка",
+    bPolesDown:"Снять штанги",bPolesUp:"Поднять штанги",bReset:"Сбросить всё",
+    modalTitle:"Настройки звука",close:"Закрыть",
+    vHorn:"Громкость гудка",vRelay:"Реле аварийки",vSpark:"Искра дуги штанг",
+    seasons:{summer:"Лето",autumn:"Осень",winter:"Зима",spring:"Весна"},
+    weathers:{clear:"Ясно",cloudy:"Пасмурно",precip:"Осадки"},
+    daytimes:{day:"День",evening:"Вечер",night:"Ночь"},
+    svcDepo:"ДЕПО",svcTech:"ТЕХ-ПОМОЩЬ",depoSign:"ДЕПО ЧТУ"
+  },
+  ua:{
+    snd:"Звук",pause:"Пауза",cont:"Продовжити",
+    lblLight:"Світло та сигнал",lblSpot:"Кадри спотерів",lblGreet:"Вітання",
+    stOff:"Вимк",stLow:"Ближнє",stHigh:"Дальнє",stFlash:"Моргання",
+    noRoute:"— Без маршруту —",
+    depoBanner:"Депо (без маршруту)",routeBanner:"маршрут ",
+    bOff:"Вимк. фари",bLow:"Ближнє",bHigh:"Дальнє",
+    bFlash:"Моргнути",bHorn:"Гудок",bHaz:"Аварійка",
+    bPolesDown:"Зняти штанги",bPolesUp:"Підняти штанги",bReset:"Скинути все",
+    modalTitle:"Налаштування звуку",close:"Закрити",
+    vHorn:"Гучність гудка",vRelay:"Реле аварійки",vSpark:"Іскра дуги штанг",
+    seasons:{summer:"Літо",autumn:"Осінь",winter:"Зима",spring:"Весна"},
+    weathers:{clear:"Ясно",cloudy:"Хмарно",precip:"Опади"},
+    daytimes:{day:"День",evening:"Вечір",night:"Ніч"},
+    svcDepo:"ДЕПО",svcTech:"ТЕХ-ДОПОМОГА",depoSign:"ДЕПО ЧТУ"
+  }
+};
+
 var ROUTES=[
   {id:"1",name:"1 • Університет – Ясська",t:"1 Університет-Ясська"},
   {id:"2",name:"2 • Університет – Гравітон",t:"2 Університет-Гравіт"},
@@ -131,26 +154,28 @@ var ROUTES=[
   {id:"8",name:"8 • Університет – Півд.-Кільц.",t:"8 Університет-Півд."}
 ];
 var TROLLEYS=[
-  {num:"208",model:"Škoda 9Tr Ретро",r:"",top:"#f3ebd3",bot:"#b91c1c",art:0,flags:1,emb:0,txt:"ДЕПО",svc:1,depo:1},
+  {num:"208",model:"Škoda 9Tr Ретро",r:"",top:"#f3ebd3",bot:"#b91c1c",art:0,flags:1,emb:0,txtKey:"svcDepo",svc:1,depo:1,retro:1},
   {num:"294",model:"Škoda 14Tr",r:"3",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:0},
   {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",art:0,flags:0,emb:0},
-  {num:"345",model:"Hess / Volvo",r:"8",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"345",model:"Hess / Volvo",r:"8",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0,modern:1},
+  {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0,modern:1},
   {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
   {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:1},
   {num:"372",model:"Škoda 21Tr",r:"3",top:"#f8fafc",bot:"#166534",stripe:"#22c55e",art:0,flags:0,emb:1,lowFloor:1},
-  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0,modern:1},
   {num:"394",model:"Гармошка 394",r:"6",top:"#34d399",bot:"#dc2626",art:1,flags:0,emb:0},
-  {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"",top:"#2563eb",bot:"#eab308",art:0,flags:0,emb:0,txt:"ТЕХ-ДОПОМОГА",svc:1,depo:1},
+  {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0,modern:1},
+  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0,modern:1},
+  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"",top:"#2563eb",bot:"#eab308",art:0,flags:0,emb:0,txtKey:"svcTech",svc:1,depo:1,retro:1},
   {num:"214",model:"Троллейбус 214",r:"",top:"#f8fafc",bot:"#dc2626",art:0,flags:0,emb:0,txt:"Чернівці",cityCol:"#facc15",svc:1,depo:1},
   {num:"2012",model:"Троллейбус 2012",r:"8",top:"#eab308",bot:"#2563eb",art:0,flags:0,emb:0},
   {num:"358",model:"Гармошка 358",r:"5",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0}
 ];
 
 var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v4_vol")||"{}");
+var savedLang=localStorage.getItem("morgashkiche_lang");
 var st={
+  lang:(savedLang==="ua"||savedLang==="ru")?savedLang:"ru",
   idx:0,route:"",season:"summer",weather:"clear",daytime:"day",
   light:"off",lightSmooth:0,flash:0,flashSmooth:0,
   haz:0,hazTick:0,poles:0,pProg:0,paused:0,spot:0,greet:0,
@@ -161,6 +186,8 @@ var st={
     spark:savedVol.spark!=null?savedVol.spark:1
   }
 };
+
+function L(){return I18N[st.lang];}
 
 var particles=[];
 for(var pi=0;pi<85;pi++){
@@ -188,6 +215,7 @@ function spawnSparks(x,y){
 }
 
 var cv=document.getElementById("c"),ctx=cv.getContext("2d");
+var langBtn=document.getElementById("langBtn"),sndBtn=document.getElementById("sndBtn");
 var selT=document.getElementById("selTrolley"),selR=document.getElementById("selRoute");
 var selSeason=document.getElementById("selSeason"),selWeather=document.getElementById("selWeather"),selDaytime=document.getElementById("selDaytime");
 var banner=document.getElementById("banner"),stLight=document.getElementById("stLight"),stSpot=document.getElementById("stSpot"),stGreet=document.getElementById("stGreet");
@@ -272,12 +300,33 @@ function getR(){
   for(var i=0;i<ROUTES.length;i++)if(ROUTES[i].id===st.route)return ROUTES[i];
   return ROUTES[0];
 }
+function fillEnvSelects(){
+  var tr=L();
+  selSeason.innerHTML="";
+  ["summer","autumn","winter","spring"].forEach(function(k){
+    var o=document.createElement("option");o.value=k;o.textContent=tr.seasons[k];selSeason.appendChild(o);
+  });
+  selSeason.value=st.season;
+
+  selWeather.innerHTML="";
+  ["clear","cloudy","precip"].forEach(function(k){
+    var o=document.createElement("option");o.value=k;o.textContent=tr.weathers[k];selWeather.appendChild(o);
+  });
+  selWeather.value=st.weather;
+
+  selDaytime.innerHTML="";
+  ["day","evening","night"].forEach(function(k){
+    var o=document.createElement("option");o.value=k;o.textContent=tr.daytimes[k];selDaytime.appendChild(o);
+  });
+  selDaytime.value=st.daytime;
+}
 function fillRoutes(noRoute){
+  var tr=L();
   selR.innerHTML="";
   if(noRoute){
     var o=document.createElement("option");
     o.value="";
-    o.textContent="— Без маршрута —";
+    o.textContent=tr.noRoute;
     selR.appendChild(o);
     selR.value="";
     selR.disabled=true;
@@ -294,20 +343,41 @@ function fillRoutes(noRoute){
   }
 }
 function ui(){
-  var t=TROLLEYS[st.idx];
+  var tr=L(),t=TROLLEYS[st.idx];
+  document.documentElement.lang=st.lang==="ua"?"uk":"ru";
+  langBtn.textContent=st.lang==="ru"?"UA":"RU";
+  sndBtn.textContent=tr.snd;
+  document.getElementById("lblLight").textContent=tr.lblLight;
+  document.getElementById("lblSpot").textContent=tr.lblSpot;
+  document.getElementById("lblGreet").textContent=tr.lblGreet;
+  document.getElementById("modalTitle").textContent=tr.modalTitle;
+  document.getElementById("closeSnd").textContent=tr.close;
+  document.getElementById("lblVHorn").textContent=tr.vHorn;
+  document.getElementById("lblVRelay").textContent=tr.vRelay;
+  document.getElementById("lblVSpark").textContent=tr.vSpark;
+
+  fillEnvSelects();
   selT.value=st.idx;
   fillRoutes(!!t.svc);
   var r=getR();
-  banner.textContent=t.model+" • № "+t.num+" • "+(t.depo?"Депо (без маршрута)":("маршрут "+r.id));
+  banner.textContent=t.model+" • № "+t.num+" • "+(t.depo?tr.depoBanner:(tr.routeBanner+r.id));
+  bOff.textContent=tr.bOff;
+  bLow.textContent=tr.bLow;
+  bHigh.textContent=tr.bHigh;
+  bFlash.textContent=tr.bFlash;
+  bHorn.textContent=tr.bHorn;
+  bHaz.textContent=tr.bHaz;
+  bReset.textContent=tr.bReset;
+
   bOff.className="b"+(st.light==="off"?" on":"");
   bLow.className="b"+(st.light==="low"?" on":"");
   bHigh.className="b"+(st.light==="high"?" high":"");
-  stLight.textContent=st.flash>0?"Моргание":(st.light==="off"?"Выкл":(st.light==="low"?"Ближний":"Дальний"));
+  stLight.textContent=st.flash>0?tr.stFlash:(st.light==="off"?tr.stOff:(st.light==="low"?tr.stLow:tr.stHigh));
   bHaz.className="b"+(st.haz?" warn":"");
   bPoles.className="b"+(st.poles?" poles":"");
-  bPoles.textContent=st.poles?"Поднять штанги":"Снять штанги";
+  bPoles.textContent=st.poles?tr.bPolesUp:tr.bPolesDown;
   stSpot.textContent=st.spot; stGreet.textContent=st.greet;
-  pauseBtn.textContent=st.paused?"Продолжить":"Пауза";
+  pauseBtn.textContent=st.paused?tr.cont:tr.pause;
 }
 function react(isG){if(st.cd<=0){st.w1=1.2;st.w2=1.2;st.f1=0.3;st.f2=0.3;st.cd=1.1;st.spot+=1;if(isG)st.greet+=1;beep(1150);ui();}}
 
@@ -318,6 +388,12 @@ TROLLEYS.forEach(function(t,i){
   selT.appendChild(o);
 });
 
+langBtn.onclick=function(){
+  st.lang=st.lang==="ru"?"ua":"ru";
+  localStorage.setItem("morgashkiche_lang",st.lang);
+  beep(880);
+  ui();
+};
 selT.onchange=function(e){
   st.idx=Number(e.target.value);
   var t=TROLLEYS[st.idx];
@@ -354,7 +430,7 @@ pauseBtn.onclick=function(){st.paused=st.paused?0:1;ui();};
 bReset.onclick=function(){st.light="off";st.flash=0;st.haz=0;st.poles=0;st.sparkPlayed=0;st.spot=0;st.greet=0;ui();};
 
 var sndModal=document.getElementById("sndModal");
-document.getElementById("sndBtn").onclick=function(){sndModal.classList.add("open");};
+sndBtn.onclick=function(){sndModal.classList.add("open");};
 document.getElementById("closeSnd").onclick=function(){sndModal.classList.remove("open");};
 sndModal.onclick=function(e){if(e.target===sndModal)sndModal.classList.remove("open");};
 
@@ -480,7 +556,7 @@ function drawLocationBg(w,t,routeId){
     ctx.fillRect(182,51,58,14);
     ctx.fillStyle="#facc15";
     ctx.font="bold 9px sans-serif";ctx.textAlign="center";
-    ctx.fillText("ДЕПО ЧТУ",211,61);
+    ctx.fillText(L().depoSign,211,61);
   }else if(routeId==="6"){
     ctx.fillStyle=pal.tree;
     ctx.beginPath();ctx.arc(65,102,46,0,6.28);ctx.arc(375,100,48,0,6.28);ctx.fill();
@@ -553,7 +629,7 @@ function drawWeatherOverlay(w,h,dt){
       var p=particles[i];
       if(!st.paused){
         p.y+=(isSnow?52:275)*p.sp*dt;
-        p.x+=(isSnow?p.dr*38:-48)*dt;
+        p.x+=(isSnow?p.dr*38:48)*dt;
         if(p.y>h){p.y=-6;p.x=Math.random()*w;}
         if(p.x<0)p.x+=w;
         if(p.x>w)p.x-=w;
@@ -581,23 +657,59 @@ function drawWeatherOverlay(w,h,dt){
 function drawSkodaEmblem(cx,cy,r){
   ctx.fillStyle="#111827";
   ctx.beginPath();ctx.arc(cx,cy,r,0,6.28);ctx.fill();
-  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1;
+  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1.1;
   ctx.beginPath();ctx.arc(cx,cy,r-0.8,0,6.28);ctx.stroke();
   ctx.fillStyle="#22c55e";
   ctx.beginPath();ctx.arc(cx,cy,r*0.55,0,6.28);ctx.fill();
 }
 
+function drawWheel(wx,wy){
+  ctx.fillStyle="#090b0e";ctx.beginPath();ctx.arc(wx,wy,13.5,0,6.28);ctx.fill();
+  ctx.strokeStyle="#1e293b";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(wx,wy,11,0,6.28);ctx.stroke();
+  ctx.fillStyle="#64748b";ctx.beginPath();ctx.arc(wx,wy,7.5,0,6.28);ctx.fill();
+  ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,wy,4.2,0,6.28);ctx.fill();
+  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,wy,2,0,6.28);ctx.fill();
+  for(var b=0;b<6;b++){
+    var a=b*Math.PI/3;
+    ctx.fillRect(wx+Math.cos(a)*5.5-0.7,wy+Math.sin(a)*5.5-0.7,1.4,1.4);
+  }
+}
+
+function drawDoorBay(x,y,w,h,stripeCol){
+  ctx.fillStyle="#1e242b";
+  ctx.fillRect(x,y,w,h);
+  // Жёлтая подножка снизу двери
+  ctx.fillStyle="#facc15";
+  ctx.fillRect(x+1,y+h-2.5,w-2,2.5);
+
+  var leafW=(w-4)/2;
+  [x+1.5,x+2.5+leafW].forEach(function(lx){
+    ctx.fillStyle="#e2e8f0";
+    ctx.fillRect(lx,y+1,leafW,h-4);
+    ctx.fillStyle="#334155";
+    ctx.fillRect(lx+1.5,y+3,leafW-3,h*0.44);
+    ctx.fillStyle="#1e293b";
+    ctx.fillRect(lx+1.5,y+h*0.52,leafW-3,h*0.36);
+    if(stripeCol){
+      ctx.fillStyle=stripeCol;
+      ctx.fillRect(lx,y+h*0.47,leafW,3.5);
+    }
+  });
+}
+
 function drawScene(sec,dt){
-  var w=cv.width,h=cv.height,t=TROLLEYS[st.idx],r=getR();
+  var w=cv.width,h=cv.height,t=TROLLEYS[st.idx],r=getR(),tr=L();
   ctx.clearRect(0,0,w,h);
   drawLocationBg(w,t,r.id);
 
+  // Контактная сеть
   ctx.fillStyle="#0f172a";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
   ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,29,w,1);
 
+  // Дорожная разметка (движется влево, так как троллейбус едет вправо)
   ctx.fillStyle=st.season==="winter"?"#94a3b8":"#cbd5e1";
   var sh=st.road%56;
-  for(var x=-sh;x<w;x+=56)ctx.fillRect(x,203,24,3);
+  for(var x=w+sh;x>-30;x-=56)ctx.fillRect(x-24,203,24,3);
 
   function spotter(sx,dir,col,wv,fl){
     ctx.fillStyle="rgba(0,0,0,0.35)";
@@ -617,248 +729,22 @@ function drawScene(sec,dt){
   spotter(44,1,"#3b82f6",st.w1,st.f1);
   spotter(396,-1,"#f97316",st.w2,st.f2);
 
-  var by=st.paused?0:Math.sin(sec*14)*1.1;
-  var fx=112,fy=70+by,fw=104,fh=114;
-  var sx2=fx+fw-3,ex2=t.art?366:324;
+  // Координаты кузова (мордой вправо!)
+  var by=st.paused?0:Math.sin(sec*14)*1.0;
+  var fw=102,fh=114;
+  var fx=t.art?264:238;      // X передней части (справа)
+  var fy=70+by;
+  var bx=t.art?74:94;        // X заднего края борта (слева)
+  var bw=fx-bx+3;            // Ширина правого борта
 
-  ctx.fillStyle="rgba(0,0,0,0.45)";
+  // Тень под троллейбусом
+  ctx.fillStyle="rgba(0,0,0,0.48)";
   ctx.beginPath();
-  ctx.ellipse((fx+ex2)/2,fy+fh+5,(ex2-fx)*0.52,7,0,0,6.28);
+  ctx.ellipse((bx+fx+fw)/2,fy+fh+5,(fx+fw-bx)*0.52,7,0,0,6.28);
   ctx.fill();
 
-  ctx.fillStyle=t.top;ctx.fillRect(sx2,fy+4,ex2-sx2,50);
-  ctx.fillStyle=t.bot;ctx.fillRect(sx2,fy+54,ex2-sx2,50);
-
-  if(t.stripe){
-    ctx.fillStyle=t.stripe;
-    ctx.fillRect(sx2,fy+6,ex2-sx2,6);
-    ctx.fillRect(sx2,fy+48,ex2-sx2,16);
-  }
-
-  var sideGrad=ctx.createLinearGradient(0,fy+4,0,fy+104);
-  sideGrad.addColorStop(0,"rgba(255,255,255,0.14)");
-  sideGrad.addColorStop(0.5,"rgba(0,0,0,0)");
-  sideGrad.addColorStop(1,"rgba(0,0,0,0.22)");
-  ctx.fillStyle=sideGrad;ctx.fillRect(sx2,fy+4,ex2-sx2,100);
-
-  var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
-  for(var i=0;i<wc;i++){
-    var wx0=sx2+6+i*sw;
-    var isDoor=(i===0||i===wc-1);
-    if(isDoor){
-      ctx.fillStyle="#181c22";
-      ctx.fillRect(wx0,fy+14,sw-5,84);
-      ctx.fillStyle=st.daytime==="night"?"#334155":"#25303d";
-      ctx.fillRect(wx0+2,fy+16,(sw-9)/2-1,44);
-      ctx.fillRect(wx0+3+(sw-9)/2,fy+16,(sw-9)/2-1,44);
-    }else{
-      ctx.fillStyle=st.daytime==="night"?"#2c3849":"#1e242b";
-      ctx.fillRect(wx0,fy+12,sw-5,32);
-      ctx.fillStyle="rgba(255,255,255,0.14)";
-      ctx.beginPath();
-      ctx.moveTo(wx0+2,fy+42);ctx.lineTo(wx0+10,fy+14);ctx.lineTo(wx0+15,fy+14);ctx.lineTo(wx0+7,fy+42);
-      ctx.fill();
-    }
-  }
-  if(t.art){
-    ctx.fillStyle="#27272a";ctx.fillRect(sx2+(ex2-sx2)*0.5,fy+6,12,96);
-    ctx.fillStyle="#3f3f46";ctx.fillRect(sx2+(ex2-sx2)*0.5+4,fy+6,4,96);
-  }
-
-  [234,302].concat(t.art?[346]:[]).forEach(function(wx){
-    ctx.fillStyle="#090b0e";ctx.beginPath();ctx.arc(wx,fy+106,13,0,6.28);ctx.fill();
-    ctx.fillStyle="#475569";ctx.beginPath();ctx.arc(wx,fy+106,7,0,6.28);ctx.fill();
-    ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,fy+106,4,0,6.28);ctx.fill();
-    ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,fy+106,1.8,0,6.28);ctx.fill();
-  });
-
-  var p=st.pProg;
-  var t1x=245+(295-245)*p,t1y=23+(fy+8-23)*p;
-  var t2x=265+(310-265)*p,t2y=31+(fy+10-31)*p;
-  ctx.fillStyle="#334155";ctx.fillRect(fx+62,fy-5,28,5);
-  ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(fx+68,fy-2);ctx.lineTo(t1x,t1y);ctx.moveTo(fx+84,fy-1);ctx.lineTo(t2x,t2y);ctx.stroke();
-
-  ctx.fillStyle="#94a3b8";
-  ctx.beginPath();ctx.arc(t1x,t1y,2.5,0,6.28);ctx.arc(t2x,t2y,2.5,0,6.28);ctx.fill();
-
-  if(st.spark>0&&p<0.25){
-    if(!st.sparkPlayed){
-      st.sparkPlayed=1;
-      arcSpark();
-      spawnSparks(t1x,t1y);
-      spawnSparks(t2x,t2y);
-    }
-    var spGrad=ctx.createRadialGradient(t1x,t1y,1,t1x,t1y,14);
-    spGrad.addColorStop(0,"#ffffff");
-    spGrad.addColorStop(0.5,"#38bdf8");
-    spGrad.addColorStop(1,"rgba(56,189,248,0)");
-    ctx.fillStyle=spGrad;
-    ctx.beginPath();ctx.arc(t1x,t1y,14,0,6.28);ctx.arc(t2x,t2y,14,0,6.28);ctx.fill();
-  }
-
-  for(var si=sparkBits.length-1;si>=0;si--){
-    var sb=sparkBits[si];
-    sb.x+=sb.vx*dt;
-    sb.y+=sb.vy*dt;
-    sb.vy+=160*dt;
-    sb.life-=dt;
-    if(sb.life<=0){sparkBits.splice(si,1);continue;}
-    ctx.fillStyle="#bae6fd";
-    ctx.fillRect(sb.x,sb.y,2,2);
-  }
-
-  if(t.flags){
-    [fx+28,fx+44].forEach(function(flx){
-      ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(flx,fy);ctx.lineTo(flx-2,fy-13);ctx.stroke();
-      ctx.fillStyle="#2563eb";ctx.fillRect(flx-12,fy-13,10,4);
-      ctx.fillStyle="#facc15";ctx.fillRect(flx-12,fy-9,10,4);
-    });
-  }
-
-  ctx.strokeStyle="#18181b";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(fx,fy+24);ctx.lineTo(fx-6,fy+24);ctx.lineTo(fx-6,fy+42);ctx.stroke();
-  ctx.fillStyle="#111827";ctx.fillRect(fx-9,fy+26,5,14);
-  ctx.beginPath();ctx.moveTo(fx+fw,fy+24);ctx.lineTo(fx+fw+6,fy+24);ctx.lineTo(fx+fw+6,fy+42);ctx.stroke();
-  ctx.fillStyle="#111827";ctx.fillRect(fx+fw+4,fy+26,5,14);
-
-  ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
-  ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
-
-  if(t.stripe){
-    ctx.fillStyle=t.stripe;
-    ctx.fillRect(fx,fy+2,fw,4);
-    ctx.fillRect(fx,fy+74,fw,14);
-  }
-
-  var frontGrad=ctx.createLinearGradient(fx,fy,fx+fw,fy);
-  frontGrad.addColorStop(0,"rgba(255,255,255,0.12)");
-  frontGrad.addColorStop(0.5,"rgba(255,255,255,0)");
-  frontGrad.addColorStop(1,"rgba(0,0,0,0.18)");
-  ctx.fillStyle=frontGrad;ctx.fillRect(fx,fy,fw,fh);
-
-  ctx.fillStyle="#0f1115";ctx.fillRect(fx+8,fy+6,fw-16,15);
-  ctx.fillStyle=t.cityCol||(t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9px monospace";ctx.textAlign="center";
-  ctx.fillText((t.txt||r.t).slice(0,18),fx+fw/2,fy+16.5);
-
-  var glassGrad=ctx.createLinearGradient(fx+8,fy+24,fx+fw-8,fy+64);
-  glassGrad.addColorStop(0,st.daytime==="night"?"#172030":"#273549");
-  glassGrad.addColorStop(0.5,"#1e293b");
-  glassGrad.addColorStop(1,"#0f172a");
-  ctx.fillStyle=glassGrad;ctx.fillRect(fx+8,fy+24,fw-16,42);
-
-  ctx.fillStyle="rgba(255,255,255,0.11)";
-  ctx.beginPath();
-  ctx.moveTo(fx+14,fy+64);ctx.lineTo(fx+28,fy+25);ctx.lineTo(fx+38,fy+25);ctx.lineTo(fx+24,fy+64);
-  ctx.fill();
-
-  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+48,5.5,0,6.28);ctx.fill();
-  ctx.strokeStyle="#090d16";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(fx+74,fy+57,6,3.14,0);ctx.stroke();
-
-  ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;
-  ctx.beginPath();
-  ctx.moveTo(fx+30,fy+65);ctx.lineTo(fx+16,fy+50);
-  ctx.moveTo(fx+68,fy+65);ctx.lineTo(fx+52,fy+50);
-  ctx.stroke();
-
-  if(!t.svc){
-    ctx.fillStyle="#fef08a";ctx.fillRect(fx+11,fy+47,14,14);
-    ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.fillText(r.id,fx+18,fy+58);
-  }
-
-  if(t.num==="372"){
-    ctx.fillStyle="#ffffff";ctx.font="bold 13px sans-serif";ctx.textAlign="right";
-    ctx.fillText("372",fx+fw-11,fy+62);
-  }else{
-    ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";
-    ctx.fillText(t.num,fx+12,fy+80);
-  }
-
-  if(t.num==="372"){
-    drawSkodaEmblem(fx+fw/2,fy+81,5.5);
-  }else if(t.emb){
-    ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+52,fy+84);ctx.lineTo(fx+36,fy+93);ctx.lineTo(fx+52,fy+100);ctx.lineTo(fx+68,fy+93);ctx.closePath();ctx.fill();
-  }
-
-  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
-  ctx.fillStyle="#27272a";ctx.fillRect(fx-2,fy+fh-10,fw+4,2);
-  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,16,6);ctx.fillRect(fx+fw-24,fy+fh-2,16,6);
-
-  var targetBase=st.light==="off"?0:(st.light==="low"?0.55:1);
-  st.lightSmooth+=(targetBase-st.lightSmooth)*Math.min(1,0.16);
-  var targetFlash=st.flash>0?1:0;
-  st.flashSmooth+=(targetFlash-st.flashSmooth)*Math.min(1,0.28);
-
-  var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
-  var isHighBeam=st.flashSmooth>0.25||st.light==="high";
-  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
-  var nightBoost=st.daytime==="night"?1.45:(st.daytime==="evening"?1.2:1);
-
-  if(power>0.01){
-    var bl=isHighBeam?66:38,bs=isHighBeam?27:17;
-    var alpha=Math.min(0.8,(isHighBeam?0.48:0.3)*power*nightBoost);
-    [lx,rx].forEach(function(hx){
-      var cone=ctx.createLinearGradient(hx,hy,hx,hy+bl);
-      cone.addColorStop(0,"rgba(255,252,220,"+alpha.toFixed(3)+")");
-      cone.addColorStop(0.6,"rgba(254,240,138,"+(alpha*0.45).toFixed(3)+")");
-      cone.addColorStop(1,"rgba(254,240,138,0)");
-      ctx.fillStyle=cone;
-      ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();
-    });
-  }
-
-  [lx,rx].forEach(function(hx){
-    if(power>0.05){
-      var hg=ctx.createRadialGradient(hx,hy,1,hx,hy,12);
-      hg.addColorStop(0,"rgba(255,255,240,"+(0.9*power).toFixed(2)+")");
-      hg.addColorStop(1,"rgba(254,240,138,0)");
-      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,12,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
-    ctx.beginPath();ctx.arc(hx,hy,5.5,0,6.28);ctx.fill();
-    ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.stroke();
-  });
-
-  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
-  [fx+4,fx+fw-10].forEach(function(bx){
-    if(bon){
-      var bg=ctx.createRadialGradient(bx+3,fy+94,1,bx+3,fy+94,11);
-      bg.addColorStop(0,"rgba(251,146,60,0.95)");
-      bg.addColorStop(1,"rgba(251,146,60,0)");
-      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx+3,fy+94,11,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=bon?"#fb923c":"#7c2d12";
-    ctx.fillRect(bx,fy+90,6,8);
-  });
-
-  drawWeatherOverlay(w,h,dt);
-}
-
-var last=performance.now();
-function frame(now){
-  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
-  if(!st.paused){
-    st.road+=(st.poles?24:75)*dt;
-    st.cloudX+=6*dt;
-    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
-    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
-    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
-    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
-    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
-    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
-    if(st.haz){
-      var prevPhase=Math.floor(st.hazTick*3.2)%2===0;
-      st.hazTick+=dt;
-      var curPhase=Math.floor(st.hazTick*3.2)%2===0;
-      if(curPhase!==prevPhase)relayClick(curPhase);
-    }
-  }
-  drawScene(sec,dt);
-  requestAnimationFrame(frame);
-}
-ui();
-requestAnimationFrame(frame);
-</script>
-</body>
-</html>
+  // Крышевое оборудование (ящики резисторов, кондиционеры, дуги)
+  ctx.fillStyle="#cbd5e1";
+  ctx.fillRect(bx+34,fy-3,24,7);
+  ctx.fillStyle="#64748b";
+  ctx.fillRect
