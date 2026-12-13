@@ -218,7 +218,8 @@ function beep(f){
   o.type="triangle";o.frequency.setValueAtTime(f,n);
   g.gain.setValueAtTime(0.05,n);
   g.gain.exponentialRampToValueAtTime(0.0001,n+0.03);
-  o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+0.035);
+  o.connect(g);g.connect(a.destination);
+  o.start(n);o.stop(n+0.035);
 }
 function relayClick(onPhase){
   if(st.vol.relay<=0.005)return;
@@ -529,17 +530,14 @@ function drawLocationBg(w,t,routeId){
   drawStreetLamp(22);
   drawStreetLamp(412);
 
-  // Тротуар и бордюр
   ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,140,w,12);
   ctx.fillStyle=st.season==="winter"?"#94a3b8":"#475569";ctx.fillRect(0,152,w,3);
 
-  // Дорога с градиентом
   var rg=ctx.createLinearGradient(0,155,0,240);
   rg.addColorStop(0,pal.roadTop);
   rg.addColorStop(1,pal.roadBot);
   ctx.fillStyle=rg;ctx.fillRect(0,155,w,85);
 
-  // Мокрый блеск при осадках
   if(st.weather==="precip"){
     ctx.fillStyle="rgba(148,163,184,0.12)";
     ctx.fillRect(0,162,w,18);
@@ -594,11 +592,9 @@ function drawScene(sec,dt){
   ctx.clearRect(0,0,w,h);
   drawLocationBg(w,t,r.id);
 
-  // Контактная сеть
   ctx.fillStyle="#0f172a";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
   ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,29,w,1);
 
-  // Дорожная разметка
   ctx.fillStyle=st.season==="winter"?"#94a3b8":"#cbd5e1";
   var sh=st.road%56;
   for(var x=-sh;x<w;x+=56)ctx.fillRect(x,203,24,3);
@@ -625,31 +621,26 @@ function drawScene(sec,dt){
   var fx=112,fy=70+by,fw=104,fh=114;
   var sx2=fx+fw-3,ex2=t.art?366:324;
 
-  // Тень под троллейбусом
   ctx.fillStyle="rgba(0,0,0,0.45)";
   ctx.beginPath();
   ctx.ellipse((fx+ex2)/2,fy+fh+5,(ex2-fx)*0.52,7,0,0,6.28);
   ctx.fill();
 
-  // Боковая часть кузова
   ctx.fillStyle=t.top;ctx.fillRect(sx2,fy+4,ex2-sx2,50);
   ctx.fillStyle=t.bot;ctx.fillRect(sx2,fy+54,ex2-sx2,50);
 
-  // Зелёная полоса по борту для 372 (Škoda 21Tr)
   if(t.stripe){
     ctx.fillStyle=t.stripe;
     ctx.fillRect(sx2,fy+6,ex2-sx2,6);
     ctx.fillRect(sx2,fy+48,ex2-sx2,16);
   }
 
-  // Тень и объём на борту
   var sideGrad=ctx.createLinearGradient(0,fy+4,0,fy+104);
   sideGrad.addColorStop(0,"rgba(255,255,255,0.14)");
   sideGrad.addColorStop(0.5,"rgba(0,0,0,0)");
   sideGrad.addColorStop(1,"rgba(0,0,0,0.22)");
   ctx.fillStyle=sideGrad;ctx.fillRect(sx2,fy+4,ex2-sx2,100);
 
-  // Окна и двери на борту
   var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
   for(var i=0;i<wc;i++){
     var wx0=sx2+6+i*sw;
@@ -659,7 +650,6 @@ function drawScene(sec,dt){
       ctx.fillRect(wx0,fy+14,sw-5,84);
       ctx.fillStyle=st.daytime==="night"?"#334155":"#25303d";
       ctx.fillRect(wx0+2,fy+16,(sw-9)/2-1,44);
-      ctx.Rect;
       ctx.fillRect(wx0+3+(sw-9)/2,fy+16,(sw-9)/2-1,44);
     }else{
       ctx.fillStyle=st.daytime==="night"?"#2c3849":"#1e242b";
@@ -675,7 +665,6 @@ function drawScene(sec,dt){
     ctx.fillStyle="#3f3f46";ctx.fillRect(sx2+(ex2-sx2)*0.5+4,fy+6,4,96);
   }
 
-  // Колёса с объёмными дисками
   [234,302].concat(t.art?[346]:[]).forEach(function(wx){
     ctx.fillStyle="#090b0e";ctx.beginPath();ctx.arc(wx,fy+106,13,0,6.28);ctx.fill();
     ctx.fillStyle="#475569";ctx.beginPath();ctx.arc(wx,fy+106,7,0,6.28);ctx.fill();
@@ -683,7 +672,6 @@ function drawScene(sec,dt){
     ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,fy+106,1.8,0,6.28);ctx.fill();
   });
 
-  // Штанги и токоприёмники
   var p=st.pProg;
   var t1x=245+(295-245)*p,t1y=23+(fy+8-23)*p;
   var t2x=265+(310-265)*p,t2y=31+(fy+10-31)*p;
@@ -691,7 +679,6 @@ function drawScene(sec,dt){
   ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(fx+68,fy-2);ctx.lineTo(t1x,t1y);ctx.moveTo(fx+84,fy-1);ctx.lineTo(t2x,t2y);ctx.stroke();
 
-  // Головки штанг
   ctx.fillStyle="#94a3b8";
   ctx.beginPath();ctx.arc(t1x,t1y,2.5,0,6.28);ctx.arc(t2x,t2y,2.5,0,6.28);ctx.fill();
 
@@ -710,7 +697,6 @@ function drawScene(sec,dt){
     ctx.beginPath();ctx.arc(t1x,t1y,14,0,6.28);ctx.arc(t2x,t2y,14,0,6.28);ctx.fill();
   }
 
-  // Разлетающиеся искры
   for(var si=sparkBits.length-1;si>=0;si--){
     var sb=sparkBits[si];
     sb.x+=sb.vx*dt;
@@ -730,50 +716,149 @@ function drawScene(sec,dt){
     });
   }
 
-  // Боковые зеркала заднего вида
   ctx.strokeStyle="#18181b";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(fx,fy+24);ctx.lineTo(fx-6,fy+24);ctx.lineTo(fx-6,fy+42);ctx.stroke();
   ctx.fillStyle="#111827";ctx.fillRect(fx-9,fy+26,5,14);
   ctx.beginPath();ctx.moveTo(fx+fw,fy+24);ctx.lineTo(fx+fw+6,fy+24);ctx.lineTo(fx+fw+6,fy+42);ctx.stroke();
   ctx.fillStyle="#111827";ctx.fillRect(fx+fw+4,fy+26,5,14);
 
-  // Передок троллейбуса
   ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
   ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
 
-  // Фирменные полосы 372 (Škoda 21Tr) спереди
   if(t.stripe){
     ctx.fillStyle=t.stripe;
     ctx.fillRect(fx,fy+2,fw,4);
     ctx.fillRect(fx,fy+74,fw,14);
   }
 
-  // Объёмный блик на передке
   var frontGrad=ctx.createLinearGradient(fx,fy,fx+fw,fy);
   frontGrad.addColorStop(0,"rgba(255,255,255,0.12)");
   frontGrad.addColorStop(0.5,"rgba(255,255,255,0)");
   frontGrad.addColorStop(1,"rgba(0,0,0,0.18)");
   ctx.fillStyle=frontGrad;ctx.fillRect(fx,fy,fw,fh);
 
-  // Маршрутоуказатель (ЭМУ)
   ctx.fillStyle="#0f1115";ctx.fillRect(fx+8,fy+6,fw-16,15);
   ctx.fillStyle=t.cityCol||(t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9px monospace";ctx.textAlign="center";
   ctx.fillText((t.txt||r.t).slice(0,18),fx+fw/2,fy+16.5);
 
-  // Лобовое стекло с бликом
   var glassGrad=ctx.createLinearGradient(fx+8,fy+24,fx+fw-8,fy+64);
   glassGrad.addColorStop(0,st.daytime==="night"?"#172030":"#273549");
   glassGrad.addColorStop(0.5,"#1e293b");
   glassGrad.addColorStop(1,"#0f172a");
   ctx.fillStyle=glassGrad;ctx.fillRect(fx+8,fy+24,fw-16,42);
 
-  // Блик на лобовом стекле
   ctx.fillStyle="rgba(255,255,255,0.11)";
   ctx.beginPath();
   ctx.moveTo(fx+14,fy+64);ctx.lineTo(fx+28,fy+25);ctx.lineTo(fx+38,fy+25);ctx.lineTo(fx+24,fy+64);
   ctx.fill();
 
-  // Силуэт водителя и руль
   ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+48,5.5,0,6.28);ctx.fill();
   ctx.strokeStyle="#090d16";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(fx+74,fy+57,6,3
+  ctx.beginPath();ctx.arc(fx+74,fy+57,6,3.14,0);ctx.stroke();
+
+  ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;
+  ctx.beginPath();
+  ctx.moveTo(fx+30,fy+65);ctx.lineTo(fx+16,fy+50);
+  ctx.moveTo(fx+68,fy+65);ctx.lineTo(fx+52,fy+50);
+  ctx.stroke();
+
+  if(!t.svc){
+    ctx.fillStyle="#fef08a";ctx.fillRect(fx+11,fy+47,14,14);
+    ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.fillText(r.id,fx+18,fy+58);
+  }
+
+  if(t.num==="372"){
+    ctx.fillStyle="#ffffff";ctx.font="bold 13px sans-serif";ctx.textAlign="right";
+    ctx.fillText("372",fx+fw-11,fy+62);
+  }else{
+    ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";
+    ctx.fillText(t.num,fx+12,fy+80);
+  }
+
+  if(t.num==="372"){
+    drawSkodaEmblem(fx+fw/2,fy+81,5.5);
+  }else if(t.emb){
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+52,fy+84);ctx.lineTo(fx+36,fy+93);ctx.lineTo(fx+52,fy+100);ctx.lineTo(fx+68,fy+93);ctx.closePath();ctx.fill();
+  }
+
+  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
+  ctx.fillStyle="#27272a";ctx.fillRect(fx-2,fy+fh-10,fw+4,2);
+  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,16,6);ctx.fillRect(fx+fw-24,fy+fh-2,16,6);
+
+  var targetBase=st.light==="off"?0:(st.light==="low"?0.55:1);
+  st.lightSmooth+=(targetBase-st.lightSmooth)*Math.min(1,0.16);
+  var targetFlash=st.flash>0?1:0;
+  st.flashSmooth+=(targetFlash-st.flashSmooth)*Math.min(1,0.28);
+
+  var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
+  var isHighBeam=st.flashSmooth>0.25||st.light==="high";
+  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
+  var nightBoost=st.daytime==="night"?1.45:(st.daytime==="evening"?1.2:1);
+
+  if(power>0.01){
+    var bl=isHighBeam?66:38,bs=isHighBeam?27:17;
+    var alpha=Math.min(0.8,(isHighBeam?0.48:0.3)*power*nightBoost);
+    [lx,rx].forEach(function(hx){
+      var cone=ctx.createLinearGradient(hx,hy,hx,hy+bl);
+      cone.addColorStop(0,"rgba(255,252,220,"+alpha.toFixed(3)+")");
+      cone.addColorStop(0.6,"rgba(254,240,138,"+(alpha*0.45).toFixed(3)+")");
+      cone.addColorStop(1,"rgba(254,240,138,0)");
+      ctx.fillStyle=cone;
+      ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();
+    });
+  }
+
+  [lx,rx].forEach(function(hx){
+    if(power>0.05){
+      var hg=ctx.createRadialGradient(hx,hy,1,hx,hy,12);
+      hg.addColorStop(0,"rgba(255,255,240,"+(0.9*power).toFixed(2)+")");
+      hg.addColorStop(1,"rgba(254,240,138,0)");
+      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,12,0,6.28);ctx.fill();
+    }
+    ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
+    ctx.beginPath();ctx.arc(hx,hy,5.5,0,6.28);ctx.fill();
+    ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.stroke();
+  });
+
+  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
+  [fx+4,fx+fw-10].forEach(function(bx){
+    if(bon){
+      var bg=ctx.createRadialGradient(bx+3,fy+94,1,bx+3,fy+94,11);
+      bg.addColorStop(0,"rgba(251,146,60,0.95)");
+      bg.addColorStop(1,"rgba(251,146,60,0)");
+      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx+3,fy+94,11,0,6.28);ctx.fill();
+    }
+    ctx.fillStyle=bon?"#fb923c":"#7c2d12";
+    ctx.fillRect(bx,fy+90,6,8);
+  });
+
+  drawWeatherOverlay(w,h,dt);
+}
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
+  if(!st.paused){
+    st.road+=(st.poles?24:75)*dt;
+    st.cloudX+=6*dt;
+    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
+    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
+    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
+    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
+    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
+    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
+    if(st.haz){
+      var prevPhase=Math.floor(st.hazTick*3.2)%2===0;
+      st.hazTick+=dt;
+      var curPhase=Math.floor(st.hazTick*3.2)%2===0;
+      if(curPhase!==prevPhase)relayClick(curPhase);
+    }
+  }
+  drawScene(sec,dt);
+  requestAnimationFrame(frame);
+}
+ui();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
