@@ -138,6 +138,7 @@ var TROLLEYS=[
   {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
   {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
   {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:1},
+  {num:"372",model:"Škoda 21Tr",r:"3",top:"#f8fafc",bot:"#166534",stripe:"#22c55e",art:0,flags:0,emb:1,lowFloor:1},
   {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
   {num:"394",model:"Гармошка 394",r:"6",top:"#34d399",bot:"#dc2626",art:1,flags:0,emb:0},
   {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
@@ -148,12 +149,12 @@ var TROLLEYS=[
   {num:"358",model:"Гармошка 358",r:"5",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0}
 ];
 
-var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v3_vol")||"{}");
+var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v4_vol")||"{}");
 var st={
   idx:0,route:"",season:"summer",weather:"clear",daytime:"day",
   light:"off",lightSmooth:0,flash:0,flashSmooth:0,
   haz:0,hazTick:0,poles:0,pProg:0,paused:0,spot:0,greet:0,
-  road:0,spark:0,sparkPlayed:0,w1:0,w2:0,f1:0,f2:0,cd:0,
+  road:0,cloudX:0,spark:0,sparkPlayed:0,w1:0,w2:0,f1:0,f2:0,cd:0,
   vol:{
     horn:savedVol.horn!=null?savedVol.horn:1,
     relay:savedVol.relay!=null?savedVol.relay:1,
@@ -162,14 +163,28 @@ var st={
 };
 
 var particles=[];
-for(var pi=0;pi<75;pi++){
+for(var pi=0;pi<85;pi++){
   particles.push({
     x:Math.random()*440,
     y:Math.random()*240,
-    sp:0.6+Math.random()*0.9,
-    sz:1+Math.random()*2,
-    dr:(Math.random()-0.5)*0.6
+    sp:0.65+Math.random()*0.95,
+    sz:1.2+Math.random()*2.2,
+    dr:(Math.random()-0.5)*0.7
   });
+}
+
+var sparkBits=[];
+function spawnSparks(x,y){
+  for(var i=0;i<16;i++){
+    var ang=Math.random()*Math.PI*2;
+    var spd=35+Math.random()*95;
+    sparkBits.push({
+      x:x,y:y,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-20,
+      life:0.25+Math.random()*0.25
+    });
+  }
 }
 
 var cv=document.getElementById("c"),ctx=cv.getContext("2d");
@@ -350,7 +365,7 @@ function setupSlider(id,txtId,key){
     var v=Number(el.value);
     tx.textContent=v+"%";
     st.vol[key]=v/100;
-    localStorage.setItem("morgashkiche_v3_vol",JSON.stringify(st.vol));
+    localStorage.setItem("morgashkiche_v4_vol",JSON.stringify(st.vol));
   };
 }
 setupSlider("vHorn","vHornTxt","horn");
@@ -358,105 +373,150 @@ setupSlider("vRelay","vRelayTxt","relay");
 setupSlider("vSpark","vSparkTxt","spark");
 
 function getEnvPalette(){
-  var sky="#526074";
+  var skyTop="#3b82f6",skyBot="#93c5fd";
   if(st.daytime==="day"){
-    sky=st.weather==="clear"?"#5c8ec4":(st.weather==="cloudy"?"#64748b":"#475569");
+    if(st.weather==="clear"){skyTop="#2563eb";skyBot="#93c5fd";}
+    else if(st.weather==="cloudy"){skyTop="#475569";skyBot="#94a3b8";}
+    else{skyTop="#334155";skyBot="#64748b";}
   }else if(st.daytime==="evening"){
-    sky=st.weather==="clear"?"#7c4a58":"#4a3f4d";
+    if(st.weather==="clear"){skyTop="#312e81";skyBot="#ea580c";}
+    else{skyTop="#27272a";skyBot="#57534e";}
   }else{
-    sky=st.weather==="clear"?"#111827":"#0f172a";
+    skyTop="#090d16";skyBot="#1e293b";
   }
 
-  var tree="#4d6b53",sidewalk="#646c7a",road="#333842";
+  var tree="#3f6212",treeHi="#65a30d",sidewalk="#64748b",roadTop="#334155",roadBot="#1e293b";
   if(st.season==="autumn"){
-    tree="#b45309";
+    tree="#b45309";treeHi="#ea580c";
   }else if(st.season==="winter"){
-    tree="#cbd5e1";
+    tree="#94a3b8";treeHi="#e2e8f0";
     sidewalk="#cbd5e1";
-    road="#262b34";
+    roadTop="#3b4252";roadBot="#1f242d";
   }else if(st.season==="spring"){
-    tree="#65a30d";
+    tree="#4d7c0f";treeHi="#84cc16";
   }
 
   if(st.daytime==="night"){
-    if(st.season==="winter"){tree="#64748b";sidewalk="#475569";}
-    else if(st.season==="autumn"){tree="#5c2d0c";}
-    else{tree="#1f3326";}
-    road="#1b1f27";
+    if(st.season==="winter"){tree="#475569";treeHi="#64748b";sidewalk="#475569";}
+    else if(st.season==="autumn"){tree="#451a03";treeHi="#78350f";}
+    else{tree="#14261c";treeHi="#1e3a2a";}
+    roadTop="#1e232d";roadBot="#11141a";
   }
-  return {sky:sky,tree:tree,sidewalk:sidewalk,road:road};
+  return {skyTop:skyTop,skyBot:skyBot,tree:tree,treeHi:treeHi,sidewalk:sidewalk,roadTop:roadTop,roadBot:roadBot};
+}
+
+function drawClouds(w){
+  var alpha=st.daytime==="night"?0.08:(st.weather==="clear"?0.25:0.42);
+  ctx.fillStyle="rgba(255,255,255,"+alpha+")";
+  for(var i=0;i<4;i++){
+    var cx=((i*135+st.cloudX)%(w+120))-60;
+    var cy=26+(i%2)*16;
+    ctx.beginPath();
+    ctx.arc(cx,cy,18,0,6.28);
+    ctx.arc(cx+18,cy-4,22,0,6.28);
+    ctx.arc(cx+38,cy,17,0,6.28);
+    ctx.fill();
+  }
+}
+
+function drawStreetLamp(x){
+  ctx.strokeStyle=st.daytime==="night"?"#334155":"#475569";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(x,140);ctx.lineTo(x,44);ctx.lineTo(x+14,44);
+  ctx.stroke();
+  if(st.daytime!=="day"){
+    var lg=ctx.createRadialGradient(x+14,48,2,x+14,90,65);
+    lg.addColorStop(0,st.daytime==="night"?"rgba(254,240,138,0.55)":"rgba(254,240,138,0.28)");
+    lg.addColorStop(1,"rgba(254,240,138,0)");
+    ctx.fillStyle=lg;
+    ctx.beginPath();ctx.arc(x+14,90,65,0,6.28);ctx.fill();
+  }
+  ctx.fillStyle=st.daytime!=="day"?"#fef08a":"#cbd5e1";
+  ctx.fillRect(x+9,44,10,3);
 }
 
 function drawLocationBg(w,t,routeId){
   var pal=getEnvPalette();
-  ctx.fillStyle=pal.sky;ctx.fillRect(0,0,w,140);
+  var sg=ctx.createLinearGradient(0,0,0,140);
+  sg.addColorStop(0,pal.skyTop);
+  sg.addColorStop(1,pal.skyBot);
+  ctx.fillStyle=sg;ctx.fillRect(0,0,w,140);
 
-  if(st.daytime==="evening"&&st.weather==="clear"){
-    ctx.fillStyle="rgba(251,146,60,0.28)";
-    ctx.fillRect(0,85,w,55);
-  }
   if(st.daytime==="night"&&st.weather==="clear"){
-    ctx.fillStyle="rgba(255,255,255,0.65)";
-    [[35,18],[95,32],[175,14],[260,26],[340,16],[405,34]].forEach(function(s){
+    ctx.fillStyle="rgba(255,255,255,0.75)";
+    [[35,18],[95,32],[175,14],[260,26],[340,16],[405,34],[130,42],[305,38]].forEach(function(s){
       ctx.fillRect(s[0],s[1],2,2);
     });
   }
+  drawClouds(w);
 
   if(t.depo){
-    // Локация Депо
     ctx.fillStyle=pal.tree;
     ctx.beginPath();ctx.arc(38,108,38,0,6.28);ctx.arc(406,104,42,0,6.28);ctx.fill();
+    ctx.fillStyle=pal.treeHi;
+    ctx.beginPath();ctx.arc(32,100,24,0,6.28);ctx.arc(400,96,26,0,6.28);ctx.fill();
 
-    // Корпус депо и боксы
-    ctx.fillStyle=st.daytime==="night"?"#252c37":"#4b5563";
+    var bgGrad=ctx.createLinearGradient(0,48,0,140);
+    bgGrad.addColorStop(0,st.daytime==="night"?"#2c3442":"#64748b");
+    bgGrad.addColorStop(1,st.daytime==="night"?"#1b2029":"#475569");
+    ctx.fillStyle=bgGrad;
     ctx.fillRect(58,48,312,92);
-    ctx.fillStyle=st.daytime==="night"?"#1b2029":"#374151";
+
+    ctx.fillStyle=st.daytime==="night"?"#151922":"#334155";
     ctx.fillRect(54,40,320,10);
 
-    // Ворота боксов депо
     [76,174,272].forEach(function(gx){
-      ctx.fillStyle=st.daytime==="night"?"#11161f":"#1f2937";
+      ctx.fillStyle=st.daytime==="night"?"#0f131a":"#1e293b";
       ctx.fillRect(gx,68,74,72);
-      ctx.strokeStyle="#6b7280";ctx.lineWidth=1.5;
+      ctx.strokeStyle="#94a3b8";ctx.lineWidth=1.5;
       ctx.strokeRect(gx+2,70,70,68);
-      // Полосы на воротах
-      ctx.fillStyle="#9ca3af";
-      ctx.fillRect(gx+6,78,62,3);
-      ctx.fillRect(gx+6,92,62,3);
+      ctx.fillStyle="#64748b";
+      for(var ry=78;ry<132;ry+=10)ctx.fillRect(gx+6,ry,62,2.5);
     });
 
-    // Табличка ДЕПО над центральным боксом
     ctx.fillStyle="#1e3a8a";
-    ctx.fillRect(184,52,54,13);
+    ctx.fillRect(182,51,58,14);
     ctx.fillStyle="#facc15";
     ctx.font="bold 9px sans-serif";ctx.textAlign="center";
-    ctx.fillText("ДЕПО ЧТУ",211,61.5);
+    ctx.fillText("ДЕПО ЧТУ",211,61);
   }else if(routeId==="6"){
     ctx.fillStyle=pal.tree;
     ctx.beginPath();ctx.arc(65,102,46,0,6.28);ctx.arc(375,100,48,0,6.28);ctx.fill();
-    ctx.fillStyle=st.daytime==="night"?"#4a3a30":"#8c6d5a";ctx.fillRect(145,62,150,78);
-    ctx.fillStyle=st.daytime==="night"?"#234357":"#3b6e8c";
+    ctx.fillStyle=pal.treeHi;
+    ctx.beginPath();ctx.arc(58,94,30,0,6.28);ctx.arc(368,92,32,0,6.28);ctx.fill();
+
+    ctx.fillStyle=st.daytime==="night"?"#4a3a30":"#9a7b66";ctx.fillRect(145,62,150,78);
+    ctx.fillStyle=st.daytime==="night"?"#382c25":"#7c6251";
+    ctx.fillRect(145,62,150,6);ctx.fillRect(160,84,22,56);ctx.fillRect(258,84,22,56);
+    ctx.fillStyle=st.daytime==="night"?"#1d3b4d":"#2b6cb0";
     ctx.beginPath();ctx.arc(220,62,42,3.14,0);ctx.fill();
-    ctx.fillRect(217,12,6,12);ctx.fillRect(214,15,12,4);
-    ctx.fillStyle=st.daytime==="night"?"#382c25":"#6b5446";ctx.fillRect(160,84,22,56);ctx.fillRect(258,84,22,56);
+    ctx.fillStyle="#facc15";
+    ctx.fillRect(218,11,4,12);ctx.fillRect(214,15,12,3);
   }else if(routeId==="3"||routeId==="5"){
     ctx.fillStyle=pal.tree;
     ctx.beginPath();ctx.arc(60,104,44,0,6.28);ctx.arc(385,102,48,0,6.28);ctx.fill();
-    ctx.fillStyle=st.daytime==="night"?"#422720":"#7c4a3d";ctx.fillRect(24,66,96,74);
+    ctx.fillStyle=pal.treeHi;
+    ctx.beginPath();ctx.arc(54,96,28,0,6.28);ctx.arc(378,94,30,0,6.28);ctx.fill();
+
+    ctx.fillStyle=st.daytime==="night"?"#422720":"#8c5344";ctx.fillRect(24,66,96,74);
     ctx.fillRect(270,74,88,66);
-    ctx.fillStyle=st.daytime==="night"?"#33201b":"#5c3a32";ctx.fillRect(312,26,18,48);
+    ctx.fillStyle=st.daytime==="night"?"#33201b":"#6b3e33";ctx.fillRect(312,24,18,50);
+    ctx.fillStyle="#dc2626";ctx.fillRect(312,30,18,5);ctx.fillRect(312,42,18,5);
   }else{
     ctx.fillStyle=pal.tree;
     ctx.beginPath();ctx.arc(70,95,52,0,6.28);ctx.arc(165,90,58,0,6.28);ctx.arc(290,92,55,0,6.28);ctx.arc(385,96,50,0,6.28);ctx.fill();
-    ctx.fillStyle=st.daytime==="night"?"#3b2620":"#6e473b";ctx.fillRect(16,72,105,68);
-    ctx.fillStyle=st.daytime==="night"?"#4a3024":"#8a5a44";ctx.fillRect(255,58,48,82);
-    ctx.fillStyle=st.daytime==="night"?"#232b36":"#3f4c5c";
-    ctx.beginPath();ctx.moveTo(252,58);ctx.lineTo(279,30);ctx.lineTo(306,58);ctx.closePath();ctx.fill();
+    ctx.fillStyle=pal.treeHi;
+    ctx.beginPath();ctx.arc(64,86,34,0,6.28);ctx.arc(160,82,36,0,6.28);ctx.arc(284,84,34,0,6.28);ctx.fill();
+
+    ctx.fillStyle=st.daytime==="night"?"#3b2620":"#7c4d3e";ctx.fillRect(16,72,105,68);
+    ctx.fillStyle=st.daytime==="night"?"#4a3024":"#9a654d";ctx.fillRect(255,58,48,82);
+    ctx.fillStyle=st.daytime==="night"?"#232b36":"#334155";
+    ctx.beginPath();ctx.moveTo(252,58);ctx.lineTo(279,28);ctx.lineTo(306,58);ctx.closePath();ctx.fill();
   }
 
-  // Тёплый свет в окнах ночью/вечером
   if(st.daytime!=="day"&&!t.depo){
-    ctx.fillStyle=st.daytime==="night"?"rgba(253,224,71,0.55)":"rgba(253,224,71,0.28)";
+    ctx.fillStyle=st.daytime==="night"?"rgba(253,224,71,0.65)":"rgba(253,224,71,0.32)";
     if(routeId==="6"){
       ctx.fillRect(195,88,12,18);ctx.fillRect(233,88,12,18);
     }else if(routeId==="3"||routeId==="5"){
@@ -466,19 +526,36 @@ function drawLocationBg(w,t,routeId){
     }
   }
 
-  ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,140,w,14);
-  ctx.fillStyle=pal.road;ctx.fillRect(0,154,w,100);
+  drawStreetLamp(22);
+  drawStreetLamp(412);
+
+  // Тротуар и бордюр
+  ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,140,w,12);
+  ctx.fillStyle=st.season==="winter"?"#94a3b8":"#475569";ctx.fillRect(0,152,w,3);
+
+  // Дорога с градиентом
+  var rg=ctx.createLinearGradient(0,155,0,240);
+  rg.addColorStop(0,pal.roadTop);
+  rg.addColorStop(1,pal.roadBot);
+  ctx.fillStyle=rg;ctx.fillRect(0,155,w,85);
+
+  // Мокрый блеск при осадках
+  if(st.weather==="precip"){
+    ctx.fillStyle="rgba(148,163,184,0.12)";
+    ctx.fillRect(0,162,w,18);
+    ctx.fillRect(0,195,w,12);
+  }
 }
 
 function drawWeatherOverlay(w,h,dt){
   if(st.weather==="precip"){
     var isSnow=st.season==="winter";
-    ctx.fillStyle=isSnow?"rgba(241,245,249,0.85)":"rgba(147,197,253,0.65)";
+    ctx.fillStyle=isSnow?"rgba(248,250,252,0.9)":"rgba(147,197,253,0.68)";
     for(var i=0;i<particles.length;i++){
       var p=particles[i];
       if(!st.paused){
-        p.y+=(isSnow?55:260)*p.sp*dt;
-        p.x+=(isSnow?p.dr*35:-45)*dt;
+        p.y+=(isSnow?52:275)*p.sp*dt;
+        p.x+=(isSnow?p.dr*38:-48)*dt;
         if(p.y>h){p.y=-6;p.x=Math.random()*w;}
         if(p.x<0)p.x+=w;
         if(p.x>w)p.x-=w;
@@ -486,21 +563,30 @@ function drawWeatherOverlay(w,h,dt){
       if(isSnow){
         ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,6.28);ctx.fill();
       }else{
-        ctx.fillRect(p.x,p.y,1.4,8);
+        ctx.fillRect(p.x,p.y,1.3,9);
       }
     }
   }else if(st.season==="autumn"){
-    ctx.fillStyle="rgba(217,119,6,0.75)";
-    for(var j=0;j<18;j++){
+    ctx.fillStyle="rgba(217,119,6,0.8)";
+    for(var j=0;j<20;j++){
       var lp=particles[j];
       if(!st.paused){
-        lp.y+=28*lp.sp*dt;
-        lp.x+=Math.sin(lp.y*0.05)*22*dt;
+        lp.y+=26*lp.sp*dt;
+        lp.x+=Math.sin(lp.y*0.05)*24*dt;
         if(lp.y>h){lp.y=-6;lp.x=Math.random()*w;}
       }
-      ctx.fillRect(lp.x,lp.y,3.5,2.2);
+      ctx.fillRect(lp.x,lp.y,3.8,2.2);
     }
   }
+}
+
+function drawSkodaEmblem(cx,cy,r){
+  ctx.fillStyle="#111827";
+  ctx.beginPath();ctx.arc(cx,cy,r,0,6.28);ctx.fill();
+  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx,cy,r-0.8,0,6.28);ctx.stroke();
+  ctx.fillStyle="#22c55e";
+  ctx.beginPath();ctx.arc(cx,cy,r*0.55,0,6.28);ctx.fill();
 }
 
 function drawScene(sec,dt){
@@ -508,18 +594,29 @@ function drawScene(sec,dt){
   ctx.clearRect(0,0,w,h);
   drawLocationBg(w,t,r.id);
 
-  ctx.fillStyle="#1e293b";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
+  // Контактная сеть
+  ctx.fillStyle="#0f172a";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
+  ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,29,w,1);
+
+  // Дорожная разметка
   ctx.fillStyle=st.season==="winter"?"#94a3b8":"#cbd5e1";
   var sh=st.road%56;
-  for(var x=-sh;x<w;x+=56)ctx.fillRect(x,202,24,3);
+  for(var x=-sh;x<w;x+=56)ctx.fillRect(x,203,24,3);
 
   function spotter(sx,dir,col,wv,fl){
+    ctx.fillStyle="rgba(0,0,0,0.35)";
+    ctx.beginPath();ctx.ellipse(sx,201,7,2.5,0,0,6.28);ctx.fill();
     ctx.fillStyle=col;ctx.fillRect(sx-7,174,14,15);
     ctx.fillStyle="#111827";ctx.fillRect(sx-5,189,4,12);ctx.fillRect(sx+1,189,4,12);
     ctx.fillStyle="#fbd38d";ctx.beginPath();ctx.arc(sx,168,5,0,6.28);ctx.fill();
     ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,178);ctx.lineTo(sx+dir*9,wv>0?164:177);ctx.stroke();
     ctx.fillStyle="#0f172a";ctx.fillRect(sx+(dir>0?6:-12),172,6,5);
-    if(fl>0){ctx.fillStyle="rgba(255,255,210,0.7)";ctx.beginPath();ctx.arc(sx+dir*9,174,16,0,6.28);ctx.fill();}
+    if(fl>0){
+      var fg=ctx.createRadialGradient(sx+dir*9,174,1,sx+dir*9,174,18);
+      fg.addColorStop(0,"rgba(255,255,220,0.95)");
+      fg.addColorStop(1,"rgba(255,255,220,0)");
+      ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sx+dir*9,174,18,0,6.28);ctx.fill();
+    }
   }
   spotter(44,1,"#3b82f6",st.w1,st.f1);
   spotter(396,-1,"#f97316",st.w2,st.f2);
@@ -528,23 +625,101 @@ function drawScene(sec,dt){
   var fx=112,fy=70+by,fw=104,fh=114;
   var sx2=fx+fw-3,ex2=t.art?366:324;
 
+  // Тень под троллейбусом
+  ctx.fillStyle="rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse((fx+ex2)/2,fy+fh+5,(ex2-fx)*0.52,7,0,0,6.28);
+  ctx.fill();
+
+  // Боковая часть кузова
   ctx.fillStyle=t.top;ctx.fillRect(sx2,fy+4,ex2-sx2,50);
   ctx.fillStyle=t.bot;ctx.fillRect(sx2,fy+54,ex2-sx2,50);
-  ctx.fillStyle="#1e242b";
-  var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
-  for(var i=0;i<wc;i++)ctx.fillRect(sx2+6+i*sw,fy+12,sw-5,30);
-  if(t.art){ctx.fillStyle="#27272a";ctx.fillRect(sx2+(ex2-sx2)*0.5,fy+6,12,96);}
-  ctx.fillStyle="#111317";
-  [234,302].concat(t.art?[346]:[]).forEach(function(wx){ctx.beginPath();ctx.arc(wx,fy+106,12,0,6.28);ctx.fill();ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,fy+106,5,0,6.28);ctx.fill();ctx.fillStyle="#111317";});
 
+  // Зелёная полоса по борту для 372 (Škoda 21Tr)
+  if(t.stripe){
+    ctx.fillStyle=t.stripe;
+    ctx.fillRect(sx2,fy+6,ex2-sx2,6);
+    ctx.fillRect(sx2,fy+48,ex2-sx2,16);
+  }
+
+  // Тень и объём на борту
+  var sideGrad=ctx.createLinearGradient(0,fy+4,0,fy+104);
+  sideGrad.addColorStop(0,"rgba(255,255,255,0.14)");
+  sideGrad.addColorStop(0.5,"rgba(0,0,0,0)");
+  sideGrad.addColorStop(1,"rgba(0,0,0,0.22)");
+  ctx.fillStyle=sideGrad;ctx.fillRect(sx2,fy+4,ex2-sx2,100);
+
+  // Окна и двери на борту
+  var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
+  for(var i=0;i<wc;i++){
+    var wx0=sx2+6+i*sw;
+    var isDoor=(i===0||i===wc-1);
+    if(isDoor){
+      ctx.fillStyle="#181c22";
+      ctx.fillRect(wx0,fy+14,sw-5,84);
+      ctx.fillStyle=st.daytime==="night"?"#334155":"#25303d";
+      ctx.fillRect(wx0+2,fy+16,(sw-9)/2-1,44);
+      ctx.Rect;
+      ctx.fillRect(wx0+3+(sw-9)/2,fy+16,(sw-9)/2-1,44);
+    }else{
+      ctx.fillStyle=st.daytime==="night"?"#2c3849":"#1e242b";
+      ctx.fillRect(wx0,fy+12,sw-5,32);
+      ctx.fillStyle="rgba(255,255,255,0.14)";
+      ctx.beginPath();
+      ctx.moveTo(wx0+2,fy+42);ctx.lineTo(wx0+10,fy+14);ctx.lineTo(wx0+15,fy+14);ctx.lineTo(wx0+7,fy+42);
+      ctx.fill();
+    }
+  }
+  if(t.art){
+    ctx.fillStyle="#27272a";ctx.fillRect(sx2+(ex2-sx2)*0.5,fy+6,12,96);
+    ctx.fillStyle="#3f3f46";ctx.fillRect(sx2+(ex2-sx2)*0.5+4,fy+6,4,96);
+  }
+
+  // Колёса с объёмными дисками
+  [234,302].concat(t.art?[346]:[]).forEach(function(wx){
+    ctx.fillStyle="#090b0e";ctx.beginPath();ctx.arc(wx,fy+106,13,0,6.28);ctx.fill();
+    ctx.fillStyle="#475569";ctx.beginPath();ctx.arc(wx,fy+106,7,0,6.28);ctx.fill();
+    ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,fy+106,4,0,6.28);ctx.fill();
+    ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,fy+106,1.8,0,6.28);ctx.fill();
+  });
+
+  // Штанги и токоприёмники
   var p=st.pProg;
   var t1x=245+(295-245)*p,t1y=23+(fy+8-23)*p;
   var t2x=265+(310-265)*p,t2y=31+(fy+10-31)*p;
+  ctx.fillStyle="#334155";ctx.fillRect(fx+62,fy-5,28,5);
   ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(fx+68,fy-2);ctx.lineTo(t1x,t1y);ctx.moveTo(fx+84,fy-1);ctx.lineTo(t2x,t2y);ctx.stroke();
+
+  // Головки штанг
+  ctx.fillStyle="#94a3b8";
+  ctx.beginPath();ctx.arc(t1x,t1y,2.5,0,6.28);ctx.arc(t2x,t2y,2.5,0,6.28);ctx.fill();
+
   if(st.spark>0&&p<0.25){
-    if(!st.sparkPlayed){st.sparkPlayed=1;arcSpark();}
-    ctx.fillStyle="#67e8f9";ctx.beginPath();ctx.arc(t1x,t1y,8,0,6.28);ctx.arc(t2x,t2y,8,0,6.28);ctx.fill();
+    if(!st.sparkPlayed){
+      st.sparkPlayed=1;
+      arcSpark();
+      spawnSparks(t1x,t1y);
+      spawnSparks(t2x,t2y);
+    }
+    var spGrad=ctx.createRadialGradient(t1x,t1y,1,t1x,t1y,14);
+    spGrad.addColorStop(0,"#ffffff");
+    spGrad.addColorStop(0.5,"#38bdf8");
+    spGrad.addColorStop(1,"rgba(56,189,248,0)");
+    ctx.fillStyle=spGrad;
+    ctx.beginPath();ctx.arc(t1x,t1y,14,0,6.28);ctx.arc(t2x,t2y,14,0,6.28);ctx.fill();
+  }
+
+  // Разлетающиеся искры
+  for(var si=sparkBits.length-1;si>=0;si--){
+    var sb=sparkBits[si];
+    sb.x+=sb.vx*dt;
+    sb.y+=sb.vy*dt;
+    sb.vy+=160*dt;
+    sb.life-=dt;
+    if(sb.life<=0){sparkBits.splice(si,1);continue;}
+    ctx.fillStyle="#bae6fd";
+    ctx.fillRect(sb.x,sb.y,2,2);
   }
 
   if(t.flags){
@@ -555,73 +730,50 @@ function drawScene(sec,dt){
     });
   }
 
+  // Боковые зеркала заднего вида
+  ctx.strokeStyle="#18181b";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(fx,fy+24);ctx.lineTo(fx-6,fy+24);ctx.lineTo(fx-6,fy+42);ctx.stroke();
+  ctx.fillStyle="#111827";ctx.fillRect(fx-9,fy+26,5,14);
+  ctx.beginPath();ctx.moveTo(fx+fw,fy+24);ctx.lineTo(fx+fw+6,fy+24);ctx.lineTo(fx+fw+6,fy+42);ctx.stroke();
+  ctx.fillStyle="#111827";ctx.fillRect(fx+fw+4,fy+26,5,14);
+
+  // Передок троллейбуса
   ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
   ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
-  ctx.fillStyle="#111317";ctx.fillRect(fx+8,fy+6,fw-16,15);
+
+  // Фирменные полосы 372 (Škoda 21Tr) спереди
+  if(t.stripe){
+    ctx.fillStyle=t.stripe;
+    ctx.fillRect(fx,fy+2,fw,4);
+    ctx.fillRect(fx,fy+74,fw,14);
+  }
+
+  // Объёмный блик на передке
+  var frontGrad=ctx.createLinearGradient(fx,fy,fx+fw,fy);
+  frontGrad.addColorStop(0,"rgba(255,255,255,0.12)");
+  frontGrad.addColorStop(0.5,"rgba(255,255,255,0)");
+  frontGrad.addColorStop(1,"rgba(0,0,0,0.18)");
+  ctx.fillStyle=frontGrad;ctx.fillRect(fx,fy,fw,fh);
+
+  // Маршрутоуказатель (ЭМУ)
+  ctx.fillStyle="#0f1115";ctx.fillRect(fx+8,fy+6,fw-16,15);
   ctx.fillStyle=t.cityCol||(t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9px monospace";ctx.textAlign="center";
   ctx.fillText((t.txt||r.t).slice(0,18),fx+fw/2,fy+16.5);
 
-  ctx.fillStyle="#1f2937";ctx.fillRect(fx+8,fy+24,fw-16,40);
-  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+50,5.5,0,6.28);ctx.fill();
-  if(!t.svc){
-    ctx.fillStyle="#fef08a";ctx.fillRect(fx+11,fy+47,14,14);
-    ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.fillText(r.id,fx+18,fy+58);
-  }
+  // Лобовое стекло с бликом
+  var glassGrad=ctx.createLinearGradient(fx+8,fy+24,fx+fw-8,fy+64);
+  glassGrad.addColorStop(0,st.daytime==="night"?"#172030":"#273549");
+  glassGrad.addColorStop(0.5,"#1e293b");
+  glassGrad.addColorStop(1,"#0f172a");
+  ctx.fillStyle=glassGrad;ctx.fillRect(fx+8,fy+24,fw-16,42);
 
-  ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";ctx.fillText(t.num,fx+12,fy+80);
-  if(t.emb){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+52,fy+84);ctx.lineTo(fx+36,fy+93);ctx.lineTo(fx+52,fy+100);ctx.lineTo(fx+68,fy+93);ctx.closePath();ctx.fill();}
+  // Блик на лобовом стекле
+  ctx.fillStyle="rgba(255,255,255,0.11)";
+  ctx.beginPath();
+  ctx.moveTo(fx+14,fy+64);ctx.lineTo(fx+28,fy+25);ctx.lineTo(fx+38,fy+25);ctx.lineTo(fx+24,fy+64);
+  ctx.fill();
 
-  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
-  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,16,6);ctx.fillRect(fx+fw-24,fy+fh-2,16,6);
-
-  var targetBase=st.light==="off"?0:(st.light==="low"?0.55:1);
-  st.lightSmooth+=(targetBase-st.lightSmooth)*Math.min(1,0.16);
-  var targetFlash=st.flash>0?1:0;
-  st.flashSmooth+=(targetFlash-st.flashSmooth)*Math.min(1,0.28);
-
-  var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
-  var isHighBeam=st.flashSmooth>0.25||st.light==="high";
-  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
-  var nightBoost=st.daytime==="night"?1.35:(st.daytime==="evening"?1.15:1);
-  if(power>0.01){
-    var bl=isHighBeam?58:34,bs=isHighBeam?24:15;
-    var alpha=Math.min(0.75,(isHighBeam?0.45:0.28)*power*nightBoost);
-    ctx.fillStyle="rgba(255,250,210,"+alpha.toFixed(3)+")";
-    [lx,rx].forEach(function(hx){ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();});
-  }
-  ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
-  ctx.beginPath();ctx.arc(lx,hy,5.5,0,6.28);ctx.arc(rx,hy,5.5,0,6.28);ctx.fill();
-
-  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
-  ctx.fillStyle=bon?"#fb923c":"#7c2d12";
-  ctx.fillRect(fx+4,fy+90,6,8);ctx.fillRect(fx+fw-10,fy+90,6,8);
-
-  drawWeatherOverlay(w,h,dt);
-}
-
-var last=performance.now();
-function frame(now){
-  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
-  if(!st.paused){
-    st.road+=(st.poles?24:75)*dt;
-    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
-    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
-    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
-    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
-    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
-    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
-    if(st.haz){
-      var prevPhase=Math.floor(st.hazTick*3.2)%2===0;
-      st.hazTick+=dt;
-      var curPhase=Math.floor(st.hazTick*3.2)%2===0;
-      if(curPhase!==prevPhase)relayClick(curPhase);
-    }
-  }
-  drawScene(sec,dt);
-  requestAnimationFrame(frame);
-}
-ui();
-requestAnimationFrame(frame);
-</script>
-</body>
-</html>
+  // Силуэт водителя и руль
+  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+48,5.5,0,6.28);ctx.fill();
+  ctx.strokeStyle="#090d16";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(fx+74,fy+57,6,3
