@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -86,17 +86,19 @@
   }
   .stats-row {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .stat {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 48px;
+    min-width: 44px;
   }
   .stat-val {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
@@ -104,6 +106,55 @@
     font-size: 9px;
     color: var(--muted);
     text-transform: uppercase;
+  }
+
+  /* Панель атмосферы (сезон, время суток, погода) */
+  .env-drawer {
+    position: fixed;
+    top: 72px;
+    right: 10px;
+    width: min(330px, calc(100vw - 20px));
+    background: rgba(20, 26, 36, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .env-drawer.hidden { display: none; }
+  .env-group-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 5px;
+  }
+  .env-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .chip:hover { background: rgba(255,255,255,0.14); }
+  .chip.active {
+    background: var(--accent-gold);
+    color: #141820;
+    border-color: #fff59d;
   }
 
   /* Нижняя панель кнопок: компактно и не перекрывает троллейбус */
@@ -123,7 +174,7 @@
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
-    max-width: 68%;
+    max-width: 72%;
     pointer-events: auto;
   }
   .controls-right {
@@ -138,15 +189,15 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 7px 10px;
-    font-size: 11.5px;
+    padding: 7px 9px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
   }
   button.btn:hover { background: rgba(42, 52, 70, 0.96); border-color: rgba(255,255,255,0.3); }
@@ -161,6 +212,11 @@
     color: #141820;
     border-color: #fff59d;
   }
+  button.btn.beams-on {
+    background: #fdd835;
+    color: #141820;
+    border-color: #fff9c4;
+  }
   .controls-right button.btn {
     padding: 10px 14px;
     font-size: 12.5px;
@@ -169,18 +225,18 @@
     background: rgba(255,255,255,0.12);
     padding: 1px 4px;
     border-radius: 4px;
-    font-size: 9.5px;
+    font-size: 9px;
     font-family: monospace;
   }
 
   @media (max-width: 680px) {
-    .brand { max-width: 54%; padding: 7px 9px; }
-    .stats-row { gap: 8px; padding: 7px 9px; }
-    .stat { min-width: 40px; }
-    .stat-val { font-size: 13px; }
+    .brand { max-width: 50%; padding: 7px 9px; }
+    .stats-row { gap: 6px; padding: 7px 8px; }
+    .stat { min-width: 36px; }
+    .stat-val { font-size: 12.5px; }
     .stat-lbl { font-size: 8px; }
     kbd { display: none; }
-    button.btn { padding: 6px 8px; font-size: 11px; }
+    button.btn { padding: 6px 7.5px; font-size: 10.5px; }
     .controls-right button.btn { padding: 9px 12px; font-size: 12px; }
   }
 
@@ -281,7 +337,7 @@
     border-radius: 20px;
     font-size: 12px;
     font-weight: 700;
-    z-index: 20;
+    z-index: 25;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -300,7 +356,7 @@
     <div class="badge-che">CheTroll</div>
     <div class="title-block">
       <h1 id="hudVehicleTitle">№ 302 • Škoda 14Tr</h1>
-      <p id="hudRouteSub">Маршрут 3: Дриждзавод — Училище 15</p>
+      <p id="hudRouteSub">Маршрут 3: Дріждзавод — Училище 15</p>
     </div>
   </div>
 
@@ -318,9 +374,29 @@
       <span class="stat-lbl">Пасажири</span>
     </div>
     <div class="stat">
+      <span class="stat-val" id="hudEnvBadge" style="color:#90caf9">Літо • День</span>
+      <span class="stat-lbl">Атмосфера</span>
+    </div>
+    <div class="stat">
       <span class="stat-val" id="hudPoles" style="color:#66bb6a">НА ЛІНІЇ</span>
       <span class="stat-lbl">Штанги</span>
     </div>
+  </div>
+</div>
+
+<!-- Выпадающее меню смены сезона, времени суток и погоды -->
+<div class="env-drawer hidden" id="envDrawer">
+  <div>
+    <div class="env-group-title">Пора року <kbd>T</kbd></div>
+    <div class="env-chips" id="seasonChips"></div>
+  </div>
+  <div>
+    <div class="env-group-title">Час доби <kbd>G</kbd></div>
+    <div class="env-chips" id="timeChips"></div>
+  </div>
+  <div>
+    <div class="env-group-title">Погода <kbd>V</kbd></div>
+    <div class="env-chips" id="weatherChips"></div>
   </div>
 </div>
 
@@ -330,8 +406,10 @@
   <div class="controls-left">
     <button class="btn" id="btnDepot">🚋 Депо (15)</button>
     <button class="btn" id="btnRoute">🪧 Маршрут <kbd>M</kbd></button>
-    <button class="btn" id="btnDoors">🚪 Двері <kbd>Space</kbd></button>
+    <button class="btn" id="btnEnv">🌤️ Погода/Час</button>
+    <button class="btn" id="btnHeadlights">🔦 Фары <kbd>L</kbd></button>
     <button class="btn gold" id="btnFlash">💡 Моргашка <kbd>F</kbd></button>
+    <button class="btn" id="btnDoors">🚪 Двері <kbd>Space</kbd></button>
     <button class="btn" id="btnHorn">📯 Сигнал <kbd>H</kbd></button>
     <button class="btn" id="btnPoles">⚡ Штанги <kbd>P</kbd></button>
     <button class="btn" id="btnHazard">⚠️ Аварійка <kbd>X</kbd></button>
@@ -414,7 +492,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '2',
-    routeDest: 'Университет — Гравитон',
+    routeDest: 'Університет — Гравітон',
     desc: 'Червоно-біла ліврея з жовтим написом «Чернівці» та бортовим номером 606 (214).',
     livery: {
       top: '#d32f2f',
@@ -435,7 +513,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '3',
-    routeDest: 'Дриждзавод — Училище 15',
+    routeDest: 'Дріждзавод — Училище 15',
     desc: 'Класичний червоно-бежевий Škoda 14Tr № 302 з написом «Комунальний транспорт твого міста» спереду.',
     livery: {
       top: '#c62828',
@@ -457,7 +535,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '5',
-    routeDest: 'Калиновский Рынок — Улица Южно-Кольцевая',
+    routeDest: 'Калинівський Ринок — Вулиця Південно-Кільцева',
     desc: 'Чорно-червоний ЛАЗ Е183 № 345 з потрійними круглими фарами та гербом Чернівців.',
     livery: {
       top: '#181a1f',
@@ -478,7 +556,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '6',
-    routeDest: 'Соборная Площадь — Училище 15',
+    routeDest: 'Соборна Площа — Училище 15',
     desc: 'Чорно-червоний Volvo B10M / Hess № 352 з виступаючим верхнім коробом табло і подвійними прямокутними фарами.',
     livery: {
       top: '#181a1f',
@@ -498,7 +576,7 @@ const FLEET = [
     articulated: true,
     doors: 4,
     route: '3',
-    routeDest: 'Дриждзавод — Училище 15',
+    routeDest: 'Дріждзавод — Училище 15',
     desc: 'Повністю білий зчленований Škoda 15Tr № 356 на 4 двері зі світло-сірою гармошкою.',
     livery: {
       top: '#f4f6f8',
@@ -520,7 +598,7 @@ const FLEET = [
     articulated: true,
     doors: 4,
     route: '3',
-    routeDest: 'Дриждзавод — Училище 15',
+    routeDest: 'Дріждзавод — Училище 15',
     desc: 'Білий Škoda 15Tr № 358 з темно-червоною верхньою кромкою даху, світло-блакитним низом передка та табличкою ŠKODA.',
     livery: {
       top: '#b7322c',
@@ -543,7 +621,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '5',
-    routeDest: 'Калиновский Рынок — Улица Южно-Кольцевая',
+    routeDest: 'Калинівський Ринок — Вулиця Південно-Кільцева',
     desc: 'Темно-вишневий Škoda 14Tr № 362 «Рідна Буковинська десантно-штурмова» з білим орлом спереду.',
     livery: {
       top: '#7b1822',
@@ -565,7 +643,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '3',
-    routeDest: 'Дриждзавод — Училище 15',
+    routeDest: 'Дріждзавод — Училище 15',
     desc: 'Червоно-бежевий Škoda 14Tr № 364 з білим кондиціонером Ebercool на даху та червоними кутовими стійками.',
     livery: {
       top: '#c62828',
@@ -587,7 +665,7 @@ const FLEET = [
     articulated: true,
     doors: 4,
     route: '3',
-    routeDest: 'Дриждзавод — Училище 15',
+    routeDest: 'Дріждзавод — Училище 15',
     desc: 'Бежевий зчленований Škoda 15Tr № 381 з червоною підвіконною смугою, червоним низом та кондиціонером Ebercool.',
     livery: {
       top: '#ede0c4',
@@ -610,7 +688,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '6',
-    routeDest: 'Соборная Площадь — Училище 15',
+    routeDest: 'Соборна Площа — Училище 15',
     desc: 'Повністю червоний ЛАЗ Е183 № 383 з помаранчевим електронним табло та подвійними круглими фарами.',
     livery: {
       top: '#d32f2f',
@@ -632,7 +710,7 @@ const FLEET = [
     articulated: true,
     doors: 4,
     route: '2',
-    routeDest: 'Университет — Гравитон',
+    routeDest: 'Університет — Гравітон',
     desc: 'Зчленований Hess № 394 з яскраво-бірюзовим верхом, червоним низом та штампованим логотипом HESS.',
     livery: {
       top: '#18b6a8',
@@ -654,7 +732,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '1',
-    routeDest: 'Университет — Улица Ясская',
+    routeDest: 'Університет — Вулиця Ясська',
     desc: 'Чорно-червоний PTS № 501 з V-подібною чорною маскою, вертикальними лінзами фар та білим номером 501 на бампері.',
     livery: {
       top: '#171920',
@@ -675,7 +753,7 @@ const FLEET = [
     articulated: false,
     doors: 3,
     route: '8',
-    routeDest: 'Университет — Улица Южно-Кольцевая',
+    routeDest: 'Університет — Вулиця Південно-Кільцева',
     desc: 'Яскраво-червоний Solaris Trollino 12 № 511 з чорною віконною смугою, кожухом на даху та автономним ходом.',
     autonomous: true,
     livery: {
@@ -691,71 +769,71 @@ const FLEET = [
 ];
 
 // ============================================================================
-// 2. МАРШРУТЫ И ИНДИВИДУАЛЬНЫЕ ОСТАНОВКИ ПО КАЖДОМУ МАРШРУТУ
+// 2. МАРШРУТЫ И ОСТАНОВКИ НА УКРАИНСКОМ ЯЗЫКЕ
 // ============================================================================
 const ROUTES_DATA = [
   {
     num: '1',
-    name: 'Университет — Улица Ясская',
+    name: 'Університет — Вулиця Ясська',
     stopNames: [
-      'Университет',
-      'Соборная площадь',
-      'Улица Сторожинецкая',
-      'Микрорайон',
-      'Улица Ясская'
+      'Університет',
+      'Соборна площа',
+      'Вулиця Сторожинецька',
+      'Мікрорайон',
+      'Вулиця Ясська'
     ]
   },
   {
     num: '2',
-    name: 'Университет — Гравитон',
+    name: 'Університет — Гравітон',
     stopNames: [
-      'Университет',
-      'Центральная Площадь',
-      'Фастовская',
-      'Гравитон'
+      'Університет',
+      'Центральна Площа',
+      'Фастівська',
+      'Гравітон'
     ]
   },
   {
     num: '3',
-    name: 'Дриждзавод — Училище 15',
+    name: 'Дріждзавод — Училище 15',
     stopNames: [
-      'Дриждзавод',
-      'ЖД Вокзал',
-      'Центральная Площадь',
-      'Соборная площадь',
+      'Дріждзавод',
+      'З/Д Вокзал',
+      'Центральна Площа',
+      'Соборна площа',
       'Автовокзал',
       'Училище 15'
     ]
   },
   {
     num: '4',
-    name: 'Университет — Музей архитектуры',
+    name: 'Університет — Музей архітектури',
     stopNames: [
-      'Университет',
-      'Центральная Площадь',
-      'Кишиневская',
-      'Музей архитектуры'
+      'Університет',
+      'Центральна Площа',
+      'Кишинівська',
+      'Музей архітектури'
     ]
   },
   {
     num: '5',
-    name: 'Калиновский Рынок — Улица Южно-Кольцевая',
+    name: 'Калинівський Ринок — Вулиця Південно-Кільцева',
     stopNames: [
-      'Калиновский Рынок',
-      'Дриждзавод',
-      'ЖД Вокзал',
-      'Центральная площадь',
-      'Соборная площадь',
+      'Калинівський Ринок',
+      'Дріждзавод',
+      'З/Д Вокзал',
+      'Центральна площа',
+      'Соборна площа',
       'Проспект',
-      'Улица Южно-Кольцевая'
+      'Вулиця Південно-Кільцева'
     ]
   },
   {
     num: '6',
-    name: 'Соборная Площадь — Училище 15',
+    name: 'Соборна Площа — Училище 15',
     stopNames: [
-      'Соборная Площадь',
-      'Сторожинецкая',
+      'Соборна Площа',
+      'Сторожинецька',
       'Проспект',
       'Комарова',
       'Автовокзал',
@@ -764,13 +842,13 @@ const ROUTES_DATA = [
   },
   {
     num: '8',
-    name: 'Университет — Улица Южно-Кольцевая',
+    name: 'Університет — Вулиця Південно-Кільцева',
     stopNames: [
-      'Университет',
-      'Соборная площадь',
-      'Сторожинецкая',
+      'Університет',
+      'Соборна площа',
+      'Сторожинецька',
       'Проспект',
-      'Улица Южно-Кольцевая'
+      'Вулиця Південно-Кільцева'
     ]
   }
 ];
@@ -794,7 +872,57 @@ function getRouteSwitches(stops) {
 }
 
 // ============================================================================
-// 3. ИГРОВОЕ СОСТОЯНИЕ И АУДИО
+// 3. АТМОСФЕРА (ПОРА ГОДА, ВРЕМЯ СУТОК, ПОГОДА) И ФОНОВЫЕ ДЕРЕВЬЯ
+// ============================================================================
+const SEASONS = [
+  { id: 'winter', label: '❄️ Зима' },
+  { id: 'spring', label: '🌱 Весна' },
+  { id: 'summer', label: '☀️ Літо' },
+  { id: 'autumn', label: '🍂 Осінь' }
+];
+
+const TIMES_OF_DAY = [
+  { id: 'day', label: '🌤️ День' },
+  { id: 'evening', label: '🌇 Вечір' },
+  { id: 'night', label: '🌙 Ніч' }
+];
+
+const WEATHERS = [
+  { id: 'clear', label: '☀️ Ясно' },
+  { id: 'cloudy', label: '☁️ Хмарно' },
+  { id: 'rain', label: '🌧️ Дощ' },
+  { id: 'snow', label: '🌨️ Сніг' }
+];
+
+const TREE_TYPES = ['pine', 'birch', 'oak', 'poplar'];
+
+function getBackgroundTrees() {
+  const list = [];
+  for (let i = -8; i <= 140; i++) {
+    const hash = Math.abs(i * 9301 + 49297) % 233280;
+    const r1 = hash / 233280;
+    const r2 = ((Math.abs(i * 4219 + 17389)) % 1000) / 1000;
+    list.push({
+      index: i,
+      offsetX: 60 + r1 * 150,
+      type: TREE_TYPES[Math.abs(i * 7 + 3) % TREE_TYPES.length],
+      scale: 0.82 + r2 * 0.42
+    });
+  }
+  return list;
+}
+
+const BG_TREES = getBackgroundTrees();
+
+const particles = Array.from({ length: 95 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  speed: 0.4 + Math.random() * 0.7,
+  len: 6 + Math.random() * 10
+}));
+
+// ============================================================================
+// 4. ИГРОВОЕ СОСТОЯНИЕ И АУДИО
 // ============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -820,7 +948,8 @@ const state = {
   doorProgress: 0,
   polesUp: true,
   dewired: false,
-  headlightsFlash: 0,
+  headlightsOn: false, // Постоянный ближний свет фар
+  headlightsFlash: 0, // Короткая моргашка дальним
   hazardOn: false,
   passengers: 12,
   morgashkiScore: 0,
@@ -831,7 +960,10 @@ const state = {
   wheelAngle: 0,
   keys: {},
   aiTraffic: [],
-  lastStopServed: -1
+  lastStopServed: -1,
+  season: 'summer',
+  timeOfDay: 'day',
+  weather: 'clear'
 };
 
 function applyRoute(index, resetPosition = true) {
@@ -896,7 +1028,7 @@ function spawnTraffic() {
 spawnTraffic();
 
 // ============================================================================
-// 4. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ
+// 5. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ
 // ============================================================================
 function drawTrolleybus2D(ctx, v, opts = {}) {
   const {
@@ -904,6 +1036,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
     y = 0,
     scale = 1,
     doorProgress = 0,
+    headlightsOn = false,
     flashOn = false,
     hazardOn = false,
     polesUp = true,
@@ -912,8 +1045,12 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
     wireY = -215,
     routeOverride = null,
     destOverride = null,
-    facingLeft = false
+    facingLeft = false,
+    cabinLit = false
   } = opts;
+
+  const highBeam = flashOn;
+  const anyLight = headlightsOn || highBeam;
 
   ctx.save();
   ctx.translate(x, y);
@@ -1095,7 +1232,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
     }
 
     const winColor = '#283342';
-    const winGlass = '#4a607a';
+    const winGlass = cabinLit ? '#ffe082' : '#4a607a';
     const segments = [
       { start: secX + 6, end: doorPositions[0] - 4 },
       { start: doorPositions[0] + doorW + 4, end: doorPositions[1] - 4 }
@@ -1160,7 +1297,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
           : L.bottom;
         ctx.fillRect(lx, doorTop + 1, leafW, doorH - 3);
 
-        ctx.fillStyle = '#3a4d63';
+        ctx.fillStyle = cabinLit ? '#ffd54f' : '#3a4d63';
         ctx.fillRect(lx + 2, doorTop + 4, leafW - 4, doorH - 22);
       });
     });
@@ -1236,7 +1373,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#3f536b';
+  ctx.fillStyle = cabinLit ? '#ffe082' : '#3f536b';
   ctx.beginPath();
   ctx.moveTo(frontLeftX + 9, glassTop + 15);
   ctx.lineTo(frontRightX - 10, glassTop + 15);
@@ -1346,6 +1483,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
     ctx.fillText('5 0 1', frontLeftX + 31, fBotY - 4.5);
   }
 
+  // Фары (ближний свет / моргашка дальним) и поворотники
   const hlY = fBotY - 22;
   const leftHlX = frontLeftX + 12;
   const rightHlX = frontRightX - 18;
@@ -1354,7 +1492,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
   ctx.fillRect(leftHlX - 2, hlY - 2, 14, 9);
   ctx.fillRect(rightHlX - 2, hlY - 2, 14, 9);
 
-  ctx.fillStyle = flashOn ? '#fffde7' : '#cfd8dc';
+  ctx.fillStyle = highBeam ? '#ffffff' : (headlightsOn ? '#fff59d' : '#cfd8dc');
   ctx.fillRect(leftHlX, hlY, 10, 6);
   ctx.fillRect(rightHlX, hlY, 10, 6);
 
@@ -1363,15 +1501,19 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
   ctx.fillRect(leftHlX - 5, hlY, 3, 6);
   ctx.fillRect(rightHlX + 11, hlY, 3, 6);
 
-  if (flashOn) {
-    const grad = ctx.createLinearGradient(frontRightX, hlY + 3, frontRightX + 145, hlY + 12);
-    grad.addColorStop(0, 'rgba(255, 253, 210, 0.88)');
-    grad.addColorStop(1, 'rgba(255, 253, 210, 0)');
+  if (anyLight) {
+    const beamLen = highBeam ? 165 : (state.timeOfDay === 'night' ? 130 : 95);
+    const spread = highBeam ? 36 : 24;
+    const alphaCore = highBeam ? 0.88 : (state.timeOfDay === 'night' ? 0.56 : 0.28);
+
+    const grad = ctx.createLinearGradient(frontRightX, hlY + 3, frontRightX + beamLen, hlY + 10);
+    grad.addColorStop(0, `rgba(255, 248, 196, ${alphaCore})`);
+    grad.addColorStop(1, 'rgba(255, 248, 196, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(rightHlX + 8, hlY - 2);
-    ctx.lineTo(frontRightX + 145, hlY - 28);
-    ctx.lineTo(frontRightX + 145, hlY + 36);
+    ctx.lineTo(frontRightX + beamLen, hlY - spread);
+    ctx.lineTo(frontRightX + beamLen, hlY + spread + 6);
     ctx.lineTo(rightHlX + 8, hlY + 8);
     ctx.closePath();
     ctx.fill();
@@ -1425,13 +1567,160 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
 }
 
 // ============================================================================
-// 5. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ (С УЧЁТОМ КОМПАКТНОГО НИЖНЕГО HUD)
+// 6. ОТРИСОВКА ФОНОВЫХ ДЕРЕВЬЕВ (СОСНЫ, БЕРЁЗЫ, ДУБЫ, ТОПОЛЯ)
+// ============================================================================
+function getSeasonColors(season) {
+  switch (season) {
+    case 'winter':
+      return {
+        pine: '#2c4c47',
+        foliageA: '#6e7b8b',
+        foliageB: '#8592a6',
+        birchLeaf: '#9aa5b4',
+        snowCap: '#f4f8fc',
+        groundStrip: '#eef4fa',
+        sidewalk: '#dce5ef',
+        roofTint: '#eef3f8'
+      };
+    case 'spring':
+      return {
+        pine: '#2e6b4e',
+        foliageA: '#66bb6a',
+        foliageB: '#81c784',
+        birchLeaf: '#9ccc65',
+        snowCap: null,
+        groundStrip: '#689f38',
+        sidewalk: '#bcc5cf',
+        roofTint: null
+      };
+    case 'autumn':
+      return {
+        pine: '#295443',
+        foliageA: '#e67e22',
+        foliageB: '#d35400',
+        birchLeaf: '#f1c40f',
+        snowCap: null,
+        groundStrip: '#8d6e63',
+        sidewalk: '#b5b8be',
+        roofTint: null
+      };
+    case 'summer':
+    default:
+      return {
+        pine: '#1f5c3e',
+        foliageA: '#388e3c',
+        foliageB: '#2e7d32',
+        birchLeaf: '#4caf50',
+        snowCap: null,
+        groundStrip: '#558b2f',
+        sidewalk: '#b0b8c2',
+        roofTint: null
+      };
+  }
+}
+
+function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
+  const { type, scale } = tree;
+  ctx.save();
+  ctx.translate(0, baseGroundY);
+  ctx.scale(scale, scale);
+
+  // Ствол
+  ctx.fillStyle = type === 'birch' ? '#eceff1' : (type === 'pine' ? '#5d4037' : '#4e342e');
+  const trunkW = type === 'oak' ? 11 : (type === 'poplar' ? 6 : 7);
+  const trunkH = type === 'poplar' ? 86 : (type === 'pine' ? 66 : 54);
+  ctx.fillRect(-trunkW / 2, -trunkH, trunkW, trunkH);
+
+  // Чёрточки коры у берёзы
+  if (type === 'birch') {
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(-trunkW / 2 + 1, -16, 4, 2);
+    ctx.fillRect(-trunkW / 2 + 2, -30, 4, 2);
+    ctx.fillRect(-trunkW / 2 + 1, -44, 4, 2);
+  }
+
+  if (type === 'pine') {
+    // Ярусы хвойной кроны сосны
+    const tiers = [
+      { y: -trunkH + 8, w: 38, h: 24 },
+      { y: -trunkH - 10, w: 30, h: 22 },
+      { y: -trunkH - 26, w: 20, h: 20 }
+    ];
+    tiers.forEach(t => {
+      ctx.fillStyle = seasonColors.pine;
+      ctx.beginPath();
+      ctx.moveTo(0, t.y - t.h);
+      ctx.lineTo(t.w / 2, t.y);
+      ctx.lineTo(-t.w / 2, t.y);
+      ctx.closePath();
+      ctx.fill();
+
+      if (seasonColors.snowCap) {
+        ctx.fillStyle = seasonColors.snowCap;
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h);
+        ctx.lineTo(t.w * 0.34, t.y - t.h * 0.35);
+        ctx.lineTo(-t.w * 0.34, t.y - t.h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+  } else if (type === 'birch') {
+    // Ажурная крона берёзы
+    ctx.fillStyle = seasonColors.birchLeaf;
+    ctx.beginPath();
+    ctx.arc(0, -trunkH - 16, 22, 0, Math.PI * 2);
+    ctx.arc(-12, -trunkH - 8, 15, 0, Math.PI * 2);
+    ctx.arc(12, -trunkH - 8, 15, 0, Math.PI * 2);
+    ctx.fill();
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.arc(0, -trunkH - 22, 16, Math.PI, 0);
+      ctx.fill();
+    }
+  } else if (type === 'oak') {
+    // Широкая мощная крона дуба
+    ctx.fillStyle = seasonColors.foliageB;
+    ctx.beginPath();
+    ctx.arc(-14, -trunkH - 10, 20, 0, Math.PI * 2);
+    ctx.arc(14, -trunkH - 10, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = seasonColors.foliageA;
+    ctx.beginPath();
+    ctx.arc(0, -trunkH - 20, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.arc(0, -trunkH - 26, 18, Math.PI, 0);
+      ctx.fill();
+    }
+  } else if (type === 'poplar') {
+    // Высокая узкая крона тополя
+    ctx.fillStyle = seasonColors.foliageA;
+    ctx.beginPath();
+    ctx.ellipse(0, -trunkH - 34, 13, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.ellipse(0, -trunkH - 54, 9, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+// ============================================================================
+// 7. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ И АТМОСФЕРЫ
 // ============================================================================
 function getViewMetrics() {
-  // На вертикальных/мобильных экранах поднимаем линию дороги выше нижних кнопок
-  // и слегка уменьшаем масштаб троллейбуса, чтобы он весь помещался в обзор
   const isNarrow = W < 700;
-  const bottomReserved = isNarrow ? 115 : 68;
+  const bottomReserved = isNarrow ? 125 : 74;
   const groundY = Math.round(H - bottomReserved - Math.max(24, H * 0.05));
   const playerScale = isNarrow
     ? Math.max(0.62, Math.min(0.86, W / 560))
@@ -1439,73 +1728,172 @@ function getViewMetrics() {
   return { groundY, playerScale, isNarrow };
 }
 
+function getSkyPalette() {
+  const { timeOfDay, weather, season } = state;
+  let top = '#78a5d1';
+  let mid = '#bed6ec';
+  let bot = '#e4edf5';
+
+  if (timeOfDay === 'evening') {
+    top = '#2c3e66';
+    mid = '#c96a4b';
+    bot = '#f3b36b';
+  } else if (timeOfDay === 'night') {
+    top = '#0b101d';
+    mid = '#152036';
+    bot = '#22314d';
+  } else if (season === 'winter') {
+    top = '#8ab0d0';
+    mid = '#c5dcf0';
+    bot = '#edf4fa';
+  }
+
+  if (weather === 'cloudy' || weather === 'rain') {
+    top = timeOfDay === 'night' ? '#0d121c' : '#58697a';
+    mid = timeOfDay === 'night' ? '#192230' : '#7d8e9e';
+    bot = timeOfDay === 'night' ? '#263244' : '#a3b2c0';
+  } else if (weather === 'snow') {
+    top = timeOfDay === 'night' ? '#111827' : '#7b93ab';
+    mid = timeOfDay === 'night' ? '#1e293b' : '#b2c5d6';
+    bot = timeOfDay === 'night' ? '#334155' : '#dce8f2';
+  }
+
+  return { top, mid, bot };
+}
+
 function drawWorld(camX) {
   const { groundY, playerScale } = getViewMetrics();
   const wireWorldY = groundY - Math.round(218 * playerScale);
+  const seasonColors = getSeasonColors(state.season);
+  const sky = getSkyPalette();
+  const isNightOrEvening = state.timeOfDay === 'night' || state.timeOfDay === 'evening';
+  const windowsLit = state.timeOfDay === 'night' || (state.timeOfDay === 'evening' && true) || state.weather === 'rain';
 
   // Небо
   const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, '#78a5d1');
-  skyGrad.addColorStop(0.65, '#bed6ec');
-  skyGrad.addColorStop(1, '#e4edf5');
+  skyGrad.addColorStop(0, sky.top);
+  skyGrad.addColorStop(0.62, sky.mid);
+  skyGrad.addColorStop(1, sky.bot);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, W, groundY);
 
-  // Исторические здания Черновцов на заднем плане
-  const bSpan = 360;
-  const firstB = Math.floor((camX * 0.45) / bSpan) - 1;
+  // Звёзды ночью при ясной погоде
+  if (state.timeOfDay === 'night' && state.weather === 'clear') {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let s = 0; s < 38; s++) {
+      const sx = ((s * 197 + 43) % Math.max(200, W));
+      const sy = 18 + ((s * 73) % Math.max(80, Math.round(groundY * 0.42)));
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  // Облака при облачности, дожде или снеге
+  if (state.weather !== 'clear' || state.season === 'winter') {
+    const cSpan = 280;
+    const firstC = Math.floor((camX * 0.2) / cSpan) - 1;
+    const lastC = firstC + Math.ceil(W / cSpan) + 3;
+    ctx.fillStyle = state.timeOfDay === 'night'
+      ? 'rgba(30, 41, 59, 0.55)'
+      : (state.weather === 'rain' ? 'rgba(90, 104, 120, 0.65)' : 'rgba(255, 255, 255, 0.55)');
+    for (let c = firstC; c <= lastC; c++) {
+      const cx = c * cSpan - camX * 0.2;
+      const cy = 42 + (Math.abs(c) % 3) * 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 5, 30, 0, Math.PI * 2);
+      ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Фоновые деревья (сосны, берёзы, дубы, тополя) на среднем плане
+  const treeBaseY = groundY - 46;
+  const parallaxX = camX * 0.34;
+  BG_TREES.forEach(tr => {
+    const tx = tr.index * 210 + tr.offsetX - parallaxX;
+    if (tx < -120 || tx > W + 120) return;
+    ctx.save();
+    ctx.translate(tx, 0);
+    drawBackgroundTree(ctx, tr, treeBaseY, seasonColors);
+    ctx.restore();
+  });
+
+  // Исторические здания Черновцов
+  const bSpan = 380;
+  const firstB = Math.floor((camX * 0.48) / bSpan) - 1;
   const lastB = firstB + Math.ceil(W / bSpan) + 3;
   const buildingColors = ['#e8cfc1', '#f0dec4', '#d9c5b2', '#e2d4c8', '#cfd8dc'];
 
   for (let i = firstB; i <= lastB; i++) {
-    const bx = i * bSpan - camX * 0.45;
-    const bh = 175 + ((Math.abs(i) * 37) % 65);
+    const bx = i * bSpan - camX * 0.48;
+    const bh = 165 + ((Math.abs(i) * 37) % 58);
     const by = groundY - 46 - bh;
     ctx.fillStyle = buildingColors[Math.abs(i) % buildingColors.length];
-    ctx.fillRect(bx + 8, by, bSpan - 16, bh);
+    ctx.fillRect(bx + 12, by, bSpan - 24, bh);
+
+    if (isNightOrEvening) {
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.35)';
+      ctx.fillRect(bx + 12, by, bSpan - 24, bh);
+    }
 
     ctx.fillStyle = i % 2 === 0 ? '#a84332' : '#7b3b32';
     ctx.beginPath();
-    ctx.moveTo(bx + 4, by);
-    ctx.lineTo(bx + 24, by - 26);
-    ctx.lineTo(bx + bSpan - 24, by - 26);
-    ctx.lineTo(bx + bSpan - 4, by);
+    ctx.moveTo(bx + 8, by);
+    ctx.lineTo(bx + 28, by - 24);
+    ctx.lineTo(bx + bSpan - 28, by - 24);
+    ctx.lineTo(bx + bSpan - 8, by);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#455a64';
+    if (seasonColors.roofTint) {
+      ctx.fillStyle = 'rgba(244, 248, 252, 0.75)';
+      ctx.beginPath();
+      ctx.moveTo(bx + 12, by - 6);
+      ctx.lineTo(bx + 28, by - 24);
+      ctx.lineTo(bx + bSpan - 28, by - 24);
+      ctx.lineTo(bx + bSpan - 12, by - 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 5; col++) {
-        ctx.fillRect(bx + 28 + col * 62, by + 26 + row * 68, 28, 44);
+        const wx = bx + 32 + col * 62;
+        const wy = by + 26 + row * 66;
+        const lit = windowsLit && ((Math.abs(i * 13 + row * 5 + col * 3)) % 3 !== 0);
+        ctx.fillStyle = lit ? '#ffe082' : '#455a64';
+        ctx.fillRect(wx, wy, 28, 42);
       }
     }
   }
 
-  // Тротуар
-  ctx.fillStyle = '#b0b8c2';
-  ctx.fillRect(0, groundY - 46, W, 16);
+  // Полоса газона / снега вдоль тротуара и сам тротуар
+  ctx.fillStyle = seasonColors.groundStrip;
+  ctx.fillRect(0, groundY - 52, W, 8);
+
+  ctx.fillStyle = seasonColors.sidewalk;
+  ctx.fillRect(0, groundY - 44, W, 14);
   ctx.fillStyle = '#8c96a3';
   ctx.fillRect(0, groundY - 30, W, 6);
 
   // Дорога (брусчатка + асфальт до самого низа экрана)
-  ctx.fillStyle = '#4c5460';
+  ctx.fillStyle = state.weather === 'rain' ? '#363d47' : '#4c5460';
   ctx.fillRect(0, groundY - 24, W, H - (groundY - 24));
 
   const tileStep = 48;
   const firstTile = Math.floor(camX / tileStep) - 1;
   const lastTile = firstTile + Math.ceil(W / tileStep) + 3;
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
   for (let t = firstTile; t <= lastTile; t++) {
     const tx = t * tileStep - camX;
+    ctx.fillStyle = state.weather === 'rain' ? 'rgba(180,215,255,0.12)' : 'rgba(255,255,255,0.06)';
     if (t % 2 === 0) ctx.fillRect(tx, groundY - 18, 22, 6);
     if (Math.abs(t) % 3 === 0) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
       ctx.fillRect(tx, groundY + 14, 34, 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
     }
   }
 
-  // Столбы и контактная сеть
+  // Столбы, фонари и контактная сеть
   const poleStep = 420;
   const firstPole = Math.floor(camX / poleStep) - 1;
   const lastPole = firstPole + Math.ceil(W / poleStep) + 2;
@@ -1530,6 +1918,17 @@ function drawWorld(camX) {
     ctx.lineTo(px + 26, wireWorldY - 20);
     ctx.lineTo(px + 26, wireWorldY);
     ctx.stroke();
+
+    if (isNightOrEvening) {
+      ctx.fillStyle = 'rgba(255, 224, 130, 0.22)';
+      ctx.beginPath();
+      ctx.arc(px + 26, wireWorldY - 16, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(px + 26, wireWorldY - 16, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // Спецчасти (стрелки)
@@ -1543,17 +1942,17 @@ function drawWorld(camX) {
     ctx.fillText('≤20', screenX - 10, wireWorldY - 1);
   });
 
-  // Остановки выбранного маршрута
+  // Остановки выбранного маршрута (украинские названия)
   state.stops.forEach(stop => {
     const sx = stop.x - camX;
     if (sx < -240 || sx > W + 240) return;
 
     ctx.fillStyle = '#263238';
     ctx.fillRect(sx - 55, groundY - 105, 110, 6);
-    ctx.fillRect(sx - 50, groundY - 99, 5, 53);
-    ctx.fillRect(sx + 45, groundY - 99, 5, 53);
-    ctx.fillStyle = 'rgba(129, 212, 250, 0.28)';
-    ctx.fillRect(sx - 45, groundY - 99, 90, 53);
+    ctx.fillRect(sx - 50, groundY - 99, 5, 55);
+    ctx.fillRect(sx + 45, groundY - 99, 5, 55);
+    ctx.fillStyle = isNightOrEvening ? 'rgba(255, 236, 179, 0.35)' : 'rgba(129, 212, 250, 0.28)';
+    ctx.fillRect(sx - 45, groundY - 99, 90, 55);
 
     ctx.fillStyle = '#1565c0';
     ctx.fillRect(sx + 62, groundY - 115, 22, 26);
@@ -1561,7 +1960,6 @@ function drawWorld(camX) {
     ctx.font = 'bold 13px Arial';
     ctx.fillText('Т', sx + 69, groundY - 97);
 
-    // Табличка с названием остановки (адаптивная ширина под длинные названия)
     ctx.font = 'bold 10px Arial';
     const labelW = Math.max(136, ctx.measureText(stop.name).width + 22);
     ctx.fillStyle = '#141820';
@@ -1586,11 +1984,13 @@ function drawWorld(camX) {
       x: ax,
       y: groundY - 18,
       scale: 0.78 * playerScale,
+      headlightsOn: isNightOrEvening || state.weather === 'rain',
       flashOn: ai.flashTimer > 0,
       polesUp: true,
       wheelAngle: -ai.x * 0.04,
       wireY: -252,
-      facingLeft: true
+      facingLeft: true,
+      cabinLit: windowsLit
     });
   });
 
@@ -1603,6 +2003,7 @@ function drawWorld(camX) {
     y: playerY,
     scale: playerScale,
     doorProgress: state.doorProgress,
+    headlightsOn: state.headlightsOn,
     flashOn: state.headlightsFlash > 0,
     hazardOn: state.hazardOn,
     polesUp: state.polesUp,
@@ -1611,14 +2012,48 @@ function drawWorld(camX) {
     wireY: (wireWorldY - playerY) / playerScale,
     routeOverride: (state.vehicle.id === '205' || state.vehicle.id === '208') ? state.vehicle.route : rObj.num,
     destOverride: (state.vehicle.id === '205' || state.vehicle.id === '208') ? state.vehicle.routeDest : rObj.name,
-    facingLeft: false
+    facingLeft: false,
+    cabinLit: windowsLit || state.headlightsOn
   });
+
+  // Осадки (дождь или снег) поверх сцены
+  if (state.weather === 'rain' || state.weather === 'snow') {
+    ctx.save();
+    if (state.weather === 'rain') {
+      ctx.strokeStyle = 'rgba(187, 222, 251, 0.55)';
+      ctx.lineWidth = 1.4;
+      particles.forEach(pt => {
+        const px = pt.x * W;
+        const py = pt.y * H;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - 4, py + pt.len);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      particles.forEach(pt => {
+        const px = pt.x * W;
+        const py = pt.y * H;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+  }
 }
 
 // ============================================================================
-// 6. ИГРОВОЙ ЦИКЛ И ФИЗИКА ДВИЖЕНИЯ
+// 8. ИГРОВОЙ ЦИКЛ И ФИЗИКА ДВИЖЕНИЯ
 // ============================================================================
 let lastTime = performance.now();
+
+function toggleHeadlights() {
+  state.headlightsOn = !state.headlightsOn;
+  document.getElementById('btnHeadlights').classList.toggle('beams-on', state.headlightsOn);
+  showToast(state.headlightsOn ? 'Фари увімкнено (ближнє світло).' : 'Фари вимкнено.');
+}
 
 function triggerFlash() {
   state.headlightsFlash = 0.45;
@@ -1680,6 +2115,56 @@ function togglePoles() {
   }
 }
 
+function updateEnvBadge() {
+  const sObj = SEASONS.find(s => s.id === state.season);
+  const tObj = TIMES_OF_DAY.find(t => t.id === state.timeOfDay);
+  const wObj = WEATHERS.find(w => w.id === state.weather);
+  const sClean = sObj.label.replace(/^[^\s]+\s/, '');
+  const tClean = tObj.label.replace(/^[^\s]+\s/, '');
+  const wClean = wObj.label.replace(/^[^\s]+\s/, '');
+  document.getElementById('hudEnvBadge').textContent =
+    state.weather === 'clear' ? `${sClean} • ${tClean}` : `${sClean} • ${wClean}`;
+}
+
+function setSeason(id) {
+  state.season = id;
+  if (id === 'winter' && state.weather === 'rain') {
+    state.weather = 'snow';
+  }
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function setTimeOfDay(id) {
+  state.timeOfDay = id;
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function setWeather(id) {
+  state.weather = id;
+  if (id === 'snow' && state.season !== 'winter') {
+    state.season = 'winter';
+  }
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function cycleSeason() {
+  const idx = SEASONS.findIndex(s => s.id === state.season);
+  setSeason(SEASONS[(idx + 1) % SEASONS.length].id);
+}
+
+function cycleTimeOfDay() {
+  const idx = TIMES_OF_DAY.findIndex(t => t.id === state.timeOfDay);
+  setTimeOfDay(TIMES_OF_DAY[(idx + 1) % TIMES_OF_DAY.length].id);
+}
+
+function cycleWeather() {
+  const idx = WEATHERS.findIndex(w => w.id === state.weather);
+  setWeather(WEATHERS[(idx + 1) % WEATHERS.length].id);
+}
+
 function update(dt) {
   const hasPower = (state.polesUp && !state.dewired) || state.vehicle.autonomous;
   const gas = state.keys['KeyD'] || state.keys['ArrowRight'];
@@ -1708,6 +2193,18 @@ function update(dt) {
         state.dewired = true;
         showToast('Схід штанг на спецчастині! Зупиніться і натисніть [P].');
       }
+    });
+  }
+
+  if (state.weather === 'rain' || state.weather === 'snow') {
+    const vy = state.weather === 'rain' ? 0.95 : 0.28;
+    const vx = state.weather === 'rain' ? -0.18 : (Math.sin(performance.now() * 0.0015) * 0.06 - 0.05);
+    particles.forEach(pt => {
+      pt.y += vy * pt.speed * dt;
+      pt.x += vx * dt;
+      if (pt.y > 1) { pt.y = -0.05; pt.x = Math.random(); }
+      if (pt.x < 0) pt.x += 1;
+      if (pt.x > 1) pt.x -= 1;
     });
   }
 
@@ -1747,7 +2244,6 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  // Центрируем троллейбус так, чтобы и сам кузов, и передок, и следующая остановка были отлично видны
   const camOffset = W < 700 ? W * 0.66 : W * 0.42;
   const camX = state.x - camOffset;
   drawWorld(camX);
@@ -1755,11 +2251,12 @@ function loop(now) {
 }
 
 // ============================================================================
-// 7. УПРАВЛЕНИЕ С КЛАВИАТУРЫ, КНОПОК И ДЕПО
+// 9. УПРАВЛЕНИЕ, МЕНЮ АТМОСФЕРЫ И ДЕПО
 // ============================================================================
 window.addEventListener('keydown', e => {
   state.keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); toggleDoors(); }
+  if (e.code === 'KeyL') toggleHeadlights();
   if (e.code === 'KeyF') triggerFlash();
   if (e.code === 'KeyH') playHorn();
   if (e.code === 'KeyP') togglePoles();
@@ -1768,6 +2265,9 @@ window.addEventListener('keydown', e => {
     document.getElementById('btnHazard').classList.toggle('active', state.hazardOn);
   }
   if (e.code === 'KeyM') cycleRoute();
+  if (e.code === 'KeyT') cycleSeason();
+  if (e.code === 'KeyG') cycleTimeOfDay();
+  if (e.code === 'KeyV') cycleWeather();
 });
 window.addEventListener('keyup', e => {
   state.keys[e.code] = false;
@@ -1790,6 +2290,50 @@ function updateHudHeader() {
   document.getElementById('hudRouteSub').textContent = routeTxt;
 }
 
+const envDrawer = document.getElementById('envDrawer');
+document.getElementById('btnEnv').addEventListener('click', () => {
+  const willOpen = envDrawer.classList.contains('hidden');
+  envDrawer.classList.toggle('hidden', !willOpen);
+  document.getElementById('btnEnv').classList.toggle('active', willOpen);
+});
+
+function renderEnvChips() {
+  const sBox = document.getElementById('seasonChips');
+  const tBox = document.getElementById('timeChips');
+  const wBox = document.getElementById('weatherChips');
+  sBox.innerHTML = '';
+  tBox.innerHTML = '';
+  wBox.innerHTML = '';
+
+  SEASONS.forEach(s => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (state.season === s.id ? ' active' : '');
+    el.textContent = s.label;
+    el.addEventListener('click', () => setSeason(s.id));
+    sBox.appendChild(el);
+  });
+
+  TIMES_OF_DAY.forEach(t => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (state.timeOfDay === t.id ? ' active' : '');
+    el.textContent = t.label;
+    el.addEventListener('click', () => setTimeOfDay(t.id));
+    tBox.appendChild(el);
+  });
+
+  WEATHERS.forEach(w => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip' + (state.weather === w.id ? ' active' : '');
+    el.textContent = w.label;
+    el.addEventListener('click', () => setWeather(w.id));
+    wBox.appendChild(el);
+  });
+}
+
+document.getElementById('btnHeadlights').addEventListener('click', toggleHeadlights);
 document.getElementById('btnFlash').addEventListener('click', triggerFlash);
 document.getElementById('btnHorn').addEventListener('click', playHorn);
 document.getElementById('btnDoors').addEventListener('click', toggleDoors);
@@ -1845,7 +2389,6 @@ function renderDepotCards() {
       state.doorsOpen = false;
       document.getElementById('btnDoors').classList.remove('active');
 
-      // Подбираем родной маршрут троллейбуса, если он есть в ROUTES_DATA
       const matchedRouteIdx = ROUTES_DATA.findIndex(r => r.num === v.route);
       if (matchedRouteIdx !== -1) {
         applyRoute(matchedRouteIdx, true);
@@ -1869,6 +2412,8 @@ document.getElementById('btnCloseDepot').addEventListener('click', () => {
   depotModal.classList.add('hidden');
 });
 
+renderEnvChips();
+updateEnvBadge();
 applyRoute(state.routeIndex, true);
 requestAnimationFrame(loop);
 </script>
