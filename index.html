@@ -1,1149 +1,487 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#12161f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MorgashkiCHE" />
-  <title>MorgashkiCHE — Симулятор черновицкого троллейбуса</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b263b'/%3E%3Crect x='14' y='34' width='72' height='42' rx='8' fill='%23d62828'/%3E%3Crect x='14' y='48' width='72' height='18' fill='%23f8f9fa'/%3E%3Cline x1='35' y1='34' x2='20' y2='14' stroke='%23adb5bd' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='65' y1='34' x2='50' y2='14' stroke='%23adb5bd' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='78' r='8' fill='%23212529'/%3E%3Ccircle cx='72' cy='78' r='8' fill='%23212529'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg-panel: rgba(18, 22, 31, 0.9);
-      --border-panel: rgba(255, 255, 255, 0.12);
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --danger: #ef4444;
-      --success: #10b981;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b0e14;
-      color: var(--text-main);
-      overflow: hidden;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Верхняя панель */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border-panel);
-      z-index: 20;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.4px;
-    }
-
-    .brand span {
-      color: var(--accent);
-    }
-
-    .selectors {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    select, .icon-btn {
-      background: #1f2636;
-      color: var(--text-main);
-      border: 1px solid var(--border-panel);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-    }
-
-    select:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s;
-    }
-
-    .icon-btn:hover {
-      background: #2b354b;
-    }
-
-    /* Сцена */
-    .stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background: #111827;
-    }
-
-    canvas#scene {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Миникарта */
-    .minimap-card {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 196px;
-      background: rgba(15, 20, 30, 0.86);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border-panel);
-      border-radius: 12px;
-      padding: 8px;
-      z-index: 15;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .minimap-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .minimap-loc {
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 110px;
-    }
-
-    canvas#minimap {
-      width: 100%;
-      height: 112px;
-      border-radius: 8px;
-      background: #141c2b;
-      display: block;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    /* Модальное окно настроек */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 380px;
-      background: #161c28;
-      border: 1px solid var(--border-panel);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-head h3 {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 20px;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .setting-row {
-      margin-bottom: 14px;
-    }
-
-    .setting-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      margin-bottom: 6px;
-      color: #e5e7eb;
-    }
-
-    .setting-label span {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .install-tip {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-panel);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Нижняя панель пульта */
-    .controls {
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border-panel);
-      padding: 10px 14px 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-      gap: 8px;
-      z-index: 20;
-    }
-
-    .ctrl-btn {
-      background: #1e2534;
-      border: 1px solid var(--border-panel);
-      color: var(--text-main);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: transform 0.08s, background 0.15s, border-color 0.15s;
-    }
-
-    .ctrl-btn:active {
-      transform: scale(0.97);
-    }
-
-    .ctrl-btn.active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--accent);
-      color: #fde68a;
-    }
-
-    .ctrl-btn.danger.active {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: var(--danger);
-      color: #fecaca;
-    }
-
-    .ctrl-btn .key-hint {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    @media (max-width: 600px) {
-      .minimap-card {
-        width: 156px;
-        top: 8px;
-        right: 8px;
-        padding: 6px;
-      }
-      canvas#minimap {
-        height: 90px;
-      }
-      .controls {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 6px;
-        padding: 8px 10px 12px;
-      }
-      .ctrl-btn {
-        padding: 8px 4px;
-        font-size: 11px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MorgashkiCHE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#14161b;color:#f1f3f5;font-family:-apple-system,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;background:#1c1f26;display:flex;flex-direction:column;min-height:100vh;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#16181e}
+.brand{font-weight:800;font-size:16px;color:#ef4444}.brand span{color:#fff}
+.top-right{display:flex;align-items:center;gap:6px}
+.icon-top{background:#2b303b;color:#fff;border:none;border-radius:999px;height:34px;padding:0 11px;font-size:12px;font-weight:700;cursor:pointer}
+.pause{background:#2b303b;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:14px;cursor:pointer}
+.stage{position:relative;width:100%;height:240px;background:#232730;overflow:hidden}
+canvas#c{display:block;width:100%;height:240px;background:#232730}
+.minimap-box{position:absolute;top:8px;right:8px;width:118px;background:rgba(20,22,27,0.86);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:5px;z-index:5}
+.minimap-title{display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:#cbd5e1;margin-bottom:3px}
+.minimap-title span:last-child{color:#fbbf24;max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+canvas#mini{display:block;width:100%;height:62px;border-radius:6px;background:#181c24}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 6px;background:#22262f;border-top:1px solid #2f3542;border-bottom:1px solid #2f3542}
+.sl{font-size:12px;color:#a6adbb}.sv{font-size:18px;font-weight:700;margin-top:2px}
+.ctrl-area{padding:12px;display:flex;flex-direction:column;gap:8px}
+.sel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;background:#2a2f3a;color:#fff;border:1px solid #3f4656;border-radius:10px;padding:8px;font-size:13px;font-weight:600}
+select:disabled{opacity:0.55;cursor:not-allowed}
+.banner{background:#2a2f3a;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.b{border:none;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:700;background:#2c313d;color:#f1f3f5;cursor:pointer}
+button.b.on{background:#bde0fe;color:#102a43}
+button.b.high{background:#60a5fa;color:#0b192c}
+button.b.warn{background:#fbbf24;color:#1f1600}
+button.b.poles{background:#f87171;color:#2b0909}
+button.b.horn{background:#dc2626;color:#fff}
+button.b.rst{background:#252933;color:#9aa1b0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:360px;background:#1c1f26;border:1px solid #3f4656;border-radius:16px;padding:16px}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-hd h3{font-size:15px}
+.modal-x{background:#2c313d;color:#fff;border:none;border-radius:8px;width:28px;height:28px;font-size:15px;cursor:pointer}
+.vol-item{margin-bottom:12px}
+.vol-lbl{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px}
+.vol-lbl b{color:#fbbf24}
+input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
+</style>
 </head>
 <body>
-
-  <header class="topbar">
-    <div class="brand">🚎 Morgashki<span>CHE</span></div>
-    <div class="selectors">
-      <select id="busSelect" title="Выбор троллейбуса">
-        <option value="606">№ 606 (214) — Бело-красный «Чернівці»</option>
-        <option value="2012">№ 2012 — Городской</option>
-        <option value="358">№ 358 — Гармошка</option>
-        <option value="205">№ 205 — Техпомощь (служебный)</option>
-        <option value="208">№ 208 — Служебный</option>
-      </select>
-
-      <select id="routeSelect" title="Выбор маршрута">
-        <option value="1">Маршрут 1 — ЧНУ (Университет)</option>
-        <option value="2">Маршрут 2 — ЧНУ (Университет)</option>
-        <option value="3">Маршрут 3 — Дрожжзавод</option>
-        <option value="4">Маршрут 4 — ЧНУ (Университет)</option>
-        <option value="5">Маршрут 5 — Дрожжзавод</option>
-        <option value="6">Маршрут 6 — Соборная площадь</option>
-        <option value="8">Маршрут 8 — ЧНУ (Университет)</option>
-      </select>
-
-      <button class="icon-btn" id="openSettingsBtn" title="Настройки звука и инфо">⚙️ Настройки</button>
-    </div>
-  </header>
-
-  <main class="stage">
-    <canvas id="scene"></canvas>
-
-    <!-- Миникарта -->
-    <div class="minimap-card">
-      <div class="minimap-header">
-        <span>Карта ЧЕ</span>
-        <span class="minimap-loc" id="minimapLocName">ЧНУ</span>
-      </div>
-      <canvas id="minimap" width="360" height="210"></canvas>
-    </div>
-  </main>
-
-  <footer class="controls">
-    <button class="ctrl-btn" id="btnLeft">⬅️ Левый<span class="key-hint">[Q / 1]</span></button>
-    <button class="ctrl-btn" id="btnRight">➡️ Правый<span class="key-hint">[E / 2]</span></button>
-    <button class="ctrl-btn danger" id="btnHazard">⚠️ Аварийка<span class="key-hint">[H / 3]</span></button>
-    <button class="ctrl-btn" id="btnLights">💡 Фары<span class="key-hint">[L / 4]</span></button>
-    <button class="ctrl-btn" id="btnFlash">🔦 Моргнуть<span class="key-hint">[F / 5]</span></button>
-    <button class="ctrl-btn" id="btnPoles">⚡ Штанги<span class="key-hint">[P / 6]</span></button>
-    <button class="ctrl-btn" id="btnHorn">📯 Гудок<span class="key-hint">[Space]</span></button>
-    <button class="ctrl-btn" id="btnNight">🌙 День/Ночь<span class="key-hint">[N]</span></button>
-  </footer>
-
-  <!-- Окно настроек -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>🔊 Настройки звука</h3>
-        <button class="close-btn" id="closeSettingsBtn">&times;</button>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Громкость гудка <span id="valHorn">80%</span></div>
-        <input type="range" id="volHorn" min="0" max="100" value="80" />
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Звук поворотника (реле) <span id="valBlinker">70%</span></div>
-        <input type="range" id="volBlinker" min="0" max="100" value="70" />
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Искра дуги (опускание штанг) <span id="valSpark">85%</span></div>
-        <input type="range" id="volSpark" min="0" max="100" value="85" />
-      </div>
-
-      <div class="install-tip">
-        <strong>📲 На экран «Домой»:</strong><br />
-        • <b>iPhone (Safari):</b> нажмите «Поделиться» &rarr; «На экран „Домой“».<br />
-        • <b>Android (Chrome):</b> меню «⋮» &rarr; «Добавить на гл. экран».
-      </div>
+<div class="app">
+  <div class="top">
+    <div class="brand">Morgashki<span>CHE</span></div>
+    <div class="top-right">
+      <button class="icon-top" id="sndBtn">🔊 Звук</button>
+      <button class="pause" id="pauseBtn">⏸</button>
     </div>
   </div>
+  <div class="stage">
+    <canvas id="c" width="440" height="240"></canvas>
+    <div class="minimap-box">
+      <div class="minimap-title"><span>КАРТА</span><span id="miniLoc">Університет</span></div>
+      <canvas id="mini" width="216" height="114"></canvas>
+    </div>
+  </div>
+  <div class="stats">
+    <div><div class="sl">Свет и сигнал</div><div class="sv" id="stLight">Выкл</div></div>
+    <div><div class="sl">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
+    <div><div class="sl">Приветствия</div><div class="sv" id="stGreet">0</div></div>
+  </div>
+  <div class="ctrl-area">
+    <div class="sel-row">
+      <select id="selTrolley"></select>
+      <select id="selRoute"></select>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="row3">
+      <button class="b on" id="bOff">Выкл. фары</button>
+      <button class="b" id="bLow">Ближний</button>
+      <button class="b" id="bHigh">Дальний</button>
+    </div>
+    <div class="row2">
+      <button class="b" id="bFlash">⚡ Моргнуть</button>
+      <button class="b horn" id="bHorn">📯 Гудок</button>
+    </div>
+    <div class="row2">
+      <button class="b" id="bHaz">⚠️ Аварийка</button>
+      <button class="b" id="bPoles">🔌 Снять штанги</button>
+    </div>
+    <button class="b rst" id="bReset">↻ Сбросить всё</button>
+  </div>
+</div>
 
-  <script>
-    // ====== СОСТОЯНИЕ И НАСТРОЙКИ ======
-    const savedVol = JSON.parse(localStorage.getItem('morgashkiche_vol') || '{}');
-    const state = {
-      bus: '606',
-      route: '1',
-      leftTurn: false,
-      rightTurn: false,
-      hazard: false,
-      lightsOn: false,
-      lightLevel: 0,       // Плавный уровень света от 0 до 1
-      flashHold: false,
-      flashLevel: 0,       // Плавный уровень дальнего моргания от 0 до 1
-      polesUp: true,
-      poleAngle: 0,        // 0 = подняты к проводам, 1 = опущены на крышу
-      sparkTimer: 0,
-      isNight: true,
-      blinkPhase: false,
-      blinkTimer: 0,
-      volumes: {
-        horn: savedVol.horn ?? 0.8,
-        blinker: savedVol.blinker ?? 0.7,
-        spark: savedVol.spark ?? 0.85
-      }
-    };
+<div class="modal-bg" id="sndModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>🔊 Настройки звука</h3>
+      <button class="modal-x" id="closeSnd">&times;</button>
+    </div>
+    <div class="vol-item">
+      <div class="vol-lbl"><span>Громкость гудка</span><b id="vHornTxt">100%</b></div>
+      <input type="range" id="vHorn" min="0" max="100" value="100">
+    </div>
+    <div class="vol-item">
+      <div class="vol-lbl"><span>Реле поворотников / аварийки</span><b id="vRelayTxt">100%</b></div>
+      <input type="range" id="vRelay" min="0" max="100" value="100">
+    </div>
+    <div class="vol-item">
+      <div class="vol-lbl"><span>Искра дуги штанг</span><b id="vSparkTxt">100%</b></div>
+      <input type="range" id="vSpark" min="0" max="100" value="100">
+    </div>
+  </div>
+</div>
 
-    const busConfigs = {
-      '606': {
-        sideNum: '606',
-        frontNum: '214',
-        cityText: 'Чернівці',
-        topColor: '#b91c1c',
-        bodyColor: '#f8fafc',
-        skirtColor: '#b91c1c',
-        textColor: '#facc15',
-        articulated: false,
-        service: false
-      },
-      '2012': {
-        sideNum: '2012',
-        frontNum: '2012',
-        cityText: '',
-        topColor: '#1d4ed8',
-        bodyColor: '#f1f5f9',
-        skirtColor: '#1e3a8a',
-        textColor: '#ffffff',
-        articulated: false,
-        service: false
-      },
-      '358': {
-        sideNum: '358',
-        frontNum: '358',
-        cityText: 'Чернівці',
-        topColor: '#047857',
-        bodyColor: '#ecfdf5',
-        skirtColor: '#065f46',
-        textColor: '#fde047',
-        articulated: true,
-        service: false
-      },
-      '205': {
-        sideNum: '205',
-        frontNum: '205',
-        cityText: 'ТЕХДОПОМОГА',
-        topColor: '#d97706',
-        bodyColor: '#fef3c7',
-        skirtColor: '#b45309',
-        textColor: '#111827',
-        articulated: false,
-        service: true
-      },
-      '208': {
-        sideNum: '208',
-        frontNum: '208',
-        cityText: 'СЛУЖБОВИЙ',
-        topColor: '#374151',
-        bodyColor: '#e5e7eb',
-        skirtColor: '#1f2937',
-        textColor: '#f59e0b',
-        articulated: false,
-        service: true
-      }
-    };
+<script>
+var ROUTES=[
+  {id:"1",name:"1 • Університет – Ясська",t:"1 Університет-Ясська",loc:"Університет",mx:0.24,my:0.32},
+  {id:"2",name:"2 • Університет – Гравітон",t:"2 Університет-Гравіт",loc:"Університет",mx:0.24,my:0.32},
+  {id:"3",name:"3 • Уч. №15 – Дріжджзавод",t:"3 Уч.15-Дріжджзав.",loc:"Дріжджзавод",mx:0.78,my:0.28},
+  {id:"4",name:"4 • Університет – Музей",t:"4 Університет-Музей",loc:"Університет",mx:0.24,my:0.32},
+  {id:"5",name:"5 • Півд.-Кільц. – Калинівський",t:"5 Півд.-Кільц.-Ринок",loc:"Дріжджзавод",mx:0.78,my:0.28},
+  {id:"6",name:"6 • Соборна – Уч. №15",t:"6 Соборна-Уч.№15",loc:"Соборна",mx:0.50,my:0.64},
+  {id:"8",name:"8 • Університет – Півд.-Кільц.",t:"8 Університет-Півд.",loc:"Університет",mx:0.24,my:0.32}
+];
+var TROLLEYS=[
+  {num:"208",model:"Škoda 9Tr Ретро",r:"3",top:"#f3ebd3",bot:"#b91c1c",art:0,flags:1,emb:0,txt:"ЕКСКУРСІЙНИЙ",svc:1},
+  {num:"294",model:"Škoda 14Tr",r:"3",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:0},
+  {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",art:0,flags:0,emb:0},
+  {num:"345",model:"Hess / Volvo",r:"8",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
+  {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:1},
+  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"394",model:"Гармошка 394",r:"6",top:"#34d399",bot:"#dc2626",art:1,flags:0,emb:0},
+  {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
+  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"3",top:"#2563eb",bot:"#eab308",art:0,flags:0,emb:0,txt:"ТЕХ-ДОПОМОГА",svc:1},
+  {num:"2012",model:"Троллейбус 2012",r:"8",top:"#eab308",bot:"#2563eb",art:0,flags:0,emb:0},
+  {num:"358",model:"Гармошка 358",r:"5",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
+  {num:"606",frontNum:"214",model:"Троллейбус 606",r:"1",top:"#f8fafc",bot:"#dc2626",art:0,flags:0,emb:0,txt:"Чернівці",cityCol:"#facc15"}
+];
 
-    const routeLocations = {
-      '1': { id: 'chnu', name: 'ЧНУ (Университет)', mapX: 0.24, mapY: 0.30 },
-      '2': { id: 'chnu', name: 'ЧНУ (Университет)', mapX: 0.24, mapY: 0.30 },
-      '4': { id: 'chnu', name: 'ЧНУ (Университет)', mapX: 0.24, mapY: 0.30 },
-      '8': { id: 'chnu', name: 'ЧНУ (Университет)', mapX: 0.24, mapY: 0.30 },
-      '3': { id: 'drozh', name: 'Дрожжзавод', mapX: 0.78, mapY: 0.26 },
-      '5': { id: 'drozh', name: 'Дрожжзавод', mapX: 0.78, mapY: 0.26 },
-      '6': { id: 'sobor', name: 'Соборная пл.', mapX: 0.50, mapY: 0.62 },
-      'depo': { id: 'depo', name: 'Депо (Спецрейс)', mapX: 0.32, mapY: 0.80 }
-    };
+var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v2_vol")||"{}");
+var st={
+  idx:0,route:"3",light:"off",lightSmooth:0,flash:0,flashSmooth:0,
+  haz:0,hazTick:0,poles:0,pProg:0,paused:0,spot:0,greet:0,
+  road:0,spark:0,sparkPlayed:0,w1:0,w2:0,f1:0,f2:0,cd:0,
+  vol:{
+    horn:savedVol.horn!=null?savedVol.horn:1,
+    relay:savedVol.relay!=null?savedVol.relay:1,
+    spark:savedVol.spark!=null?savedVol.spark:1
+  }
+};
 
-    // ====== WEB AUDIO API (ГУДОК, ПОВОРОТНИК, ИСКРА ДУГИ) ======
-    let audioCtx = null;
-    let hornNodes = null;
+var cv=document.getElementById("c"),ctx=cv.getContext("2d");
+var miniCv=document.getElementById("mini"),mctx=miniCv.getContext("2d");
+var miniLoc=document.getElementById("miniLoc");
+var selT=document.getElementById("selTrolley"),selR=document.getElementById("selRoute");
+var banner=document.getElementById("banner"),stLight=document.getElementById("stLight"),stSpot=document.getElementById("stSpot"),stGreet=document.getElementById("stGreet");
+var bOff=document.getElementById("bOff"),bLow=document.getElementById("bLow"),bHigh=document.getElementById("bHigh");
+var bFlash=document.getElementById("bFlash"),bHorn=document.getElementById("bHorn"),bHaz=document.getElementById("bHaz"),bPoles=document.getElementById("bPoles"),bReset=document.getElementById("bReset"),pauseBtn=document.getElementById("pauseBtn");
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
+var ac=null;
+function audio(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==="suspended")ac.resume();return ac;}
+function horn(){
+  if(st.vol.horn<=0.005)return;
+  var a=audio();if(!a)return;
+  var n=a.currentTime,dur=0.48,amp=0.11*st.vol.horn;
+  [175,220].forEach(function(f){
+    var o=a.createOscillator(),g=a.createGain();
+    o.type="sawtooth";
+    o.frequency.setValueAtTime(f,n);
+    o.frequency.linearRampToValueAtTime(f*0.97,n+dur);
+    g.gain.setValueAtTime(0.0001,n);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,amp),n+0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+    o.connect(g);g.connect(a.destination);
+    o.start(n);o.stop(n+dur+0.02);
+  });
+}
+function beep(f,isRelay){
+  var mult=isRelay?st.vol.relay:1;
+  if(mult<=0.005)return;
+  var a=audio();if(!a)return;
+  var n=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.type="triangle";o.frequency.setValueAtTime(f,n);
+  g.gain.setValueAtTime(Math.max(0.0002,0.05*mult),n);
+  g.gain.exponentialRampToValueAtTime(0.0001,n+0.03);
+  o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+0.035);
+}
+function relayClick(onPhase){
+  if(st.vol.relay<=0.005)return;
+  var a=audio();if(!a)return;
+  var n=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.type="triangle";
+  o.frequency.setValueAtTime(onPhase?920:660,n);
+  o.frequency.exponentialRampToValueAtTime(150,n+0.024);
+  g.gain.setValueAtTime(Math.max(0.0002,0.09*st.vol.relay),n);
+  g.gain.exponentialRampToValueAtTime(0.0001,n+0.028);
+  o.connect(g);g.connect(a.destination);
+  o.start(n);o.stop(n+0.032);
+}
+function arcSpark(){
+  if(st.vol.spark<=0.005)return;
+  var a=audio();if(!a)return;
+  var n=a.currentTime,dur=0.11+Math.random()*0.07;
+  var len=Math.max(1,Math.floor(a.sampleRate*dur));
+  var buf=a.createBuffer(1,len,a.sampleRate);
+  var ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++){
+    var t=i/len;
+    var env=Math.pow(1-t,1.7)*(Math.random()>0.28?1:0.12);
+    ch[i]=(Math.random()*2-1)*env;
+  }
+  var src=a.createBufferSource();src.buffer=buf;
+  var bp=a.createBiquadFilter();bp.type="bandpass";
+  bp.frequency.setValueAtTime(1700+Math.random()*1600,n);
+  bp.Q.setValueAtTime(3,n);
+  var g=a.createGain();
+  g.gain.setValueAtTime(0.0001,n);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002,0.26*st.vol.spark),n+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+  src.connect(bp);bp.connect(g);g.connect(a.destination);
+  src.start(n);src.stop(n+dur);
 
-    // Звук реле поворотника (tick / tock)
-    function playBlinkerClick(isOnPhase) {
-      if (state.volumes.blinker <= 0.01) return;
-      ensureAudio();
+  var osc=a.createOscillator(),og=a.createGain();
+  osc.type="sawtooth";
+  var f0=210+Math.random()*90;
+  osc.frequency.setValueAtTime(f0,n);
+  osc.frequency.exponentialRampToValueAtTime(f0*0.55,n+dur*0.75);
+  og.gain.setValueAtTime(0.0001,n);
+  og.gain.linearRampToValueAtTime(Math.max(0.0002,0.045*st.vol.spark),n+0.005);
+  og.gain.exponentialRampToValueAtTime(0.0001,n+dur*0.8);
+  osc.connect(og);og.connect(a.destination);
+  osc.start(n);osc.stop(n+dur*0.85);
+}
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+function getR(){for(var i=0;i<ROUTES.length;i++)if(ROUTES[i].id===st.route)return ROUTES[i];return ROUTES[0];}
+function ui(){
+  var t=TROLLEYS[st.idx],r=getR();
+  selT.value=st.idx; selR.value=st.route;
+  selR.disabled=!!t.svc;
+  banner.textContent=t.model+" • № "+t.num+" • "+(t.svc?"служебный":"маршрут "+r.id);
+  miniLoc.textContent=r.loc;
+  bOff.className="b"+(st.light==="off"?" on":"");
+  bLow.className="b"+(st.light==="low"?" on":"");
+  bHigh.className="b"+(st.light==="high"?" high":"");
+  stLight.textContent=st.flash>0?"Моргание":(st.light==="off"?"Выкл":(st.light==="low"?"Ближний":"Дальний"));
+  bHaz.className="b"+(st.haz?" warn":"");
+  bPoles.className="b"+(st.poles?" poles":"");
+  bPoles.textContent=st.poles?"🔌 Поднять штанги":"🔌 Снять штанги";
+  stSpot.textContent=st.spot; stGreet.textContent=st.greet;
+  pauseBtn.textContent=st.paused?"▶":"⏸";
+}
+function react(isG){if(st.cd<=0){st.w1=1.2;st.w2=1.2;st.f1=0.3;st.f2=0.3;st.cd=1.1;st.spot+=1;if(isG)st.greet+=1;beep(1150,false);ui();}}
 
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(isOnPhase ? 920 : 680, now);
-      osc.frequency.exponentialRampToValueAtTime(140, now + 0.028);
+TROLLEYS.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent="№ "+t.num+" ("+t.model.split(" ")[0]+")";selT.appendChild(o);});
+ROUTES.forEach(function(r){var o=document.createElement("option");o.value=r.id;o.textContent=r.name;selR.appendChild(o);});
 
-      const vol = state.volumes.blinker * 0.28;
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+selT.onchange=function(e){st.idx=Number(e.target.value);st.route=TROLLEYS[st.idx].r;ui();};
+selR.onchange=function(e){if(TROLLEYS[st.idx].svc){ui();return;}st.route=e.target.value;ui();};
+bOff.onclick=function(){st.light="off";beep(500,false);ui();};
+bLow.onclick=function(){st.light="low";beep(650,false);react(0);ui();};
+bHigh.onclick=function(){st.light="high";beep(800,false);react(0);ui();};
+bFlash.onclick=function(){st.flash=0.45;beep(950,false);react(1);ui();};
+bHorn.onclick=function(){horn();react(1);};
+bHaz.onclick=function(){
+  st.haz=st.haz?0:1;
+  st.hazTick=0;
+  if(st.haz){relayClick(true);react(1);}else{relayClick(false);}
+  ui();
+};
+bPoles.onclick=function(){
+  var goingDown=!st.poles;
+  st.poles=goingDown?1:0;
+  if(goingDown){st.spark=0.35;st.sparkPlayed=0;}
+  beep(420,false);react(0);ui();
+};
+pauseBtn.onclick=function(){st.paused=st.paused?0:1;ui();};
+bReset.onclick=function(){st.light="off";st.flash=0;st.haz=0;st.poles=0;st.sparkPlayed=0;st.spot=0;st.greet=0;ui();};
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+var sndModal=document.getElementById("sndModal");
+document.getElementById("sndBtn").onclick=function(){sndModal.classList.add("open");};
+document.getElementById("closeSnd").onclick=function(){sndModal.classList.remove("open");};
+sndModal.onclick=function(e){if(e.target===sndModal)sndModal.classList.remove("open");};
 
-      osc.start(now);
-      osc.stop(now + 0.032);
-    }
+function setupSlider(id,txtId,key){
+  var el=document.getElementById(id),tx=document.getElementById(txtId);
+  var pct=Math.round(st.vol[key]*100);
+  el.value=pct;tx.textContent=pct+"%";
+  el.oninput=function(){
+    var v=Number(el.value);
+    tx.textContent=v+"%";
+    st.vol[key]=v/100;
+    localStorage.setItem("morgashkiche_v2_vol",JSON.stringify(st.vol));
+  };
+}
+setupSlider("vHorn","vHornTxt","horn");
+setupSlider("vRelay","vRelayTxt","relay");
+setupSlider("vSpark","vSparkTxt","spark");
 
-    // Басовитый гудок (175 + 220 Гц)
-    function startHorn() {
-      if (state.volumes.horn <= 0.01 || hornNodes) return;
-      ensureAudio();
+function drawLocationBg(w,routeId){
+  if(routeId==="6"){
+    ctx.fillStyle="#526074";ctx.fillRect(0,0,w,140);
+    ctx.fillStyle="#5b7a5e";
+    ctx.beginPath();ctx.arc(65,102,46,0,6.28);ctx.arc(375,100,48,0,6.28);ctx.fill();
+    ctx.fillStyle="#8c6d5a";ctx.fillRect(145,62,150,78);
+    ctx.fillStyle="#3b6e8c";
+    ctx.beginPath();ctx.arc(220,62,42,3.14,0);ctx.fill();
+    ctx.fillRect(217,12,6,12);ctx.fillRect(214,15,12,4);
+    ctx.fillStyle="#6b5446";ctx.fillRect(160,84,22,56);ctx.fillRect(258,84,22,56);
+    ctx.fillStyle="#646c7a";ctx.fillRect(0,140,w,14);
+    ctx.fillStyle="#3b404b";ctx.fillRect(0,154,w,100);
+  }else if(routeId==="3"||routeId==="5"){
+    ctx.fillStyle="#49525e";ctx.fillRect(0,0,w,140);
+    ctx.fillStyle="#4e6953";
+    ctx.beginPath();ctx.arc(60,104,44,0,6.28);ctx.arc(385,102,48,0,6.28);ctx.fill();
+    ctx.fillStyle="#7c4a3d";ctx.fillRect(24,66,96,74);
+    ctx.fillRect(270,74,88,66);
+    ctx.fillStyle="#5c3a32";ctx.fillRect(312,26,18,48);
+    ctx.fillStyle="#525866";ctx.fillRect(0,140,w,14);
+    ctx.fillStyle="#30353f";ctx.fillRect(0,154,w,100);
+  }else{
+    ctx.fillStyle="#475569";ctx.fillRect(0,0,w,140);
+    ctx.fillStyle="#4d6b53";
+    ctx.beginPath();ctx.arc(70,95,52,0,6.28);ctx.arc(165,90,58,0,6.28);ctx.arc(290,92,55,0,6.28);ctx.arc(385,96,50,0,6.28);ctx.fill();
+    ctx.fillStyle="#6e473b";ctx.fillRect(16,72,105,68);
+    ctx.fillStyle="#8a5a44";ctx.fillRect(255,58,48,82);
+    ctx.fillStyle="#3f4c5c";
+    ctx.beginPath();ctx.moveTo(252,58);ctx.lineTo(279,30);ctx.lineTo(306,58);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#525866";ctx.fillRect(0,140,w,14);
+    ctx.fillStyle="#333842";ctx.fillRect(0,154,w,100);
+  }
+}
 
-      const now = audioCtx.currentTime;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+function drawMinimap(sec,r){
+  var w=miniCv.width,h=miniCv.height;
+  mctx.clearRect(0,0,w,h);
+  mctx.fillStyle="#151922";mctx.fillRect(0,0,w,h);
 
-      osc1.type = 'sawtooth';
-      osc2.type = 'sawtooth';
-      osc1.frequency.setValueAtTime(175, now);
-      osc2.frequency.setValueAtTime(220, now);
+  mctx.strokeStyle="#2563eb";mctx.lineWidth=4;
+  mctx.beginPath();mctx.moveTo(0,14);mctx.bezierCurveTo(w*0.35,8,w*0.65,22,w,13);mctx.stroke();
 
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(850, now);
+  mctx.strokeStyle="#475569";mctx.lineWidth=3;
+  mctx.beginPath();
+  mctx.moveTo(w*0.24,h*0.32);mctx.lineTo(w*0.50,h*0.64);mctx.lineTo(w*0.78,h*0.28);
+  mctx.stroke();
 
-      const targetVol = state.volumes.horn * 0.25;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(targetVol, now + 0.04);
+  var pts=[
+    {x:w*0.24,y:h*0.32,l:"ЧНУ"},
+    {x:w*0.50,y:h*0.64,l:"Соборна"},
+    {x:w*0.78,y:h*0.28,l:"Дріждж."}
+  ];
+  pts.forEach(function(p){
+    mctx.fillStyle="#94a3b8";
+    mctx.beginPath();mctx.arc(p.x,p.y,3,0,6.28);mctx.fill();
+    mctx.fillStyle="#cbd5e1";mctx.font="bold 11px sans-serif";
+    mctx.fillText(p.l,p.x-12,p.y+13);
+  });
 
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
+  var px=r.mx*w,py=r.my*h;
+  mctx.fillStyle="rgba(251,191,36,0.32)";
+  mctx.beginPath();mctx.arc(px,py,6+Math.sin(sec*6)*2,0,6.28);mctx.fill();
+  mctx.fillStyle="#fbbf24";
+  mctx.beginPath();mctx.arc(px,py,3.8,0,6.28);mctx.fill();
+}
 
-      osc1.start(now);
-      osc2.start(now);
-      hornNodes = { osc1, osc2, gain };
-    }
+function drawScene(sec){
+  var w=cv.width,h=cv.height,t=TROLLEYS[st.idx],r=getR();
+  ctx.clearRect(0,0,w,h);
+  drawLocationBg(w,r.id);
 
-    function stopHorn() {
-      if (!hornNodes || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const { osc1, osc2, gain } = hornNodes;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-      osc1.stop(now + 0.07);
-      osc2.stop(now + 0.07);
-      hornNodes = null;
-    }
+  ctx.fillStyle="#1e293b";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
+  ctx.fillStyle="#cbd5e1";
+  var sh=st.road%56;
+  for(var x=-sh;x<w;x+=56)ctx.fillRect(x,202,24,3);
 
-    // Звук электрической дуги при отрыве штанг
-    function playArcSparkSound() {
-      if (state.volumes.spark <= 0.01) return;
-      ensureAudio();
+  function spotter(sx,dir,col,wv,fl){
+    ctx.fillStyle=col;ctx.fillRect(sx-7,174,14,15);
+    ctx.fillStyle="#111827";ctx.fillRect(sx-5,189,4,12);ctx.fillRect(sx+1,189,4,12);
+    ctx.fillStyle="#fbd38d";ctx.beginPath();ctx.arc(sx,168,5,0,6.28);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,178);ctx.lineTo(sx+dir*9,wv>0?164:177);ctx.stroke();
+    ctx.fillStyle="#0f172a";ctx.fillRect(sx+(dir>0?6:-12),172,6,5);
+    if(fl>0){ctx.fillStyle="rgba(255,255,210,0.7)";ctx.beginPath();ctx.arc(sx+dir*9,174,16,0,6.28);ctx.fill();}
+  }
+  spotter(44,1,"#3b82f6",st.w1,st.f1);
+  spotter(396,-1,"#f97316",st.w2,st.f2);
 
-      const duration = 0.42;
-      const sampleRate = audioCtx.sampleRate;
-      const buffer = audioCtx.createBuffer(1, sampleRate * duration, sampleRate);
-      const data = buffer.getChannelData(0);
+  var by=st.paused?0:Math.sin(sec*14)*1.1;
+  var fx=112,fy=70+by,fw=104,fh=114;
+  var sx2=fx+fw-3,ex2=t.art?366:324;
 
-      for (let i = 0; i < data.length; i++) {
-        const env = Math.pow(1 - i / data.length, 1.6);
-        const crackle = Math.random() > 0.82 ? (Math.random() * 2 - 1) : (Math.random() * 0.3 - 0.15);
-        data[i] = crackle * env;
-      }
+  ctx.fillStyle=t.top;ctx.fillRect(sx2,fy+4,ex2-sx2,50);
+  ctx.fillStyle=t.bot;ctx.fillRect(sx2,fy+54,ex2-sx2,50);
+  ctx.fillStyle="#1e242b";
+  var wc=t.art?5:4,sw=(ex2-sx2-12)/wc;
+  for(var i=0;i<wc;i++)ctx.fillRect(sx2+6+i*sw,fy+12,sw-5,30);
+  if(t.art){ctx.fillStyle="#27272a";ctx.fillRect(sx2+(ex2-sx2)*0.5,fy+6,12,96);}
+  ctx.fillStyle="#111317";
+  [234,302].concat(t.art?[346]:[]).forEach(function(wx){ctx.beginPath();ctx.arc(wx,fy+106,12,0,6.28);ctx.fill();ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,fy+106,5,0,6.28);ctx.fill();ctx.fillStyle="#111317";});
 
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
+  var p=st.pProg;
+  var t1x=245+(295-245)*p,t1y=23+(fy+8-23)*p;
+  var t2x=265+(310-265)*p,t2y=31+(fy+10-31)*p;
+  ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(fx+68,fy-2);ctx.lineTo(t1x,t1y);ctx.moveTo(fx+84,fy-1);ctx.lineTo(t2x,t2y);ctx.stroke();
+  if(st.spark>0&&p<0.25){
+    if(!st.sparkPlayed){st.sparkPlayed=1;arcSpark();}
+    ctx.fillStyle="#67e8f9";ctx.beginPath();ctx.arc(t1x,t1y,8,0,6.28);ctx.arc(t2x,t2y,8,0,6.28);ctx.fill();
+  }
 
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 2400;
-      filter.Q.value = 1.4;
-
-      const gain = audioCtx.createGain();
-      gain.gain.value = state.volumes.spark * 0.55;
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      noise.start();
-    }
-
-    // ====== УПРАВЛЕНИЕ ИНТЕРФЕЙСОМ ======
-    const busSelect = document.getElementById('busSelect');
-    const routeSelect = document.getElementById('routeSelect');
-    const minimapLocName = document.getElementById('minimapLocName');
-
-    function syncRouteLock() {
-      const cfg = busConfigs[state.bus];
-      if (cfg.service) {
-        routeSelect.disabled = true;
-        minimapLocName.textContent = routeLocations.depo.name;
-      } else {
-        routeSelect.disabled = false;
-        minimapLocName.textContent = routeLocations[state.route].name;
-      }
-    }
-
-    busSelect.addEventListener('change', (e) => {
-      state.bus = e.target.value;
-      syncRouteLock();
+  if(t.flags){
+    [fx+28,fx+44].forEach(function(flx){
+      ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(flx,fy);ctx.lineTo(flx-2,fy-13);ctx.stroke();
+      ctx.fillStyle="#2563eb";ctx.fillRect(flx-12,fy-13,10,4);
+      ctx.fillStyle="#facc15";ctx.fillRect(flx-12,fy-9,10,4);
     });
+  }
 
-    routeSelect.addEventListener('change', (e) => {
-      state.route = e.target.value;
-      syncRouteLock();
-    });
+  ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
+  ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
+  ctx.fillStyle="#111317";ctx.fillRect(fx+8,fy+6,fw-16,15);
+  ctx.fillStyle=t.cityCol||(t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9px monospace";ctx.textAlign="center";
+  ctx.fillText((t.txt||r.t).slice(0,18),fx+fw/2,fy+16.5);
 
-    function toggleLeft() {
-      state.leftTurn = !state.leftTurn;
-      if (state.leftTurn) {
-        state.rightTurn = false;
-        state.hazard = false;
-        state.blinkPhase = true;
-        state.blinkTimer = 0;
-        playBlinkerClick(true);
-      }
-      updateButtonsUI();
+  ctx.fillStyle="#1f2937";ctx.fillRect(fx+8,fy+24,fw-16,40);
+  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+74,fy+50,5.5,0,6.28);ctx.fill();
+  ctx.fillStyle="#fef08a";ctx.fillRect(fx+11,fy+47,14,14);
+  ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.fillText(r.id,fx+18,fy+58);
+
+  var dispFront=t.frontNum||t.num;
+  ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";ctx.fillText(dispFront,fx+12,fy+80);
+  if(t.emb){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+52,fy+84);ctx.lineTo(fx+36,fy+93);ctx.lineTo(fx+52,fy+100);ctx.lineTo(fx+68,fy+93);ctx.closePath();ctx.fill();}
+
+  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
+  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,16,6);ctx.fillRect(fx+fw-24,fy+fh-2,16,6);
+
+  var targetBase=st.light==="off"?0:(st.light==="low"?0.55:1);
+  st.lightSmooth+=(targetBase-st.lightSmooth)*Math.min(1,(sec?0.16:1));
+  var targetFlash=st.flash>0?1:0;
+  st.flashSmooth+=(targetFlash-st.flashSmooth)*Math.min(1,0.28);
+
+  var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
+  var isHighBeam=st.flashSmooth>0.25||st.light==="high";
+  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
+  if(power>0.01){
+    var bl=isHighBeam?58:34,bs=isHighBeam?24:15;
+    var alpha=(isHighBeam?0.45:0.28)*power;
+    ctx.fillStyle="rgba(255,250,210,"+alpha.toFixed(3)+")";
+    [lx,rx].forEach(function(hx){ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();});
+  }
+  ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
+  ctx.beginPath();ctx.arc(lx,hy,5.5,0,6.28);ctx.arc(rx,hy,5.5,0,6.28);ctx.fill();
+
+  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
+  ctx.fillStyle=bon?"#fb923c":"#7c2d12";
+  ctx.fillRect(fx+4,fy+90,6,8);ctx.fillRect(fx+fw-10,fy+90,6,8);
+
+  drawMinimap(sec,r);
+}
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
+  if(!st.paused){
+    st.road+=(st.poles?24:75)*dt;
+    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
+    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
+    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
+    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
+    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
+    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
+    if(st.haz){
+      var prevPhase=Math.floor(st.hazTick*3.2)%2===0;
+      st.hazTick+=dt;
+      var curPhase=Math.floor(st.hazTick*3.2)%2===0;
+      if(curPhase!==prevPhase)relayClick(curPhase);
     }
-
-    function toggleRight() {
-      state.rightTurn = !state.rightTurn;
-      if (state.rightTurn) {
-        state.leftTurn = false;
-        state.hazard = false;
-        state.blinkPhase = true;
-        state.blinkTimer = 0;
-        playBlinkerClick(true);
-      }
-      updateButtonsUI();
-    }
-
-    function toggleHazard() {
-      state.hazard = !state.hazard;
-      if (state.hazard) {
-        state.leftTurn = false;
-        state.rightTurn = false;
-        state.blinkPhase = true;
-        state.blinkTimer = 0;
-        playBlinkerClick(true);
-      }
-      updateButtonsUI();
-    }
-
-    function toggleLights() {
-      state.lightsOn = !state.lightsOn;
-      updateButtonsUI();
-    }
-
-    function togglePoles() {
-      if (state.polesUp) {
-        state.polesUp = false;
-        state.sparkTimer = 0.45;
-        playArcSparkSound();
-      } else {
-        state.polesUp = true;
-      }
-      updateButtonsUI();
-    }
-
-    function updateButtonsUI() {
-      document.getElementById('btnLeft').classList.toggle('active', state.leftTurn);
-      document.getElementById('btnRight').classList.toggle('active', state.rightTurn);
-      document.getElementById('btnHazard').classList.toggle('active', state.hazard);
-      document.getElementById('btnLights').classList.toggle('active', state.lightsOn);
-      document.getElementById('btnPoles').classList.toggle('active', !state.polesUp);
-      document.getElementById('btnNight').classList.toggle('active', state.isNight);
-    }
-
-    document.getElementById('btnLeft').addEventListener('click', toggleLeft);
-    document.getElementById('btnRight').addEventListener('click', toggleRight);
-    document.getElementById('btnHazard').addEventListener('click', toggleHazard);
-    document.getElementById('btnLights').addEventListener('click', toggleLights);
-    document.getElementById('btnPoles').addEventListener('click', togglePoles);
-    document.getElementById('btnNight').addEventListener('click', () => {
-      state.isNight = !state.isNight;
-      updateButtonsUI();
-    });
-
-    const btnFlash = document.getElementById('btnFlash');
-    btnFlash.addEventListener('pointerdown', () => { state.flashHold = true; btnFlash.classList.add('active'); });
-    window.addEventListener('pointerup', () => { state.flashHold = false; btnFlash.classList.remove('active'); stopHorn(); });
-
-    const btnHorn = document.getElementById('btnHorn');
-    btnHorn.addEventListener('pointerdown', () => { startHorn(); btnHorn.classList.add('active'); });
-    btnHorn.addEventListener('pointerup', () => { stopHorn(); btnHorn.classList.remove('active'); });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
-      const k = e.key.toLowerCase();
-      if (k === 'q' || k === '1') toggleLeft();
-      if (k === 'e' || k === '2') toggleRight();
-      if (k === 'h' || k === '3') toggleHazard();
-      if (k === 'l' || k === '4') toggleLights();
-      if (k === 'f' || k === '5') { state.flashHold = true; btnFlash.classList.add('active'); }
-      if (k === 'p' || k === '6') togglePoles();
-      if (k === 'n') { state.isNight = !state.isNight; updateButtonsUI(); }
-      if (e.code === 'Space') { e.preventDefault(); startHorn(); btnHorn.classList.add('active'); }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'f' || k === '5') { state.flashHold = false; btnFlash.classList.remove('active'); }
-      if (e.code === 'Space') { stopHorn(); btnHorn.classList.remove('active'); }
-    });
-
-    // Настройки громкости
-    const modal = document.getElementById('settingsModal');
-    document.getElementById('openSettingsBtn').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-
-    function bindSlider(sliderId, labelId, key) {
-      const slider = document.getElementById(sliderId);
-      const label = document.getElementById(labelId);
-      slider.value = Math.round(state.volumes[key] * 100);
-      label.textContent = slider.value + '%';
-
-      slider.addEventListener('input', () => {
-        const val = Number(slider.value);
-        label.textContent = val + '%';
-        state.volumes[key] = val / 100;
-        localStorage.setItem('morgashkiche_vol', JSON.stringify(state.volumes));
-      });
-    }
-
-    bindSlider('volHorn', 'valHorn', 'horn');
-    bindSlider('volBlinker', 'valBlinker', 'blinker');
-    bindSlider('volSpark', 'valSpark', 'spark');
-
-    // ====== ОТРИСОВКА МИНИКАРТЫ ======
-    const miniCanvas = document.getElementById('minimap');
-    const mCtx = miniCanvas.getContext('2d');
-
-    function drawMinimap(time) {
-      const w = miniCanvas.width;
-      const h = miniCanvas.height;
-      mCtx.clearRect(0, 0, w, h);
-
-      mCtx.fillStyle = '#111827';
-      mCtx.fillRect(0, 0, w, h);
-
-      // Река Прут
-      mCtx.strokeStyle = '#1d4ed8';
-      mCtx.lineWidth = 8;
-      mCtx.beginPath();
-      mCtx.moveTo(0, 26);
-      mCtx.bezierCurveTo(w * 0.35, 14, w * 0.65, 42, w, 24);
-      mCtx.stroke();
-
-      // Линии маршрутов
-      mCtx.strokeStyle = '#334155';
-      mCtx.lineWidth = 5;
-      mCtx.lineCap = 'round';
-      mCtx.beginPath();
-      mCtx.moveTo(w * 0.24, h * 0.30);
-      mCtx.lineTo(w * 0.50, h * 0.62);
-      mCtx.lineTo(w * 0.78, h * 0.26);
-      mCtx.moveTo(w * 0.50, h * 0.62);
-      mCtx.lineTo(w * 0.32, h * 0.80);
-      mCtx.stroke();
-
-      mCtx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-      mCtx.lineWidth = 1.5;
-      mCtx.stroke();
-
-      const nodes = [
-        { key: 'chnu', label: 'ЧНУ', x: w * 0.24, y: h * 0.30 },
-        { key: 'drozh', label: 'Дрожжзавод', x: w * 0.78, y: h * 0.26 },
-        { key: 'sobor', label: 'Соборная', x: w * 0.50, y: h * 0.62 },
-        { key: 'depo', label: 'Депо', x: w * 0.32, y: h * 0.80 }
-      ];
-
-      const cfg = busConfigs[state.bus];
-      const activeLoc = cfg.service ? routeLocations.depo : routeLocations[state.route];
-
-      nodes.forEach((n) => {
-        const isCurrent = n.key === activeLoc.id;
-        mCtx.fillStyle = isCurrent ? '#f59e0b' : '#64748b';
-        mCtx.beginPath();
-        mCtx.arc(n.x, n.y, isCurrent ? 5 : 3.5, 0, Math.PI * 2);
-        mCtx.fill();
-
-        mCtx.fillStyle = isCurrent ? '#fef3c7' : '#94a3b8';
-        mCtx.font = isCurrent ? 'bold 11px sans-serif' : '10px sans-serif';
-        mCtx.fillText(n.label, n.x + 7, n.y + 3);
-      });
-
-      const px = activeLoc.mapX * w;
-      const py = activeLoc.mapY * h;
-      const pulse = 7 + Math.sin(time * 5) * 3;
-
-      mCtx.fillStyle = 'rgba(16, 185, 129, 0.28)';
-      mCtx.beginPath();
-      mCtx.arc(px, py, pulse, 0, Math.PI * 2);
-      mCtx.fill();
-
-      mCtx.fillStyle = '#10b981';
-      mCtx.beginPath();
-      mCtx.arc(px, py, 4.5, 0, Math.PI * 2);
-      mCtx.fill();
-    }
-
-    // ====== ГЛАВНАЯ СЦЕНА (CANVAS) ======
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d');
-
-    function resize() {
-      canvas.width = canvas.clientWidth * window.devicePixelRatio;
-      canvas.height = canvas.clientHeight * window.devicePixelRatio;
-      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    function drawBackground(w, h, locId) {
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-      if (state.isNight) {
-        skyGrad.addColorStop(0, '#090d16');
-        skyGrad.addColorStop(1, '#1e293b');
-      } else {
-        skyGrad.addColorStop(0, '#60a5fa');
-        skyGrad.addColorStop(1, '#dbeafe');
-      }
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, h * 0.72);
-
-      const baseY = h * 0.72;
-      if (locId === 'chnu') {
-        ctx.fillStyle = state.isNight ? '#3f1d1d' : '#9a3412';
-        ctx.fillRect(w * 0.14, baseY - 135, w * 0.56, 135);
-        ctx.fillStyle = state.isNight ? '#2a1212' : '#7c2d12';
-        ctx.fillRect(w * 0.22, baseY - 175, 44, 175);
-        ctx.fillRect(w * 0.56, baseY - 175, 44, 175);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.21, baseY - 175);
-        ctx.lineTo(w * 0.22 + 22, baseY - 210);
-        ctx.lineTo(w * 0.22 + 48, baseY - 175);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(w * 0.55, baseY - 175);
-        ctx.lineTo(w * 0.56 + 22, baseY - 210);
-        ctx.lineTo(w * 0.56 + 48, baseY - 175);
-        ctx.fill();
-      } else if (locId === 'drozh') {
-        ctx.fillStyle = state.isNight ? '#1f2937' : '#64748b';
-        ctx.fillRect(w * 0.12, baseY - 115, w * 0.62, 115);
-        ctx.fillStyle = state.isNight ? '#374151' : '#94a3b8';
-        ctx.fillRect(w * 0.65, baseY - 215, 22, 215);
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(w * 0.65, baseY - 205, 22, 10);
-        ctx.fillRect(w * 0.65, baseY - 180, 22, 10);
-      } else if (locId === 'sobor') {
-        ctx.fillStyle = state.isNight ? '#1e293b' : '#cbd5e1';
-        ctx.fillRect(w * 0.20, baseY - 125, w * 0.45, 125);
-        ctx.beginPath();
-        ctx.arc(w * 0.425, baseY - 125, 52, Math.PI, 0);
-        ctx.fill();
-        ctx.fillRect(w * 0.422, baseY - 195, 6, 22);
-      } else {
-        ctx.fillStyle = state.isNight ? '#18202c' : '#475569';
-        ctx.fillRect(w * 0.10, baseY - 120, w * 0.68, 120);
-      }
-
-      ctx.fillStyle = state.isNight ? '#111827' : '#334155';
-      ctx.fillRect(0, baseY, w, h - baseY);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, baseY + 2);
-      ctx.lineTo(w, baseY + 2);
-      ctx.stroke();
-
-      const wireY = baseY - 220;
-      ctx.strokeStyle = state.isNight ? '#475569' : '#1e293b';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, wireY);
-      ctx.lineTo(w, wireY);
-      ctx.moveTo(0, wireY + 7);
-      ctx.lineTo(w, wireY + 7);
-      ctx.stroke();
-    }
-
-    function drawTrolleybus(w, h) {
-      const cfg = busConfigs[state.bus];
-      const baseY = h * 0.72;
-      const scale = Math.min(1, w / 680);
-
-      ctx.save();
-      ctx.translate(w * 0.52, baseY);
-      ctx.scale(scale, scale);
-
-      const bodyW = cfg.articulated ? 430 : 340;
-      const bodyH = 112;
-      const leftX = -bodyW / 2;
-      const topY = -bodyH - 22;
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.beginPath();
-      ctx.ellipse(0, -4, bodyW * 0.52, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(-45, topY - 14, 110, 14);
-
-      const basePoleX = 10;
-      const basePoleY = topY - 14;
-      const targetAngle = state.poleAngle * 0.42;
-      const wireTargetY = -220;
-
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 3.5;
-      for (let i = 0; i < 2; i++) {
-        const ox = i * 10;
-        ctx.beginPath();
-        ctx.moveTo(basePoleX + ox, basePoleY);
-        if (state.poleAngle < 0.05) {
-          ctx.lineTo(basePoleX + ox + 145, wireTargetY + i * 7);
-        } else {
-          const endX = basePoleX + ox + Math.cos(-0.48 + targetAngle) * 185;
-          const endY = basePoleY + Math.sin(-0.48 + targetAngle) * 185;
-          ctx.lineTo(endX, endY);
-        }
-        ctx.stroke();
-      }
-
-      if (state.sparkTimer > 0) {
-        const sx = basePoleX + 145;
-        const sy = wireTargetY + 3;
-        const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, 38);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.4, '#38bdf8');
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 38, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = cfg.bodyColor;
-      ctx.beginPath();
-      ctx.roundRect(leftX, topY, bodyW, bodyH, [16, 12, 6, 6]);
-      ctx.fill();
-
-      ctx.fillStyle = cfg.topColor;
-      ctx.beginPath();
-      ctx.roundRect(leftX, topY, bodyW, 44, [16, 12, 0, 0]);
-      ctx.fill();
-
-      ctx.fillStyle = cfg.skirtColor;
-      ctx.fillRect(leftX, topY + bodyH - 22, bodyW, 22);
-
-      if (cfg.articulated) {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(-15, topY + 4, 32, bodyH - 6);
-      }
-
-      ctx.fillStyle = state.isNight ? '#1e293b' : '#bae6fd';
-      const winStart = leftX + 46;
-      const winCount = cfg.articulated ? 7 : 5;
-      const winStep = (bodyW - 64) / winCount;
-      for (let i = 0; i < winCount; i++) {
-        if (cfg.articulated && i === 3) continue;
-        ctx.fillRect(winStart + i * winStep, topY + 12, winStep - 7, 30);
-      }
-
-      ctx.fillStyle = state.isNight ? '#0f172a' : '#e0f2fe';
-      ctx.beginPath();
-      ctx.roundRect(leftX + 4, topY + 12, 34, 34, [10, 2, 2, 2]);
-      ctx.fill();
-
-      ctx.fillStyle = '#ef4444';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillText(cfg.frontNum, leftX + 8, topY + 58);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(leftX + 22, topY + 14, 15, 10);
-      ctx.fillStyle = '#111827';
-      ctx.font = 'bold 8px sans-serif';
-      ctx.fillText(cfg.frontNum, leftX + 23, topY + 22);
-
-      if (cfg.cityText) {
-        ctx.fillStyle = cfg.textColor;
-        ctx.font = 'bold 20px Georgia, serif';
-        ctx.fillText(cfg.cityText, leftX + bodyW * 0.44, topY + 76);
-      }
-
-      ctx.fillStyle = cfg.textColor;
-      ctx.font = 'bold 19px monospace';
-      ctx.fillText(cfg.sideNum, leftX + bodyW * 0.75, topY + 76);
-
-      const wheelPositions = cfg.articulated
-        ? [leftX + 68, leftX + bodyW * 0.56, leftX + bodyW - 65]
-        : [leftX + 72, leftX + bodyW - 68];
-
-      wheelPositions.forEach((wx) => {
-        ctx.fillStyle = '#111827';
-        ctx.beginPath();
-        ctx.arc(wx, -22, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(wx, -22, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.arc(wx, -22, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Плавные фары
-      const totalLight = Math.min(1, state.lightLevel + state.flashLevel * 0.65);
-      const headX = leftX + 6;
-      const headY = topY + 76;
-
-      if (totalLight > 0.01) {
-        const beamLen = 240 + state.flashLevel * 120;
-        const beamSpread = 65 + state.flashLevel * 30;
-        const beamGrad = ctx.createLinearGradient(headX, headY, headX - beamLen, headY + 28);
-        beamGrad.addColorStop(0, `rgba(254, 249, 195, ${0.65 * totalLight})`);
-        beamGrad.addColorStop(0.5, `rgba(253, 224, 71, ${0.24 * totalLight})`);
-        beamGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(headX, headY - 4);
-        ctx.lineTo(headX - beamLen, headY - beamSpread * 0.4);
-        ctx.lineTo(headX - beamLen, headY + beamSpread);
-        ctx.lineTo(headX, headY + 6);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      ctx.fillStyle = totalLight > 0.05
-        ? `rgba(254, 240, 138, ${0.35 + 0.65 * totalLight})`
-        : '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(headX, headY, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Поворотники
-      const frontBlinkActive = state.blinkPhase && (state.leftTurn || state.rightTurn || state.hazard);
-      const rearBlinkActive = state.blinkPhase && (state.rightTurn || state.hazard);
-
-      if (frontBlinkActive) {
-        drawBlinkerGlow(leftX + 8, topY + 62);
-      }
-      if (rearBlinkActive) {
-        drawBlinkerGlow(leftX + bodyW - 6, topY + 74);
-      }
-
-      ctx.restore();
-    }
-
-    function drawBlinkerGlow(x, y) {
-      const g = ctx.createRadialGradient(x, y, 1, x, y, 22);
-      g.addColorStop(0, '#fb923c');
-      g.addColorStop(0.5, 'rgba(249, 115, 22, 0.55)');
-      g.addColorStop(1, 'rgba(249, 115, 22, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath();
-      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // ====== ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ ======
-    let lastTime = performance.now();
-
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      const targetLight = state.lightsOn ? 1 : 0;
-      const lightSpeed = state.lightsOn ? 4.2 : 3.2;
-      state.lightLevel += (targetLight - state.lightLevel) * Math.min(1, dt * lightSpeed);
-      if (Math.abs(targetLight - state.lightLevel) < 0.005) state.lightLevel = targetLight;
-
-      const targetFlash = state.flashHold ? 1 : 0;
-      state.flashLevel += (targetFlash - state.flashLevel) * Math.min(1, dt * 8.5);
-      if (Math.abs(targetFlash - state.flashLevel) < 0.005) state.flashLevel = targetFlash;
-
-      const targetPole = state.polesUp ? 0 : 1;
-      state.poleAngle += (targetPole - state.poleAngle) * Math.min(1, dt * 5);
-      if (state.sparkTimer > 0) state.sparkTimer = Math.max(0, state.sparkTimer - dt);
-
-      if (state.leftTurn || state.rightTurn || state.hazard) {
-        state.blinkTimer += dt;
-        if (state.blinkTimer >= 0.42) {
-          state.blinkTimer = 0;
-          state.blinkPhase = !state.blinkPhase;
-          playBlinkerClick(state.blinkPhase);
-        }
-      } else {
-        state.blinkPhase = false;
-        state.blinkTimer = 0;
-      }
-
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const cfg = busConfigs[state.bus];
-      const activeLoc = cfg.service ? routeLocations.depo : routeLocations[state.route];
-
-      drawBackground(w, h, activeLoc.id);
-      drawTrolleybus(w, h);
-      drawMinimap(now / 1000);
-
-      requestAnimationFrame(loop);
-    }
-
-    syncRouteLock();
-    updateButtonsUI();
-    requestAnimationFrame(loop);
-  </script>
+  }
+  drawScene(sec);
+  requestAnimationFrame(frame);
+}
+ui();
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
