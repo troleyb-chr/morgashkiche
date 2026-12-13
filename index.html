@@ -6,38 +6,38 @@
 <title>MorgashkiCHE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
-body{background:#14161b;color:#f1f3f5;font-family:-apple-system,sans-serif;display:flex;justify-content:center;min-height:100vh}
-.app{width:100%;max-width:440px;background:#1c1f26;display:flex;flex-direction:column;min-height:100vh;position:relative}
-.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#16181e}
-.brand{font-weight:800;font-size:16px;color:#ef4444}.brand span{color:#fff}
+body{background:#121419;color:#f1f3f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:460px;background:#1a1d24;display:flex;flex-direction:column;min-height:100vh;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#14171d;border-bottom:1px solid #262b36}
+.brand{font-weight:800;font-size:16px;color:#ef4444;letter-spacing:0.3px}.brand span{color:#fff}
 .top-right{display:flex;align-items:center;gap:6px}
-.icon-top,.pause,.lang-btn{background:#2b303b;color:#fff;border:none;border-radius:999px;height:34px;padding:0 11px;font-size:12px;font-weight:700;cursor:pointer}
-.lang-btn{background:#333947;color:#fbbf24;border:1px solid #475063}
-canvas{display:block;width:100%;height:240px;background:#232730}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 6px;background:#22262f;border-top:1px solid #2f3542;border-bottom:1px solid #2f3542}
-.sl{font-size:12px;color:#a6adbb}.sv{font-size:18px;font-weight:700;margin-top:2px}
-.ctrl-area{padding:12px;display:flex;flex-direction:column;gap:8px}
+.icon-top,.pause,.lang-btn{background:#272c37;color:#fff;border:none;border-radius:999px;height:32px;padding:0 11px;font-size:12px;font-weight:700;cursor:pointer}
+.lang-btn{background:#2f3542;color:#fbbf24;border:1px solid #434c5e}
+canvas{display:block;width:100%;height:260px;background:#131720}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:9px 6px;background:#1f232c;border-top:1px solid #2c323f;border-bottom:1px solid #2c323f}
+.sl{font-size:11px;color:#9aa3b2}.sv{font-size:17px;font-weight:700;margin-top:2px}
+.ctrl-area{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
 .sel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .env-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-select{width:100%;background:#2a2f3a;color:#fff;border:1px solid #3f4656;border-radius:10px;padding:8px;font-size:13px;font-weight:600}
+select{width:100%;background:#262b36;color:#fff;border:1px solid #3a4152;border-radius:10px;padding:8px;font-size:13px;font-weight:600}
 select:disabled{opacity:0.5;cursor:not-allowed}
-.banner{background:#2a2f3a;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{background:#262b36;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button.b{border:none;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:700;background:#2c313d;color:#f1f3f5;cursor:pointer}
+button.b{border:none;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:700;background:#292e3a;color:#f1f3f5;cursor:pointer}
 button.b.on{background:#bde0fe;color:#102a43}
 button.b.high{background:#60a5fa;color:#0b192c}
 button.b.warn{background:#fbbf24;color:#1f1600}
-button.b.doors{background:#34d399;color:#062c1e}
+button.b.doors{background:#22c55e;color:#052e16}
 button.b.poles{background:#f87171;color:#2b0909}
 button.b.horn{background:#dc2626;color:#fff}
-button.b.rst{background:#252933;color:#9aa1b0}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+button.b.rst{background:#222630;color:#9aa1b0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
 .modal-bg.open{display:flex}
-.modal{width:100%;max-width:360px;background:#1c1f26;border:1px solid #3f4656;border-radius:16px;padding:16px}
+.modal{width:100%;max-width:360px;background:#1a1d24;border:1px solid #3a4152;border-radius:16px;padding:16px}
 .modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .modal-hd h3{font-size:15px}
-.modal-x{background:#2c313d;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.modal-x{background:#292e3a;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
 .vol-item{margin-bottom:12px}
 .vol-lbl{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px}
 .vol-lbl b{color:#fbbf24}
@@ -54,9 +54,9 @@ input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
       <button class="pause" id="pauseBtn">Пауза</button>
     </div>
   </div>
-  <canvas id="c" width="440" height="240"></canvas>
+  <canvas id="c" width="460" height="260"></canvas>
   <div class="stats">
-    <div><div class="sl" id="lblLight">Свет и сигнал</div><div class="sv" id="stLight">Выкл</div></div>
+    <div><div class="sl" id="lblLight">Свет и сигнал</div><div class="sv" id="stLight">Ближний</div></div>
     <div><div class="sl" id="lblSpot">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
     <div><div class="sl" id="lblGreet">Приветствия</div><div class="sv" id="stGreet">0</div></div>
   </div>
@@ -72,8 +72,8 @@ input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
     </div>
     <div class="banner" id="banner"></div>
     <div class="row3">
-      <button class="b on" id="bOff">Выкл. фары</button>
-      <button class="b" id="bLow">Ближний</button>
+      <button class="b" id="bOff">Выкл. фары</button>
+      <button class="b on" id="bLow">Ближний</button>
       <button class="b" id="bHigh">Дальний</button>
     </div>
     <div class="row2">
@@ -155,29 +155,31 @@ var I18N={
 var ROUTES=[
   {id:"1",name:"1 • Університет – Ясська",t:"1 Університет-Ясська"},
   {id:"2",name:"2 • Університет – Гравітон",t:"2 Університет-Гравіт"},
-  {id:"3",name:"3 • Уч. №15 – Дріжджзавод",t:"3 Уч.15-Дріжджзав."},
+  {id:"3",name:"3 • Уч. №15 – Дріжджзавод",t:"3 Уч.15-Дріжджзав"},
   {id:"4",name:"4 • Університет – Музей",t:"4 Університет-Музей"},
   {id:"5",name:"5 • Півд.-Кільц. – Калинівський",t:"5 Півд.-Кільц.-Ринок"},
   {id:"6",name:"6 • Соборна – Уч. №15",t:"6 Соборна-Уч.№15"},
   {id:"8",name:"8 • Університет – Півд.-Кільц.",t:"8 Університет-Півд."}
 ];
+
+// Единая палитра и параметры для всего парка в чистом 2D флэт-стиле
 var TROLLEYS=[
-  {num:"208",model:"Škoda 9Tr Ретро",r:"",top:"#f3ebd3",bot:"#b91c1c",art:0,flags:1,emb:0,txtKey:"svcDepo",svc:1,depo:1},
-  {num:"294",model:"Škoda 14Tr",r:"3",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:0},
-  {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",art:0,flags:0,emb:0},
-  {num:"345",model:"Hess / Volvo",r:"8",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"352",model:"Volvo B10M",r:"5",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0},
-  {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#991b1b",art:0,flags:0,emb:1},
-  {num:"372",model:"Škoda 21Tr",r:"3",top:"#f8fafc",bot:"#166534",stripe:"#22c55e",art:0,flags:0,emb:1,lowFloor:1},
-  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"394",model:"Гармошка 394",r:"6",top:"#34d399",bot:"#dc2626",art:1,flags:0,emb:0},
-  {num:"507",model:"PTS-12",r:"2",top:"#18181b",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#dc2626",art:0,flags:0,emb:0},
-  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"",top:"#2563eb",bot:"#eab308",art:0,flags:0,emb:0,txtKey:"svcTech",svc:1,depo:1},
-  {num:"214",model:"Троллейбус 214",r:"",top:"#f8fafc",bot:"#dc2626",art:0,flags:0,emb:0,txt:"Чернівці",cityCol:"#facc15",svc:1,depo:1},
-  {num:"2012",model:"Троллейбус 2012",r:"8",top:"#eab308",bot:"#2563eb",art:0,flags:0,emb:0},
-  {num:"358",model:"Гармошка 358",r:"5",top:"#f4f4f5",bot:"#e4e4e7",art:1,flags:0,emb:0}
+  {num:"208",model:"Škoda 9Tr Ретро",r:"",top:"#f3ebd3",bot:"#b91c1c",stripe:"#991b1b",art:0,flags:1,emb:0,txtKey:"svcDepo",svc:1,depo:1},
+  {num:"294",model:"Škoda 14Tr",r:"3",top:"#c81e1e",bot:"#991b1b",stripe:"#f8fafc",art:0,flags:0,emb:0},
+  {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",stripe:"#991b1b",art:0,flags:0,emb:0},
+  {num:"345",model:"Hess / Volvo",r:"8",top:"#1f242d",bot:"#dc2626",stripe:"#991b1b",art:0,flags:0,emb:0},
+  {num:"352",model:"Volvo B10M",r:"5",top:"#1f242d",bot:"#dc2626",stripe:"#f8fafc",art:0,flags:0,emb:0},
+  {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f1f5f9",bot:"#cbd5e1",stripe:"#dc2626",art:1,flags:0,emb:0},
+  {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#7f1d1d",stripe:"#facc15",art:0,flags:0,emb:1},
+  {num:"372",model:"Škoda 21Tr",r:"3",top:"#f8fafc",bot:"#15803d",stripe:"#22c55e",art:0,flags:0,emb:1,skoda:1},
+  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#b91c1c",stripe:"#f8fafc",art:0,flags:0,emb:0},
+  {num:"394",model:"Гармошка 394",r:"6",top:"#10b981",bot:"#dc2626",stripe:"#f8fafc",art:1,flags:0,emb:0},
+  {num:"507",model:"PTS-12",r:"2",top:"#1f242d",bot:"#dc2626",stripe:"#facc15",art:0,flags:0,emb:0},
+  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#991b1b",stripe:"#1f242d",art:0,flags:0,emb:0},
+  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"",top:"#2563eb",bot:"#eab308",stripe:"#1d4ed8",art:0,flags:0,emb:0,txtKey:"svcTech",svc:1,depo:1},
+  {num:"214",model:"Троллейбус 214",r:"",top:"#f8fafc",bot:"#dc2626",stripe:"#b91c1c",art:0,flags:0,emb:0,txt:"Чернівці",cityCol:"#facc15",svc:1,depo:1},
+  {num:"2012",model:"Троллейбус 2012",r:"8",top:"#eab308",bot:"#2563eb",stripe:"#1d4ed8",art:0,flags:0,emb:0},
+  {num:"358",model:"Гармошка 358",r:"5",top:"#f1f5f9",bot:"#cbd5e1",stripe:"#2563eb",art:1,flags:0,emb:0}
 ];
 
 var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v4_vol")||"{}");
@@ -199,13 +201,13 @@ var st={
 function L(){return I18N[st.lang];}
 
 var particles=[];
-for(var pi=0;pi<85;pi++){
+for(var pi=0;pi<75;pi++){
   particles.push({
-    x:Math.random()*440,
-    y:Math.random()*240,
-    sp:0.65+Math.random()*0.95,
-    sz:1.2+Math.random()*2.2,
-    dr:(Math.random()-0.5)*0.7
+    x:Math.random()*460,
+    y:Math.random()*260,
+    sp:0.55+Math.random()*0.85,
+    sz:1.8+Math.random()*2.5,
+    dr:(Math.random()-0.5)*0.6
   });
 }
 
@@ -294,7 +296,6 @@ function doorPneumatic(opening){
   src.connect(bp);bp.connect(g);g.connect(a.destination);
   src.start(n);src.stop(n+dur);
 
-  // Мягкий стук створок в конце хода
   var thump=a.createOscillator(),tg=a.createGain();
   thump.type="sine";
   thump.frequency.setValueAtTime(opening?120:95,n+dur*0.78);
@@ -504,125 +505,112 @@ setupSlider("vSpark","vSparkTxt","spark");
 setupSlider("vDoors","vDoorsTxt","doors");
 
 function getEnvPalette(){
-  var skyTop="#1e293b",skyBot="#334155";
+  var sky="#12161f",cloud="rgba(255,255,255,0.06)",tree="rgba(148,163,184,0.16)",trunk="#2b313d",sidewalk="#495264",curb="#323947",roadTop="#2c3342",roadBot="#171b24";
   if(st.daytime==="day"){
-    if(st.weather==="clear"){skyTop="#2563eb";skyBot="#93c5fd";}
-    else if(st.weather==="cloudy"){skyTop="#475569";skyBot="#94a3b8";}
-    else{skyTop="#334155";skyBot="#64748b";}
+    if(st.weather==="clear"){sky="#3b82f6";cloud="rgba(255,255,255,0.45)";}
+    else if(st.weather==="cloudy"){sky="#64748b";cloud="rgba(255,255,255,0.28)";}
+    else{sky="#475569";cloud="rgba(255,255,255,0.22)";}
+    if(st.season==="winter"){tree="rgba(226,232,240,0.55)";trunk="#475569";sidewalk="#cbd5e1";curb="#94a3b8";}
+    else if(st.season==="autumn"){tree="rgba(217,119,6,0.45)";trunk="#57534e";sidewalk="#94a3b8";curb="#64748b";}
+    else{tree="rgba(34,197,94,0.35)";trunk="#475569";sidewalk="#94a3b8";curb="#64748b";}
+    roadTop="#3b4354";roadBot="#222733";
   }else if(st.daytime==="evening"){
-    if(st.weather==="clear"){skyTop="#312e81";skyBot="#ea580c";}
-    else{skyTop="#27272a";skyBot="#57534e";}
+    sky=st.weather==="clear"?"#1e1b4b":"#27272a";
+    cloud="rgba(255,255,255,0.1)";
+    tree=st.season==="autumn"?"rgba(180,83,9,0.28)":"rgba(148,163,184,0.22)";
+    trunk="#333947";sidewalk="#525b6e";curb="#383f4f";
   }else{
-    skyTop="#11151c";skyBot="#222834";
+    sky="#10131a";
+    cloud="rgba(255,255,255,0.06)";
+    tree=st.season==="autumn"?"rgba(120,53,15,0.24)":"rgba(148,163,184,0.15)";
+    trunk="#272c38";sidewalk="#4a5366";curb="#313847";
   }
-
-  var tree="#3f6212",treeHi="#65a30d",sidewalk="#64748b",roadTop="#2d3340",roadBot="#1a1e26";
-  if(st.season==="autumn"){
-    tree="#b45309";treeHi="#ea580c";
-  }else if(st.season==="winter"){
-    tree="#5b6575";treeHi="#788496";
-    sidewalk="#4b5362";
-    roadTop="#2a303c";roadBot="#171b22";
-  }else if(st.season==="spring"){
-    tree="#4d7c0f";treeHi="#84cc16";
-  }
-
-  if(st.daytime==="night"){
-    if(st.season==="winter"){tree="#3d4552";treeHi="#525c6e";sidewalk="#3b4250";}
-    else if(st.season==="autumn"){tree="#451a03";treeHi="#78350f";}
-    else{tree="#14261c";treeHi="#1e3a2a";}
-    roadTop="#262c38";roadBot="#151820";
-  }
-  return {skyTop:skyTop,skyBot:skyBot,tree:tree,treeHi:treeHi,sidewalk:sidewalk,roadTop:roadTop,roadBot:roadBot};
-}
-
-function drawClouds(w){
-  var alpha=st.daytime==="night"?0.12:(st.weather==="clear"?0.25:0.42);
-  ctx.fillStyle="rgba(255,255,255,"+alpha+")";
-  for(var i=0;i<4;i++){
-    var cx=((i*135+st.cloudX)%(w+120))-60;
-    var cy=28+(i%2)*14;
-    ctx.beginPath();
-    ctx.arc(cx,cy,18,0,6.28);
-    ctx.arc(cx+18,cy-4,22,0,6.28);
-    ctx.arc(cx+38,cy,17,0,6.28);
-    ctx.fill();
-  }
+  return {sky:sky,cloud:cloud,tree:tree,trunk:trunk,sidewalk:sidewalk,curb:curb,roadTop:roadTop,roadBot:roadBot};
 }
 
 function drawStreetLamp(x){
-  ctx.strokeStyle="#334155";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(x,156);ctx.lineTo(x,52);ctx.lineTo(x+14,52);
-  ctx.stroke();
+  ctx.fillStyle="#2e3543";
+  ctx.fillRect(x,52,3,116);
+  ctx.fillRect(x,52,16,3);
   if(st.daytime!=="day"){
-    var lg=ctx.createRadialGradient(x+14,56,2,x+14,104,62);
-    lg.addColorStop(0,st.daytime==="night"?"rgba(253,224,71,0.42)":"rgba(253,224,71,0.24)");
+    var lg=ctx.createRadialGradient(x+11,56,2,x+11,112,72);
+    lg.addColorStop(0,st.daytime==="night"?"rgba(253,224,71,0.38)":"rgba(253,224,71,0.22)");
     lg.addColorStop(1,"rgba(253,224,71,0)");
     ctx.fillStyle=lg;
-    ctx.beginPath();ctx.arc(x+14,104,62,0,6.28);ctx.fill();
+    ctx.beginPath();ctx.arc(x+11,112,72,0,6.28);ctx.fill();
   }
   ctx.fillStyle=st.daytime!=="day"?"#fef08a":"#94a3b8";
-  ctx.fillRect(x+9,52,10,3);
+  ctx.fillRect(x+7,55,9,2.5);
 }
 
 function drawLocationBg(w,t,routeId){
   var pal=getEnvPalette();
-  var sg=ctx.createLinearGradient(0,0,0,156);
-  sg.addColorStop(0,pal.skyTop);
-  sg.addColorStop(1,pal.skyBot);
-  ctx.fillStyle=sg;ctx.fillRect(0,0,w,156);
+  ctx.fillStyle=pal.sky;ctx.fillRect(0,0,w,168);
 
-  drawClouds(w);
+  // Мягкие силуэты облаков на фоне
+  ctx.fillStyle=pal.cloud;
+  for(var i=0;i<3;i++){
+    var cx=((i*165+st.cloudX)%(w+140))-50;
+    var cy=42+(i%2)*14;
+    ctx.beginPath();
+    ctx.arc(cx,cy,22,0,6.28);
+    ctx.arc(cx+22,cy-6,28,0,6.28);
+    ctx.arc(cx+46,cy,21,0,6.28);
+    ctx.fill();
+  }
 
-  [[52,118,34],[116,124,28],[328,120,32],[386,114,36]].forEach(function(trp){
-    ctx.fillStyle="#272c35";
-    ctx.fillRect(trp[0]-2,trp[1],4,36);
-    ctx.beginPath();ctx.moveTo(trp[0],trp[1]+14);ctx.lineTo(trp[0]-10,trp[1]+4);ctx.stroke();
+  // Полупрозрачные круги крон деревьев со стволами и ветками (как на референсе)
+  [[54,116,44],[106,126,34],[348,120,42],[408,112,38]].forEach(function(trp){
     ctx.fillStyle=pal.tree;
-    ctx.beginPath();ctx.arc(trp[0],trp[1]-6,trp[2],0,6.28);ctx.fill();
-    ctx.fillStyle=pal.treeHi;
-    ctx.beginPath();ctx.arc(trp[0]-5,trp[1]-12,trp[2]*0.65,0,6.28);ctx.fill();
+    ctx.beginPath();ctx.arc(trp[0],trp[1],trp[2],0,6.28);ctx.fill();
+
+    ctx.strokeStyle=pal.trunk;ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(trp[0],168);ctx.lineTo(trp[0],trp[1]+4);
+    ctx.moveTo(trp[0],trp[1]+22);ctx.lineTo(trp[0]-11,trp[1]+9);
+    ctx.moveTo(trp[0],trp[1]+16);ctx.lineTo(trp[0]+10,trp[1]+5);
+    ctx.stroke();
   });
 
+  // Лёгкий силуэт здания справа / депо
   if(t.depo){
-    ctx.fillStyle=st.daytime==="night"?"#252b36":"#475569";
-    ctx.fillRect(72,62,296,94);
-    ctx.fillStyle="#1e3a8a";ctx.fillRect(192,64,56,13);
-    ctx.fillStyle="#facc15";ctx.font="bold 8.5px sans-serif";ctx.textAlign="center";
-    ctx.fillText(L().depoSign,220,73);
-  }else if(routeId==="6"){
-    ctx.fillStyle=st.daytime==="night"?"#382e29":"#7c6251";
-    ctx.fillRect(156,76,128,80);
-    ctx.fillStyle="#2b6cb0";ctx.beginPath();ctx.arc(220,76,36,3.14,0);ctx.fill();
-  }else if(routeId==="3"||routeId==="5"){
-    ctx.fillStyle=st.daytime==="night"?"#332421":"#6b443b";
-    ctx.fillRect(280,84,74,72);
-    ctx.fillRect(294,42,14,42);
+    ctx.fillStyle=st.daytime==="day"?"#475569":"#252b37";
+    ctx.fillRect(76,72,308,96);
+    ctx.fillStyle="#1e3a8a";ctx.fillRect(198,75,64,14);
+    ctx.fillStyle="#facc15";ctx.font="bold 9px sans-serif";ctx.textAlign="center";
+    ctx.fillText(L().depoSign,230,85);
+  }else{
+    ctx.fillStyle=st.daytime==="day"?"#64748b":"#383431";
+    ctx.fillRect(392,86,68,82);
+    if(st.daytime!=="day"){
+      ctx.fillStyle="rgba(253,224,71,0.55)";
+      ctx.fillRect(408,104,12,18);
+    }
   }
 
   drawStreetLamp(24);
-  drawStreetLamp(406);
+  drawStreetLamp(426);
 
-  ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,154,w,10);
-  ctx.fillStyle="#3b4252";ctx.fillRect(0,164,w,3);
+  // Тротуар и бордюр
+  ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,166,w,10);
+  ctx.fillStyle=pal.curb;ctx.fillRect(0,176,w,3);
 
-  var rg=ctx.createLinearGradient(0,167,0,240);
+  // Асфальт
+  var rg=ctx.createLinearGradient(0,179,0,260);
   rg.addColorStop(0,pal.roadTop);
   rg.addColorStop(1,pal.roadBot);
-  ctx.fillStyle=rg;ctx.fillRect(0,167,w,73);
+  ctx.fillStyle=rg;ctx.fillRect(0,179,w,81);
 }
 
 function drawWeatherOverlay(w,h,dt){
   if(st.weather==="precip"){
     var isSnow=st.season==="winter";
-    ctx.fillStyle=isSnow?"rgba(248,250,252,0.92)":"rgba(147,197,253,0.7)";
+    ctx.fillStyle=isSnow?"rgba(248,250,252,0.95)":"rgba(147,197,253,0.7)";
     for(var i=0;i<particles.length;i++){
       var p=particles[i];
       if(!st.paused){
-        p.y+=(isSnow?48:270)*p.sp*dt;
-        p.x+=(isSnow?p.dr*34:46)*dt;
+        p.y+=(isSnow?44:270)*p.sp*dt;
+        p.x+=(isSnow?p.dr*32:44)*dt;
         if(p.y>h){p.y=-6;p.x=Math.random()*w;}
         if(p.x<0)p.x+=w;
         if(p.x>w)p.x-=w;
@@ -634,12 +622,12 @@ function drawWeatherOverlay(w,h,dt){
       }
     }
   }else if(st.season==="autumn"){
-    ctx.fillStyle="rgba(217,119,6,0.8)";
+    ctx.fillStyle="rgba(217,119,6,0.85)";
     for(var j=0;j<20;j++){
       var lp=particles[j];
       if(!st.paused){
-        lp.y+=26*lp.sp*dt;
-        lp.x+=Math.sin(lp.y*0.05)*24*dt;
+        lp.y+=24*lp.sp*dt;
+        lp.x+=Math.sin(lp.y*0.05)*22*dt;
         if(lp.y>h){lp.y=-6;lp.x=Math.random()*w;}
       }
       ctx.fillRect(lp.x,lp.y,3.8,2.2);
@@ -648,80 +636,89 @@ function drawWeatherOverlay(w,h,dt){
 }
 
 function drawSkodaEmblem(cx,cy,r){
-  ctx.fillStyle="#111827";
+  ctx.fillStyle="#0f172a";
   ctx.beginPath();ctx.arc(cx,cy,r,0,6.28);ctx.fill();
-  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1;
+  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1.1;
   ctx.beginPath();ctx.arc(cx,cy,r-0.8,0,6.28);ctx.stroke();
   ctx.fillStyle="#22c55e";
-  ctx.beginPath();ctx.arc(cx,cy,r*0.55,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,r*0.58,0,6.28);ctx.fill();
+  ctx.fillStyle="#0f172a";
+  ctx.beginPath();ctx.moveTo(cx-2,cy);ctx.lineTo(cx+2.5,cy-2);ctx.lineTo(cx+1,cy+2);ctx.closePath();ctx.fill();
 }
 
 function drawWheel(wx,wy){
-  ctx.fillStyle="#11151c";ctx.beginPath();ctx.arc(wx,wy,14.5,0,6.28);ctx.fill();
-  ctx.strokeStyle="#2d3440";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(wx,wy,11.5,0,6.28);ctx.stroke();
-  ctx.fillStyle="#64748b";ctx.beginPath();ctx.arc(wx,wy,7.5,0,6.28);ctx.fill();
-  ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,wy,4.2,0,6.28);ctx.fill();
+  // Внешняя покрышка
+  ctx.fillStyle="#11151d";ctx.beginPath();ctx.arc(wx,wy,16.5,0,6.28);ctx.fill();
+  ctx.strokeStyle="#272e3b";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(wx,wy,13.5,0,6.28);ctx.stroke();
+  // Обод диска
+  ctx.fillStyle="#64748b";ctx.beginPath();ctx.arc(wx,wy,8.8,0,6.28);ctx.fill();
+  ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,wy,5.2,0,6.28);ctx.fill();
+  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,wy,2.2,0,6.28);ctx.fill();
+  // Болты по кругу
   for(var b=0;b<6;b++){
     var a=b*Math.PI/3;
-    ctx.fillRect(wx+Math.cos(a)*5.6-0.7,wy+Math.sin(a)*5.6-0.7,1.4,1.4);
+    ctx.fillRect(wx+Math.cos(a)*6.6-0.7,wy+Math.sin(a)*6.6-0.7,1.4,1.4);
   }
 }
 
 function drawDoorBay(x,y,w,h,stripeCol,openAmt){
-  // Освещённый салон внутри дверного проёма
+  // Светлый тёплый салон при открытых дверях
   var salGrad=ctx.createLinearGradient(x,y,x,y+h);
   salGrad.addColorStop(0,"#fef3c7");
   salGrad.addColorStop(0.55,"#fde68a");
-  salGrad.addColorStop(1,"#78716c");
-  ctx.fillStyle=openAmt>0.03?salGrad:"#151921";
+  salGrad.addColorStop(1,"#57534e");
+  ctx.fillStyle=openAmt>0.03?salGrad:"#141820";
   ctx.fillRect(x,y,w,h);
 
-  // Поручень и внутренние ступеньки (видны при открытии)
+  // Вертикальный поручень и ступеньки внутри
   if(openAmt>0.05){
     ctx.fillStyle="#eab308";
-    ctx.fillRect(x+w*0.5-0.8,y+2,1.6,h-8);
+    ctx.fillRect(x+w*0.5-0.9,y+2,1.8,h-9);
     ctx.fillStyle="#475569";
-    ctx.fillRect(x+1,y+h-9,w-2,2.5);
-    ctx.fillRect(x+1,y+h-5.5,w-2,2.5);
+    ctx.fillRect(x+1,y+h-9.5,w-2,2.5);
+    ctx.fillRect(x+1,y+h-6,w-2,2.5);
   }
 
   // Жёлтая подножка снизу
   ctx.fillStyle="#eab308";
   ctx.fillRect(x,y+h-2.5,w,2.5);
 
-  // Раздвигающиеся створки (сжимаются к краям проёма при openAmt -> 1)
+  // Высокие двустворчатые двери с белой обвязкой и двумя стёклами на каждой створке
   var maxLeafW=(w-3)/2;
-  var curLeafW=Math.max(1.8,maxLeafW*(1-openAmt*0.76));
+  var curLeafW=Math.max(2,maxLeafW*(1-openAmt*0.76));
   var leftX=x+1;
   var rightX=x+w-1-curLeafW;
 
   [leftX,rightX].forEach(function(lx){
-    ctx.fillStyle="#e2e8f0";
+    ctx.fillStyle="#f1f5f9";
     ctx.fillRect(lx,y+1,curLeafW,h-4);
-    if(curLeafW>3){
-      ctx.fillStyle="#262f3d";
-      ctx.fillRect(lx+1,y+3,curLeafW-2,h*0.42);
-      ctx.fillStyle="#1a202c";
-      ctx.fillRect(lx+1,y+h*0.48,curLeafW-2,h*0.4);
+    if(curLeafW>3.2){
+      ctx.fillStyle="#283140";
+      ctx.fillRect(lx+1.2,y+3,curLeafW-2.4,h*0.42);
+      ctx.fillStyle="#1c232e";
+      ctx.fillRect(lx+1.2,y+h*0.48,curLeafW-2.4,h*0.41);
     }
     if(stripeCol){
       ctx.fillStyle=stripeCol;
-      ctx.fillRect(lx,y+h*0.43,curLeafW,3.5);
+      ctx.fillRect(lx,y+h*0.435,curLeafW,3.5);
     }
   });
 }
 
 function drawWindowPane(wx,wy,ww,wh){
-  ctx.fillStyle="#222b38";
+  // Основное стекло
+  ctx.fillStyle="#262f3e";
   ctx.fillRect(wx,wy,ww,wh);
-  ctx.strokeStyle="#475569";ctx.lineWidth=1;
-  ctx.strokeRect(wx+0.5,wy+0.5,ww-1,8);
-  ctx.fillStyle="rgba(255,255,255,0.14)";
+  // Горизонтальный переплёт верхней форточки
+  ctx.fillStyle="#475569";
+  ctx.fillRect(wx,wy+8,ww,1.2);
+  // Диагональный блик на стекле
+  ctx.fillStyle="rgba(255,255,255,0.12)";
   ctx.beginPath();
-  ctx.moveTo(wx+2,wy+wh-1);
-  ctx.lineTo(wx+ww*0.55,wy+1);
-  ctx.lineTo(wx+ww*0.8,wy+1);
-  ctx.lineTo(wx+ww*0.25,wy+wh-1);
+  ctx.moveTo(wx+2,wy+wh);
+  ctx.lineTo(wx+ww*0.58,wy);
+  ctx.lineTo(wx+ww*0.84,wy);
+  ctx.lineTo(wx+ww*0.26,wy+wh);
   ctx.fill();
 }
 
@@ -730,73 +727,73 @@ function drawScene(sec,dt){
   ctx.clearRect(0,0,w,h);
   drawLocationBg(w,t,r.id);
 
-  // Контактная сеть
-  ctx.fillStyle="#0f172a";ctx.fillRect(0,22,w,2);ctx.fillRect(0,30,w,2);
-  ctx.fillStyle="rgba(255,255,255,0.22)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,29,w,1);
+  // Контактная сеть (верхние провода)
+  ctx.fillStyle="#0b0f17";ctx.fillRect(0,22,w,2);ctx.fillRect(0,31,w,2);
+  ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,30,w,1);
 
-  // Осевая разметка на дороге
-  ctx.fillStyle="#64748b";
-  var sh=st.road%52;
-  for(var x=w+sh;x>-30;x-=52)ctx.fillRect(x-22,208,22,3);
+  // Осевая пунктирная разметка на дороге
+  ctx.fillStyle="#94a3b8";
+  var sh=st.road%48;
+  for(var x=w+sh;x>-30;x-=48)ctx.fillRect(x-20,224,20,3);
 
-  // Споттеры по бокам
+  // Споттеры по краям (синий слева, оранжевый справа — как на референсе)
   function spotter(sx,dir,col,wv,fl){
-    ctx.fillStyle="rgba(0,0,0,0.4)";
-    ctx.beginPath();ctx.ellipse(sx,202,8,2.5,0,0,6.28);ctx.fill();
-    ctx.fillStyle=col;ctx.fillRect(sx-7,172,14,15);
-    ctx.fillStyle="#111827";ctx.fillRect(sx-5,187,4,14);ctx.fillRect(sx+1,187,4,14);
-    ctx.fillStyle="#f3c68f";ctx.beginPath();ctx.arc(sx,166,5,0,6.28);ctx.fill();
-    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,176);ctx.lineTo(sx+dir*9,wv>0?162:175);ctx.stroke();
-    ctx.fillStyle="#0f172a";ctx.fillRect(sx+(dir>0?6:-12),170,6,5);
+    ctx.fillStyle="rgba(0,0,0,0.45)";
+    ctx.beginPath();ctx.ellipse(sx,217,8,2.5,0,0,6.28);ctx.fill();
+    ctx.fillStyle=col;ctx.fillRect(sx-7,187,14,16);
+    ctx.fillStyle="#0f172a";ctx.fillRect(sx-5,203,4,14);ctx.fillRect(sx+1,203,4,14);
+    ctx.fillStyle="#f3c68f";ctx.beginPath();ctx.arc(sx,181,5.2,0,6.28);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(sx,191);ctx.lineTo(sx+dir*9,wv>0?176:190);ctx.stroke();
+    ctx.fillStyle="#111827";ctx.fillRect(sx+(dir>0?6:-12),185,6,5);
     if(fl>0){
-      var fg=ctx.createRadialGradient(sx+dir*9,172,1,sx+dir*9,172,18);
+      var fg=ctx.createRadialGradient(sx+dir*9,187,1,sx+dir*9,187,18);
       fg.addColorStop(0,"rgba(255,255,220,0.95)");
       fg.addColorStop(1,"rgba(255,255,220,0)");
-      ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sx+dir*9,172,18,0,6.28);ctx.fill();
+      ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sx+dir*9,187,18,0,6.28);ctx.fill();
     }
   }
-  spotter(48,1,"#2563eb",st.w1,st.f1);
-  spotter(392,-1,"#ea580c",st.w2,st.f2);
+  spotter(44,1,"#2563eb",st.w1,st.f1);
+  spotter(414,-1,"#ea580c",st.w2,st.f2);
 
-  // Единая геометрия кузова (мордой вправо)
+  // Высокий стройный 2D-флэт кузов по референсу (правый борт + передок вправо)
   var stopped=(st.dProg>0.05||st.poles);
-  var by=(st.paused||stopped)?0:Math.sin(sec*14)*0.8;
-  var fw=98,fh=114;
-  var fx=t.art?254:248;
-  var fy=76+by;
-  var bx=t.art?74:86;
-  var bw=fx-bx+2;
+  var by=(st.paused||stopped)?0:Math.sin(sec*14)*0.75;
+  var fw=98,fh=124;
+  var fx=t.art?292:286;
+  var fy=78+by;
+  var bx=t.art?64:74;
+  var bw=fx-bx;
 
   // Тень под троллейбусом
-  ctx.fillStyle="rgba(0,0,0,0.52)";
+  ctx.fillStyle="rgba(0,0,0,0.55)";
   ctx.beginPath();
-  ctx.ellipse((bx+fx+fw)/2,fy+fh+5,(fx+fw-bx)*0.53,6.5,0,0,6.28);
+  ctx.ellipse((bx+fx+fw)/2,fy+fh+5,(fx+fw-bx)*0.52,7,0,0,6.28);
   ctx.fill();
 
-  // Крышевое оборудование
+  // Крышевое оборудование (задние дуги, блок резисторов, кондиционер)
   ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1.6;
   ctx.beginPath();
-  ctx.arc(bx+24,fy+4,4,Math.PI,0);
-  ctx.arc(bx+34,fy+4,4,Math.PI,0);
+  ctx.arc(bx+26,fy+4,4.2,Math.PI,0);
+  ctx.arc(bx+37,fy+4,4.2,Math.PI,0);
   ctx.stroke();
 
   ctx.fillStyle="#cbd5e1";
-  ctx.fillRect(bx+46,fy-3,24,6);
+  ctx.fillRect(bx+48,fy-4,26,7);
   ctx.fillStyle="#94a3b8";
-  ctx.fillRect(bx+86,fy-2,34,5);
+  ctx.fillRect(bx+94,fy-2,42,5.5);
   ctx.fillStyle="#475569";
-  ctx.fillRect(bx+90,fy-0.5,11,2);ctx.fillRect(bx+105,fy-0.5,11,2);
+  ctx.fillRect(bx+98,fy-0.5,14,2);ctx.fillRect(bx+117,fy-0.5,14,2);
 
-  // Штанги и токоприёмники
+  // Штанги и токоприёмники (тянутся влево-вверх к проводам)
   var p=st.pProg;
-  var baseX=bx+74,baseY=fy+1;
-  var t1x=(bx+20)+(bx+48-(bx+20))*p,t1y=23+(fy+8-23)*p;
-  var t2x=(bx+38)+(bx+64-(bx+38))*p,t2y=31+(fy+10-31)*p;
+  var baseX=bx+82,baseY=fy+1;
+  var t1x=(bx+26)+(bx+56-(bx+26))*p,t1y=23+(fy+8-23)*p;
+  var t2x=(bx+46)+(bx+72-(bx+46))*p,t2y=32+(fy+10-32)*p;
 
-  ctx.strokeStyle=t.num==="208"?"#facc15":"#e2e8f0";ctx.lineWidth=2.6;
+  ctx.strokeStyle=t.num==="208"?"#facc15":"#f1f5f9";ctx.lineWidth=2.6;
   ctx.beginPath();
   ctx.moveTo(baseX,baseY);ctx.lineTo(t1x,t1y);
-  ctx.moveTo(baseX+10,baseY);ctx.lineTo(t2x,t2y);
+  ctx.moveTo(baseX+11,baseY);ctx.lineTo(t2x,t2y);
   ctx.stroke();
 
   if(st.spark>0&&p<0.25){
@@ -825,65 +822,65 @@ function drawScene(sec,dt){
     ctx.fillRect(sb.x,sb.y,2,2);
   }
 
-  // Правый борт
-  ctx.fillStyle=t.top;ctx.fillRect(bx,fy+4,bw,50);
-  ctx.fillStyle=t.bot;ctx.fillRect(bx,fy+54,bw,50);
+  // Правый борт (основная заливка по слоям как на референсе)
+  ctx.fillStyle=t.top;ctx.fillRect(bx,fy+3,bw,54);
+  ctx.fillStyle=t.bot;ctx.fillRect(bx,fy+57,bw,55);
 
   if(t.stripe){
     ctx.fillStyle=t.stripe;
-    ctx.fillRect(bx,fy+6,bw,6);
-    ctx.fillRect(bx,fy+48,bw,15);
+    ctx.fillRect(bx,fy+6,bw,6.5);
+    ctx.fillRect(bx,fy+51,bw,16);
   }
 
-  // Решётка сзади на борту
-  ctx.fillStyle="rgba(255,255,255,0.38)";
-  for(var vy=fy+62;vy<fy+88;vy+=3.5)ctx.fillRect(bx+3,vy,7,1.4);
+  // Белая вентиляционная решётка в задней части борта
+  ctx.fillStyle="rgba(255,255,255,0.45)";
+  for(var vy=fy+68;vy<fy+94;vy+=3.2)ctx.fillRect(bx+3.5,vy,8,1.3);
 
-  // Двери и окна по правому борту
-  var doorW=17;
-  var dRearX=bx+13;
+  // Двери и окна по правому борту (высокие створки в пол)
+  var doorW=19;
+  var dRearX=bx+15;
   var dFrontX=fx-doorW-4;
-  var dMidX=bx+bw*0.52-doorW/2;
+  var dMidX=bx+bw*0.51-doorW/2;
 
   function drawWindowGroup(x0,x1,n){
     if(x1-x0<12)return;
     var gap=2.5;
     var ww=(x1-x0-gap*(n+1))/n;
     for(var k=0;k<n;k++){
-      drawWindowPane(x0+gap+k*(ww+gap),fy+13,ww,32);
+      drawWindowPane(x0+gap+k*(ww+gap),fy+14,ww,34);
     }
   }
 
   if(t.art){
     var artX=bx+bw*0.56;
-    drawDoorBay(dRearX,fy+13,doorW,87,t.stripe,st.dProg);
+    drawDoorBay(dRearX,fy+14,doorW,96,t.stripe,st.dProg);
     drawWindowGroup(dRearX+doorW,artX-6,2);
-    ctx.fillStyle="#27272a";ctx.fillRect(artX-6,fy+5,11,98);
-    ctx.fillStyle="#3f3f46";ctx.fillRect(artX-2,fy+5,3,98);
+    ctx.fillStyle="#27272a";ctx.fillRect(artX-6,fy+5,11,106);
+    ctx.fillStyle="#3f3f46";ctx.fillRect(artX-2,fy+5,3,106);
     drawWindowGroup(artX+5,dFrontX,2);
-    drawDoorBay(dFrontX,fy+13,doorW,87,t.stripe,st.dProg);
+    drawDoorBay(dFrontX,fy+14,doorW,96,t.stripe,st.dProg);
   }else{
-    drawDoorBay(dRearX,fy+13,doorW,87,t.stripe,st.dProg);
+    drawDoorBay(dRearX,fy+14,doorW,96,t.stripe,st.dProg);
     drawWindowGroup(dRearX+doorW,dMidX,2);
-    drawDoorBay(dMidX,fy+13,doorW,87,t.stripe,st.dProg);
+    drawDoorBay(dMidX,fy+14,doorW,96,t.stripe,st.dProg);
     drawWindowGroup(dMidX+doorW,dFrontX,2);
-    drawDoorBay(dFrontX,fy+13,doorW,87,t.stripe,st.dProg);
+    drawDoorBay(dFrontX,fy+14,doorW,96,t.stripe,st.dProg);
   }
 
-  // Боковые габариты
+  // Оранжевые боковые габариты
   ctx.fillStyle="#f97316";
-  ctx.fillRect(bx+10,fy+91,4,2.5);
-  ctx.fillRect(bx+bw*0.72,fy+91,4,2.5);
+  ctx.fillRect(bx+11,fy+99,4.5,2.5);
+  ctx.fillRect(bx+bw*0.72,fy+99,4.5,2.5);
 
-  // Колёсные арки и диски
-  var wheels=t.art?[bx+34,bx+bw*0.64,fx-24]:[bx+42,fx-24];
+  // Колёсные арки и диски с болтами
+  var wheels=t.art?[bx+38,bx+bw*0.64,fx-26]:[bx+48,fx-26];
   wheels.forEach(function(wx){
     ctx.fillStyle="#0d1016";
-    ctx.beginPath();ctx.arc(wx,fy+105,16,Math.PI,0);ctx.fill();
-    drawWheel(wx,fy+106);
+    ctx.beginPath();ctx.arc(wx,fy+113,18,Math.PI,0);ctx.fill();
+    drawWheel(wx,fy+114);
   });
 
-  // Флажки для 208
+  // Флажки для ретро 208
   if(t.flags){
     [fx+54,fx+70].forEach(function(flx){
       ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(flx,fy);ctx.lineTo(flx+2,fy-13);ctx.stroke();
@@ -892,68 +889,75 @@ function drawScene(sec,dt){
     });
   }
 
-  // Зеркала заднего вида
-  ctx.strokeStyle="#18181b";ctx.lineWidth=2;
+  // Левое зеркало (у передней двери, с жёлтым маршрутоуказателем как на референсе)
+  ctx.strokeStyle="#111827";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(fx,fy+24);ctx.lineTo(fx-6,fy+24);ctx.lineTo(fx-6,fy+42);ctx.stroke();
   ctx.fillStyle="#111827";ctx.fillRect(fx-9,fy+26,5,14);
+  if(!t.svc){
+    ctx.fillStyle="#facc15";ctx.font="bold 10px sans-serif";ctx.textAlign="right";
+    ctx.fillText(r.id,fx-11,fy+19);
+  }
+
+  // Правое зеркало (снаружи справа)
+  ctx.strokeStyle="#111827";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(fx+fw,fy+24);ctx.lineTo(fx+fw+5,fy+24);ctx.lineTo(fx+fw+5,fy+42);ctx.stroke();
   ctx.fillStyle="#111827";ctx.fillRect(fx+fw+3,fy+26,5,14);
 
-  // Передок троллейбуса
+  // Передок троллейбуса (справа)
   ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
   ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
 
   if(t.stripe){
     ctx.fillStyle=t.stripe;
-    ctx.fillRect(fx,fy+2,fw,4);
-    ctx.fillRect(fx,fy+74,fw,14);
+    ctx.fillRect(fx,fy+2,fw,4.5);
+    ctx.fillRect(fx,fy+80,fw,15);
   }
 
   // Электронное табло
   var dispTxt=t.txtKey?tr[t.txtKey]:(t.txt||r.t);
-  ctx.fillStyle="#0f1115";ctx.fillRect(fx+7,fy+6,fw-14,15);
-  ctx.fillStyle=t.cityCol||(t.txtKey||t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9px monospace";ctx.textAlign="center";
-  ctx.fillText(dispTxt.slice(0,18),fx+fw/2,fy+16.5);
+  ctx.fillStyle="#0c0e12";ctx.fillRect(fx+7,fy+6,fw-14,16);
+  ctx.fillStyle=t.cityCol||(t.txtKey||t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9.5px monospace";ctx.textAlign="center";
+  ctx.fillText(dispTxt.slice(0,17),fx+fw/2,fy+17);
 
   // Лобовое стекло
-  ctx.fillStyle="#1f2937";ctx.fillRect(fx+7,fy+24,fw-14,43);
-  ctx.fillStyle="rgba(255,255,255,0.12)";
+  ctx.fillStyle="#1e2734";ctx.fillRect(fx+7,fy+25,fw-14,47);
+  ctx.fillStyle="rgba(255,255,255,0.11)";
   ctx.beginPath();
-  ctx.moveTo(fx+13,fy+65);ctx.lineTo(fx+26,fy+25);ctx.lineTo(fx+36,fy+25);ctx.lineTo(fx+23,fy+65);
+  ctx.moveTo(fx+14,fy+71);ctx.lineTo(fx+28,fy+26);ctx.lineTo(fx+39,fy+26);ctx.lineTo(fx+25,fy+71);
   ctx.fill();
 
   // Водитель и руль
-  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+65,fy+49,5.5,0,6.28);ctx.fill();
+  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+65,fy+52,5.8,0,6.28);ctx.fill();
   ctx.strokeStyle="#090d16";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(fx+65,fy+58,6,3.14,0);ctx.stroke();
+  ctx.beginPath();ctx.arc(fx+65,fy+62,6.5,3.14,0);ctx.stroke();
 
-  // Дворники
+  // Дворники на кронштейнах
   ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;
   ctx.beginPath();
-  ctx.moveTo(fx+27,fy+66);ctx.lineTo(fx+14,fy+51);
-  ctx.moveTo(fx+63,fy+66);ctx.lineTo(fx+48,fy+51);
+  ctx.moveTo(fx+28,fy+72);ctx.lineTo(fx+14,fy+56);
+  ctx.moveTo(fx+64,fy+72);ctx.lineTo(fx+48,fy+56);
   ctx.stroke();
 
-  // Трафарет маршрута
+  // Жёлтая табличка маршрута в левом нижнем углу стекла
   if(!t.svc){
-    ctx.fillStyle="#fef08a";ctx.fillRect(fx+10,fy+48,14,14);
-    ctx.fillStyle="#111827";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillText(r.id,fx+17,fy+59);
+    ctx.fillStyle="#fef08a";ctx.fillRect(fx+10,fy+52,15,15);
+    ctx.fillStyle="#111827";ctx.font="bold 11.5px sans-serif";ctx.textAlign="center";ctx.fillText(r.id,fx+17.5,fy+63.5);
   }
 
   // Бортовой номер спереди
-  if(t.num==="372"){
-    ctx.fillStyle="#ffffff";ctx.font="bold 13px sans-serif";ctx.textAlign="right";
-    ctx.fillText("372",fx+fw-10,fy+63);
+  if(t.skoda){
+    ctx.fillStyle="#ffffff";ctx.font="bold 14px sans-serif";ctx.textAlign="right";
+    ctx.fillText(t.num,fx+fw-10,fy+67);
   }else{
     ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";
-    ctx.fillText(t.num,fx+11,fy+80);
+    ctx.fillText(t.num,fx+11,fy+87);
   }
 
-  // Эмблема
-  if(t.num==="372"){
-    drawSkodaEmblem(fx+fw/2,fy+81,5.5);
+  // Эмблема (Škoda / классический ромб)
+  if(t.skoda){
+    drawSkodaEmblem(fx+fw/2,fy+87,6);
   }else if(t.emb){
-    ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+49,fy+84);ctx.lineTo(fx+33,fy+93);ctx.lineTo(fx+49,fy+100);ctx.lineTo(fx+65,fy+93);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+49,fy+90);ctx.lineTo(fx+33,fy+99);ctx.lineTo(fx+49,fy+106);ctx.lineTo(fx+65,fy+99);ctx.closePath();ctx.fill();
   }
 
   // Бампер и брызговики
@@ -968,12 +972,12 @@ function drawScene(sec,dt){
 
   var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
   var isHighBeam=st.flashSmooth>0.25||st.light==="high";
-  var lx=fx+18,rx=fx+fw-18,hy=fy+94;
+  var lx=fx+19,rx=fx+fw-19,hy=fy+102;
   var nightBoost=st.daytime==="night"?1.45:(st.daytime==="evening"?1.2:1);
 
   if(power>0.01){
-    var bl=isHighBeam?64:36,bs=isHighBeam?26:16;
-    var alpha=Math.min(0.8,(isHighBeam?0.46:0.28)*power*nightBoost);
+    var bl=isHighBeam?66:38,bs=isHighBeam?27:17;
+    var alpha=Math.min(0.82,(isHighBeam?0.48:0.3)*power*nightBoost);
     [lx,rx].forEach(function(hx){
       var cone=ctx.createLinearGradient(hx,hy,hx,hy+bl);
       cone.addColorStop(0,"rgba(255,252,220,"+alpha.toFixed(3)+")");
@@ -987,27 +991,27 @@ function drawScene(sec,dt){
   // Фары и ореол
   [lx,rx].forEach(function(hx){
     if(power>0.05){
-      var hg=ctx.createRadialGradient(hx,hy,1,hx,hy,12);
-      hg.addColorStop(0,"rgba(255,255,240,"+(0.9*power).toFixed(2)+")");
+      var hg=ctx.createRadialGradient(hx,hy,1,hx,hy,13);
+      hg.addColorStop(0,"rgba(255,255,240,"+(0.95*power).toFixed(2)+")");
       hg.addColorStop(1,"rgba(254,240,138,0)");
-      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,12,0,6.28);ctx.fill();
+      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,13,0,6.28);ctx.fill();
     }
     ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
-    ctx.beginPath();ctx.arc(hx,hy,5.5,0,6.28);ctx.fill();
-    ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(hx,hy,6,0,6.28);ctx.fill();
+    ctx.strokeStyle="#1e293b";ctx.lineWidth=1.2;ctx.stroke();
   });
 
-  // Поворотники / аварийка
+  // Оранжевые поворотники / аварийка по краям от фар
   var bon=st.haz&&Math.floor(sec*3.2)%2===0;
-  [fx+4,fx+fw-10].forEach(function(bx0){
+  [fx+5,fx+fw-11].forEach(function(bx0){
     if(bon){
-      var bg=ctx.createRadialGradient(bx0+3,fy+94,1,bx0+3,fy+94,11);
+      var bg=ctx.createRadialGradient(bx0+3,fy+102,1,bx0+3,fy+102,11);
       bg.addColorStop(0,"rgba(251,146,60,0.95)");
       bg.addColorStop(1,"rgba(251,146,60,0)");
-      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx0+3,fy+94,11,0,6.28);ctx.fill();
+      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx0+3,fy+102,11,0,6.28);ctx.fill();
     }
-    ctx.fillStyle=bon?"#fb923c":"#7c2d12";
-    ctx.fillRect(bx0,fy+90,6,8);
+    ctx.fillStyle=bon?"#fb923c":"#9a3412";
+    ctx.fillRect(bx0,fy+98,6,8);
   });
 
   drawWeatherOverlay(w,h,dt);
