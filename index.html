@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg-dark: #141820;
-    --panel: rgba(20, 26, 36, 0.88);
+    --panel: rgba(20, 26, 36, 0.9);
     --border: rgba(255, 255, 255, 0.14);
     --accent: #e53935;
     --accent-gold: #fbc02d;
@@ -57,7 +57,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    max-width: 56%;
+    max-width: 52%;
   }
   .badge-che {
     background: var(--accent);
@@ -70,7 +70,7 @@
     white-space: nowrap;
   }
   .title-block h1 {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     line-height: 1.2;
   }
@@ -80,13 +80,13 @@
     line-height: 1.25;
     margin-top: 2px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .stats-row {
     display: flex;
-    gap: 10px;
+    gap: 9px;
     align-items: center;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -95,26 +95,80 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 44px;
+    min-width: 42px;
   }
   .stat-val {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
   .stat-lbl {
-    font-size: 9px;
+    font-size: 8.5px;
     color: var(--muted);
     text-transform: uppercase;
+  }
+
+  /* Салонное LED-табло автоинформатора */
+  .informator-bar {
+    position: fixed;
+    top: max(66px, calc(env(safe-area-inset-top) + 56px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 20px));
+    background: #0d1117;
+    border: 1.5px solid #2b3442;
+    border-radius: 10px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    z-index: 11;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .informator-bar.approaching {
+    border-color: #fbc02d;
+    box-shadow: 0 0 16px rgba(251, 192, 45, 0.35);
+  }
+  .inf-tag {
+    background: #1c2430;
+    color: #ff9800;
+    border: 1px solid rgba(255, 152, 0, 0.35);
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .inf-screen {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffb300;
+    text-shadow: 0 0 6px rgba(255, 179, 0, 0.45);
+    letter-spacing: 0.3px;
+  }
+  .inf-dist {
+    font-family: monospace;
+    font-size: 11px;
+    color: #81c784;
+    white-space: nowrap;
   }
 
   /* Панель атмосферы (сезон, время суток, погода) */
   .env-drawer {
     position: fixed;
-    top: 72px;
+    top: 108px;
     right: 10px;
     width: min(330px, calc(100vw - 20px));
-    background: rgba(20, 26, 36, 0.95);
+    background: rgba(20, 26, 36, 0.96);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 12px;
@@ -172,9 +226,9 @@
   }
   .controls-left {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
-    max-width: 72%;
+    max-width: 74%;
     pointer-events: auto;
   }
   .controls-right {
@@ -189,7 +243,7 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 7px 9px;
+    padding: 6.5px 8.5px;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
@@ -217,6 +271,11 @@
     color: #141820;
     border-color: #fff9c4;
   }
+  button.btn.sound-on {
+    background: #2e7d32;
+    color: #fff;
+    border-color: #81c784;
+  }
   .controls-right button.btn {
     padding: 10px 14px;
     font-size: 12.5px;
@@ -229,15 +288,17 @@
     font-family: monospace;
   }
 
-  @media (max-width: 680px) {
-    .brand { max-width: 50%; padding: 7px 9px; }
-    .stats-row { gap: 6px; padding: 7px 8px; }
-    .stat { min-width: 36px; }
-    .stat-val { font-size: 12.5px; }
-    .stat-lbl { font-size: 8px; }
+  @media (max-width: 720px) {
+    .brand { max-width: 48%; padding: 6px 8px; }
+    .stats-row { gap: 5px; padding: 6px 7px; }
+    .stat { min-width: 34px; }
+    .stat-val { font-size: 12px; }
+    .stat-lbl { font-size: 7.5px; }
+    .informator-bar { top: 62px; padding: 5px 9px; }
+    .inf-screen { font-size: 11px; }
     kbd { display: none; }
-    button.btn { padding: 6px 7.5px; font-size: 10.5px; }
-    .controls-right button.btn { padding: 9px 12px; font-size: 12px; }
+    button.btn { padding: 5.5px 7px; font-size: 10px; }
+    .controls-right button.btn { padding: 9px 11px; font-size: 12px; }
   }
 
   /* Модальное окно выбора троллейбуса (Депо) */
@@ -327,10 +388,10 @@
   /* Всплывающее уведомление */
   .toast {
     position: fixed;
-    top: 74px;
+    top: 106px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(20, 26, 36, 0.94);
+    background: rgba(20, 26, 36, 0.95);
     border: 1px solid var(--accent-gold);
     color: #fff;
     padding: 7px 14px;
@@ -341,10 +402,14 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.2s ease;
-    max-width: 90vw;
+    max-width: 92vw;
     text-align: center;
   }
   .toast.show { opacity: 1; }
+  .toast.warn {
+    border-color: #ef5350;
+    background: rgba(55, 16, 20, 0.96);
+  }
 </style>
 </head>
 <body>
@@ -384,6 +449,13 @@
   </div>
 </div>
 
+<!-- Салонное LED-табло автоинформатора -->
+<div class="informator-bar" id="informatorBar" title="Натисніть або [I] для повтору оголошення">
+  <span class="inf-tag">📢 ІНФОРМАТОР</span>
+  <div class="inf-screen" id="infText">Зупинка: Дріждзавод • Наступна: З/Д Вокзал</div>
+  <span class="inf-dist" id="infDist">—</span>
+</div>
+
 <!-- Выпадающее меню смены сезона, времени суток и погоды -->
 <div class="env-drawer hidden" id="envDrawer">
   <div>
@@ -406,8 +478,10 @@
   <div class="controls-left">
     <button class="btn" id="btnDepot">🚋 Депо (15)</button>
     <button class="btn" id="btnRoute">🪧 Маршрут <kbd>M</kbd></button>
+    <button class="btn" id="btnInformator">📢 Інформатор <kbd>I</kbd></button>
+    <button class="btn" id="btnSound">🔇 Звук <kbd>N</kbd></button>
     <button class="btn" id="btnEnv">🌤️ Погода/Час</button>
-    <button class="btn" id="btnHeadlights">🔦 Фары <kbd>L</kbd></button>
+    <button class="btn" id="btnHeadlights">🔦 Фари <kbd>L</kbd></button>
     <button class="btn gold" id="btnFlash">💡 Моргашка <kbd>F</kbd></button>
     <button class="btn" id="btnDoors">🚪 Двері <kbd>Space</kbd></button>
     <button class="btn" id="btnHorn">📯 Сигнал <kbd>H</kbd></button>
@@ -769,7 +843,7 @@ const FLEET = [
 ];
 
 // ============================================================================
-// 2. МАРШРУТЫ И ОСТАНОВКИ НА УКРАИНСКОМ ЯЗЫКЕ
+// 2. МАРШРУТЫ, УВЕЛИЧЕННЫЕ ПЕРЕГОНЫ И СВЕТОФОРЫ
 // ============================================================================
 const ROUTES_DATA = [
   {
@@ -853,12 +927,13 @@ const ROUTES_DATA = [
   }
 ];
 
-const STOP_SPACING = 1750;
+// Увеличенная дистанция между остановками для комфортного разгона, светофоров и стрелок
+const STOP_SPACING = 3900;
 
 function getRouteStops(routeIndex) {
   const route = ROUTES_DATA[routeIndex];
   return route.stopNames.map((name, idx) => ({
-    x: 460 + idx * STOP_SPACING,
+    x: 520 + idx * STOP_SPACING,
     name
   }));
 }
@@ -866,13 +941,26 @@ function getRouteStops(routeIndex) {
 function getRouteSwitches(stops) {
   const sw = [];
   for (let i = 0; i < stops.length - 1; i++) {
-    sw.push(Math.round((stops[i].x + stops[i + 1].x) * 0.52));
+    sw.push(Math.round(stops[i].x + STOP_SPACING * 0.68));
   }
   return sw;
 }
 
+function getRouteTrafficLights(stops) {
+  const lights = [];
+  for (let i = 0; i < stops.length - 1; i++) {
+    lights.push({
+      x: Math.round(stops[i].x + STOP_SPACING * 0.36),
+      phaseOffset: i * 5.2,
+      passedRed: false,
+      stoppedCleanly: false
+    });
+  }
+  return lights;
+}
+
 // ============================================================================
-// 3. АТМОСФЕРА (ПОРА ГОДА, ВРЕМЯ СУТОК, ПОГОДА) И ФОНОВЫЕ ДЕРЕВЬЯ
+// 3. АТМОСФЕРА И ФОНОВЫЕ ДЕРЕВЬЯ
 // ============================================================================
 const SEASONS = [
   { id: 'winter', label: '❄️ Зима' },
@@ -898,7 +986,7 @@ const TREE_TYPES = ['pine', 'birch', 'oak', 'poplar'];
 
 function getBackgroundTrees() {
   const list = [];
-  for (let i = -8; i <= 140; i++) {
+  for (let i = -8; i <= 260; i++) {
     const hash = Math.abs(i * 9301 + 49297) % 233280;
     const r1 = hash / 233280;
     const r2 = ((Math.abs(i * 4219 + 17389)) % 1000) / 1000;
@@ -922,7 +1010,234 @@ const particles = Array.from({ length: 95 }, () => ({
 }));
 
 // ============================================================================
-// 4. ИГРОВОЕ СОСТОЯНИЕ И АУДИО
+// 4. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) И АВТОИНФОРМАТОР
+// ============================================================================
+class TrolleySoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = false;
+    this.motorOsc1 = null;
+    this.motorOsc2 = null;
+    this.motorGain = null;
+    this.inverterOsc = null;
+    this.inverterGain = null;
+    this.compressorTimer = 0;
+  }
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+
+    // Тяговый двигатель (основной гул + гармоника редуктора)
+    this.motorOsc1 = this.ctx.createOscillator();
+    this.motorOsc2 = this.ctx.createOscillator();
+    this.motorGain = this.ctx.createGain();
+    const motorFilter = this.ctx.createBiquadFilter();
+
+    this.motorOsc1.type = 'sawtooth';
+    this.motorOsc2.type = 'triangle';
+    motorFilter.type = 'lowpass';
+    motorFilter.frequency.value = 420;
+
+    this.motorGain.gain.value = 0.0001;
+
+    this.motorOsc1.connect(motorFilter);
+    this.motorOsc2.connect(motorFilter);
+    motorFilter.connect(this.motorGain);
+    this.motorGain.connect(this.ctx.destination);
+
+    this.motorOsc1.start();
+    this.motorOsc2.start();
+
+    // Высокочастотный свист инвертора (для ЛАЗ / PTS / Solaris / Hess)
+    this.inverterOsc = this.ctx.createOscillator();
+    this.inverterGain = this.ctx.createGain();
+    this.inverterOsc.type = 'sine';
+    this.inverterGain.gain.value = 0.0001;
+
+    this.inverterOsc.connect(this.inverterGain);
+    this.inverterGain.connect(this.ctx.destination);
+    this.inverterOsc.start();
+  }
+
+  toggle() {
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+    this.enabled = !this.enabled;
+    if (!this.enabled && this.motorGain && this.inverterGain) {
+      const now = this.ctx.currentTime;
+      this.motorGain.gain.setTargetAtTime(0.0001, now, 0.05);
+      this.inverterGain.gain.setTargetAtTime(0.0001, now, 0.05);
+    }
+    return this.enabled;
+  }
+
+  update(dt, speed, maxSpeed, isGas, isBrake, hasPower, vehicleFamily) {
+    if (!this.enabled || !this.ctx || !this.motorGain) return;
+    const now = this.ctx.currentTime;
+    const ratio = Math.min(1, Math.abs(speed) / maxSpeed);
+    const isModern = ['laz', 'pts', 'solaris', 'hess_artic', 'volvo_hess'].includes(vehicleFamily);
+
+    // Частота и громкость тягового привода
+    const baseFreq = isModern ? (65 + ratio * 240) : (55 + ratio * 290);
+    this.motorOsc1.frequency.setTargetAtTime(baseFreq, now, 0.06);
+    this.motorOsc2.frequency.setTargetAtTime(baseFreq * 1.98, now, 0.06);
+
+    const loadBoost = (isGas && hasPower) ? 1.35 : (isBrake && ratio > 0.05 ? 1.15 : 0.7);
+    const targetMotorVol = ratio > 0.01 ? Math.min(0.055, (0.01 + ratio * 0.032) * loadBoost) : 0.0001;
+    this.motorGain.gain.setTargetAtTime(targetMotorVol, now, 0.08);
+
+    // Свист инвертора при разгоне/рекуперации на современных моделях (и лёгкий призвук на 14Tr/15Tr)
+    const invFreq = isModern ? (420 + ratio * 980) : (320 + ratio * 520);
+    this.inverterOsc.frequency.setTargetAtTime(invFreq, now, 0.05);
+    let targetInvVol = 0.0001;
+    if (ratio > 0.02 && (isGas || isBrake)) {
+      targetInvVol = isModern ? (0.006 + ratio * 0.016) : (0.002 + ratio * 0.004);
+    }
+    this.inverterGain.gain.setTargetAtTime(targetInvVol, now, 0.07);
+
+    // Периодическая подкачка воздуха компрессором на стоянке
+    if (ratio < 0.02 && hasPower) {
+      this.compressorTimer += dt;
+      if (this.compressorTimer > 11) {
+        this.compressorTimer = 0;
+        this.playCompressorBurst();
+      }
+    }
+  }
+
+  playCompressorBurst() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(52, now);
+    gain.gain.setValueAtTime(0.012, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.9);
+  }
+
+  playDoorSound(opening) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Пневматическое шипение (белый шум через фильтр)
+    const bufferSize = this.ctx.sampleRate * 0.45;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(opening ? 1400 : 1100, now);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+
+    // Мягкий стук створок
+    const thud = this.ctx.createOscillator();
+    const thudGain = this.ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(95, now + 0.36);
+    thud.frequency.exponentialRampToValueAtTime(42, now + 0.48);
+    thudGain.gain.setValueAtTime(0.06, now + 0.36);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    thud.connect(thudGain);
+    thudGain.connect(this.ctx.destination);
+    thud.start(now + 0.36);
+    thud.stop(now + 0.48);
+  }
+
+  playGong() {
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const now = this.ctx.currentTime;
+    // Двухтональный перезвон информатора (Ми5 -> До5)
+    [659.25, 523.25].forEach((freq, idx) => {
+      const start = now + idx * 0.24;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.065, start);
+      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.55);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.55);
+    });
+  }
+
+  playHorn() {
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const now = this.ctx.currentTime;
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(340, now);
+    osc2.frequency.setValueAtTime(425, now);
+    gain.gain.setValueAtTime(0.075, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.38);
+    osc2.stop(now + 0.38);
+  }
+}
+
+const soundEngine = new TrolleySoundEngine();
+
+const SERVICE_ANNOUNCEMENTS = [
+  'Шановні пасажири! Своєчасно оплачуйте та компостуйте проїзні квитки.',
+  'Будьте взаємоввічливими, поступайтеся місцем пасажирам з дітьми та людям похилого віку.',
+  'Під час руху тримайтеся за поручні. Приємної поїздки Чернівцями!'
+];
+let serviceAnnounceCursor = 0;
+
+function announceInformator(text, withVoice = true) {
+  const infEl = document.getElementById('infText');
+  infEl.textContent = text;
+  soundEngine.playGong();
+
+  if (withVoice && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'uk-UA';
+      utter.rate = 0.98;
+      utter.pitch = 1.02;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+}
+
+// ============================================================================
+// 5. ИГРОВОЕ СОСТОЯНИЕ
 // ============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -939,86 +1254,76 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+const initialStops = getRouteStops(2);
 const state = {
   vehicle: FLEET[3], // По умолчанию № 302
-  x: 420,
+  x: 490,
   speed: 0,
-  maxSpeed: 540,
+  maxSpeed: 560,
   doorsOpen: false,
   doorProgress: 0,
   polesUp: true,
   dewired: false,
-  headlightsOn: false, // Постоянный ближний свет фар
-  headlightsFlash: 0, // Короткая моргашка дальним
+  headlightsOn: false,
+  headlightsFlash: 0,
   hazardOn: false,
   passengers: 12,
   morgashkiScore: 0,
   routeIndex: 2, // Маршрут 3
-  stops: getRouteStops(2),
-  switches: getRouteSwitches(getRouteStops(2)),
-  worldLength: getRouteStops(2)[getRouteStops(2).length - 1].x + 750,
+  stops: initialStops,
+  switches: getRouteSwitches(initialStops),
+  trafficLights: getRouteTrafficLights(initialStops),
+  worldLength: initialStops[initialStops.length - 1].x + 900,
   wheelAngle: 0,
   keys: {},
   aiTraffic: [],
   lastStopServed: -1,
+  lastApproachedStop: -1,
+  lastInformatorText: '',
   season: 'summer',
   timeOfDay: 'day',
-  weather: 'clear'
+  weather: 'clear',
+  simTime: 0
 };
 
 function applyRoute(index, resetPosition = true) {
   state.routeIndex = index;
   state.stops = getRouteStops(index);
   state.switches = getRouteSwitches(state.stops);
-  state.worldLength = state.stops[state.stops.length - 1].x + 750;
+  state.trafficLights = getRouteTrafficLights(state.stops);
+  state.worldLength = state.stops[state.stops.length - 1].x + 900;
   state.lastStopServed = -1;
+  state.lastApproachedStop = -1;
   if (resetPosition) {
-    state.x = state.stops[0].x - 30;
+    state.x = state.stops[0].x - 20;
     state.speed = 0;
   }
+  const firstStop = state.stops[0]?.name || '';
+  const secondStop = state.stops[1]?.name || '';
+  state.lastInformatorText = secondStop
+    ? `Зупинка: ${firstStop}. Наступна зупинка: ${secondStop}`
+    : `Зупинка: ${firstStop}`;
+  document.getElementById('infText').textContent = state.lastInformatorText;
   updateHudHeader();
 }
 
-let audioCtx = null;
-function playHorn() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc1.type = 'sawtooth';
-    osc2.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(340, now);
-    osc2.frequency.setValueAtTime(425, now);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    osc1.connect(gain);
-    osc2.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + 0.38);
-    osc2.stop(now + 0.38);
-  } catch (e) {}
-}
-
-function showToast(msg) {
+function showToast(msg, isWarn = false) {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  el.classList.toggle('warn', isWarn);
   el.classList.add('show');
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  el._t = setTimeout(() => el.classList.remove('show'), 2900);
 }
 
 function spawnTraffic() {
   state.aiTraffic = [];
   const candidates = FLEET.filter(f => f.id !== state.vehicle.id);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const v = candidates[i % candidates.length];
     state.aiTraffic.push({
       vehicle: v,
-      x: 1500 + i * 1950,
+      x: 1800 + i * 2800,
       speed: 240 + (i % 3) * 45,
       flashTimer: 0,
       replied: false
@@ -1028,7 +1333,7 @@ function spawnTraffic() {
 spawnTraffic();
 
 // ============================================================================
-// 5. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ
+// 6. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ
 // ============================================================================
 function drawTrolleybus2D(ctx, v, opts = {}) {
   const {
@@ -1483,7 +1788,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
     ctx.fillText('5 0 1', frontLeftX + 31, fBotY - 4.5);
   }
 
-  // Фары (ближний свет / моргашка дальним) и поворотники
+  // Фары и поворотники
   const hlY = fBotY - 22;
   const leftHlX = frontLeftX + 12;
   const rightHlX = frontRightX - 18;
@@ -1567,7 +1872,7 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
 }
 
 // ============================================================================
-// 6. ОТРИСОВКА ФОНОВЫХ ДЕРЕВЬЕВ (СОСНЫ, БЕРЁЗЫ, ДУБЫ, ТОПОЛЯ)
+// 7. ОТРИСОВКА ФОНОВЫХ ДЕРЕВЬЕВ И СВЕТОФОРОВ
 // ============================================================================
 function getSeasonColors(season) {
   switch (season) {
@@ -1625,13 +1930,11 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
   ctx.translate(0, baseGroundY);
   ctx.scale(scale, scale);
 
-  // Ствол
   ctx.fillStyle = type === 'birch' ? '#eceff1' : (type === 'pine' ? '#5d4037' : '#4e342e');
   const trunkW = type === 'oak' ? 11 : (type === 'poplar' ? 6 : 7);
   const trunkH = type === 'poplar' ? 86 : (type === 'pine' ? 66 : 54);
   ctx.fillRect(-trunkW / 2, -trunkH, trunkW, trunkH);
 
-  // Чёрточки коры у берёзы
   if (type === 'birch') {
     ctx.fillStyle = '#263238';
     ctx.fillRect(-trunkW / 2 + 1, -16, 4, 2);
@@ -1640,7 +1943,6 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
   }
 
   if (type === 'pine') {
-    // Ярусы хвойной кроны сосны
     const tiers = [
       { y: -trunkH + 8, w: 38, h: 24 },
       { y: -trunkH - 10, w: 30, h: 22 },
@@ -1666,7 +1968,6 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
       }
     });
   } else if (type === 'birch') {
-    // Ажурная крона берёзы
     ctx.fillStyle = seasonColors.birchLeaf;
     ctx.beginPath();
     ctx.arc(0, -trunkH - 16, 22, 0, Math.PI * 2);
@@ -1680,7 +1981,6 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
       ctx.fill();
     }
   } else if (type === 'oak') {
-    // Широкая мощная крона дуба
     ctx.fillStyle = seasonColors.foliageB;
     ctx.beginPath();
     ctx.arc(-14, -trunkH - 10, 20, 0, Math.PI * 2);
@@ -1699,7 +1999,6 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
       ctx.fill();
     }
   } else if (type === 'poplar') {
-    // Высокая узкая крона тополя
     ctx.fillStyle = seasonColors.foliageA;
     ctx.beginPath();
     ctx.ellipse(0, -trunkH - 34, 13, 42, 0, 0, Math.PI * 2);
@@ -1715,12 +2014,73 @@ function drawBackgroundTree(ctx, tree, baseGroundY, seasonColors) {
   ctx.restore();
 }
 
+// Цикл светофора: 16 секунд (0..6.5 красный, 6.5..8 красно-жёлтый, 8..13.5 зелёный, 13.5..15 мигающий зелёный, 15..16 жёлтый)
+function getTrafficLightSignal(tl, simTime) {
+  const cycle = 16;
+  const t = (simTime + tl.phaseOffset) % cycle;
+  if (t < 6.5) return { red: true, yellow: false, green: false, isStop: true };
+  if (t < 8.0) return { red: true, yellow: true, green: false, isStop: true };
+  if (t < 13.5) return { red: false, yellow: false, green: true, isStop: false };
+  if (t < 15.0) {
+    const blink = Math.floor(t * 5) % 2 === 0;
+    return { red: false, yellow: false, green: blink, isStop: false };
+  }
+  return { red: false, yellow: true, green: false, isStop: true };
+}
+
+function drawTrafficLight(ctx, screenX, groundY, sig) {
+  // Стоп-линия на асфальте
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(screenX - 14, groundY - 22, 6, 36);
+
+  // Зебра пешеходного перехода за светофором
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let z = 0; z < 4; z++) {
+    ctx.fillRect(screenX + 10, groundY - 19 + z * 9, 28, 5);
+  }
+
+  // Опора светофора
+  const poleX = screenX - 10;
+  const postTop = groundY - 148;
+  ctx.fillStyle = '#455a64';
+  ctx.fillRect(poleX - 3, postTop, 6, groundY - 30 - postTop);
+
+  // Корпус светофора
+  ctx.fillStyle = '#181c24';
+  ctx.beginPath();
+  ctx.roundRect(poleX - 11, postTop - 8, 22, 54, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#37474f';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Секции: красный, жёлтый, зелёный
+  const lamps = [
+    { y: postTop + 3, on: sig.red, color: '#ff1744', glow: 'rgba(255, 23, 68, 0.5)' },
+    { y: postTop + 19, on: sig.yellow, color: '#ffea00', glow: 'rgba(255, 234, 0, 0.5)' },
+    { y: postTop + 35, on: sig.green, color: '#00e676', glow: 'rgba(0, 230, 118, 0.5)' }
+  ];
+
+  lamps.forEach(l => {
+    if (l.on) {
+      ctx.fillStyle = l.glow;
+      ctx.beginPath();
+      ctx.arc(poleX, l.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = l.on ? l.color : '#2c333f';
+    ctx.beginPath();
+    ctx.arc(poleX, l.y, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
 // ============================================================================
-// 7. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ И АТМОСФЕРЫ
+// 8. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ И АТМОСФЕРЫ
 // ============================================================================
 function getViewMetrics() {
-  const isNarrow = W < 700;
-  const bottomReserved = isNarrow ? 125 : 74;
+  const isNarrow = W < 720;
+  const bottomReserved = isNarrow ? 128 : 74;
   const groundY = Math.round(H - bottomReserved - Math.max(24, H * 0.05));
   const playerScale = isNarrow
     ? Math.max(0.62, Math.min(0.86, W / 560))
@@ -1767,7 +2127,7 @@ function drawWorld(camX) {
   const seasonColors = getSeasonColors(state.season);
   const sky = getSkyPalette();
   const isNightOrEvening = state.timeOfDay === 'night' || state.timeOfDay === 'evening';
-  const windowsLit = state.timeOfDay === 'night' || (state.timeOfDay === 'evening' && true) || state.weather === 'rain';
+  const windowsLit = state.timeOfDay === 'night' || state.timeOfDay === 'evening' || state.weather === 'rain';
 
   // Небо
   const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
@@ -1777,7 +2137,7 @@ function drawWorld(camX) {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, W, groundY);
 
-  // Звёзды ночью при ясной погоде
+  // Звёзды ночью
   if (state.timeOfDay === 'night' && state.weather === 'clear') {
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     for (let s = 0; s < 38; s++) {
@@ -1787,7 +2147,7 @@ function drawWorld(camX) {
     }
   }
 
-  // Облака при облачности, дожде или снеге
+  // Облака
   if (state.weather !== 'clear' || state.season === 'winter') {
     const cSpan = 280;
     const firstC = Math.floor((camX * 0.2) / cSpan) - 1;
@@ -1806,7 +2166,7 @@ function drawWorld(camX) {
     }
   }
 
-  // Фоновые деревья (сосны, берёзы, дубы, тополя) на среднем плане
+  // Фоновые деревья (сосны, берёзы, дубы, тополя)
   const treeBaseY = groundY - 46;
   const parallaxX = camX * 0.34;
   BG_TREES.forEach(tr => {
@@ -1867,7 +2227,7 @@ function drawWorld(camX) {
     }
   }
 
-  // Полоса газона / снега вдоль тротуара и сам тротуар
+  // Полоса газона / снега и тротуар
   ctx.fillStyle = seasonColors.groundStrip;
   ctx.fillRect(0, groundY - 52, W, 8);
 
@@ -1876,7 +2236,7 @@ function drawWorld(camX) {
   ctx.fillStyle = '#8c96a3';
   ctx.fillRect(0, groundY - 30, W, 6);
 
-  // Дорога (брусчатка + асфальт до самого низа экрана)
+  // Дорога
   ctx.fillStyle = state.weather === 'rain' ? '#363d47' : '#4c5460';
   ctx.fillRect(0, groundY - 24, W, H - (groundY - 24));
 
@@ -1942,10 +2302,18 @@ function drawWorld(camX) {
     ctx.fillText('≤20', screenX - 10, wireWorldY - 1);
   });
 
-  // Остановки выбранного маршрута (украинские названия)
+  // Светофоры
+  state.trafficLights.forEach(tl => {
+    const screenX = tl.x - camX;
+    if (screenX < -100 || screenX > W + 100) return;
+    const sig = getTrafficLightSignal(tl, state.simTime);
+    drawTrafficLight(ctx, screenX, groundY, sig);
+  });
+
+  // Остановки выбранного маршрута
   state.stops.forEach(stop => {
     const sx = stop.x - camX;
-    if (sx < -240 || sx > W + 240) return;
+    if (sx < -260 || sx > W + 260) return;
 
     ctx.fillStyle = '#263238';
     ctx.fillRect(sx - 55, groundY - 105, 110, 6);
@@ -1972,7 +2340,7 @@ function drawWorld(camX) {
     ctx.strokeStyle = '#fbc02d';
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
-    ctx.strokeRect(sx - 90, groundY - 20, 180, 16);
+    ctx.strokeRect(sx - 95, groundY - 20, 190, 16);
     ctx.setLineDash([]);
   });
 
@@ -2016,7 +2384,7 @@ function drawWorld(camX) {
     cabinLit: windowsLit || state.headlightsOn
   });
 
-  // Осадки (дождь или снег) поверх сцены
+  // Осадки
   if (state.weather === 'rain' || state.weather === 'snow') {
     ctx.save();
     if (state.weather === 'rain') {
@@ -2045,9 +2413,42 @@ function drawWorld(camX) {
 }
 
 // ============================================================================
-// 8. ИГРОВОЙ ЦИКЛ И ФИЗИКА ДВИЖЕНИЯ
+// 9. ИГРОВОЙ ЦИКЛ, ИНФОРМАТОР, СВЕТОФОРЫ И ФИЗИКА
 // ============================================================================
 let lastTime = performance.now();
+
+function toggleSound() {
+  const active = soundEngine.toggle();
+  const btn = document.getElementById('btnSound');
+  btn.textContent = active ? '🔊 Звук' : '🔇 Звук';
+  btn.classList.toggle('sound-on', active);
+  showToast(active ? 'Звук двигуна та систем тролейбуса увімкнено.' : 'Звук вимкнено.');
+}
+
+function triggerManualInformator() {
+  const nearStopIdx = state.stops.findIndex(s => Math.abs(s.x - state.x) < 220);
+  if (nearStopIdx !== -1) {
+    const isFinal = nearStopIdx === state.stops.length - 1;
+    const msg = isFinal
+      ? `Кінцева зупинка: ${state.stops[nearStopIdx].name}. Будь ласка, не забувайте свої речі.`
+      : `Зупинка: ${state.stops[nearStopIdx].name}.`;
+    state.lastInformatorText = msg;
+    announceInformator(msg, true);
+    return;
+  }
+
+  const nextStop = state.stops.find(s => s.x > state.x + 120);
+  if (nextStop && Math.random() < 0.55) {
+    const msg = `Наступна зупинка: ${nextStop.name}.`;
+    state.lastInformatorText = msg;
+    announceInformator(msg, true);
+  } else {
+    const srv = SERVICE_ANNOUNCEMENTS[serviceAnnounceCursor % SERVICE_ANNOUNCEMENTS.length];
+    serviceAnnounceCursor += 1;
+    state.lastInformatorText = srv;
+    announceInformator(srv, true);
+  }
+}
 
 function toggleHeadlights() {
   state.headlightsOn = !state.headlightsOn;
@@ -2073,30 +2474,49 @@ function triggerFlash() {
 
 function toggleDoors() {
   if (Math.abs(state.speed) > 15) {
-    showToast('Зупиніться перед відкриттям дверей!');
+    showToast('Зупиніться перед відкриттям дверей!', true);
     return;
   }
   state.doorsOpen = !state.doorsOpen;
   document.getElementById('btnDoors').classList.toggle('active', state.doorsOpen);
+  soundEngine.playDoorSound(state.doorsOpen);
 
+  const nearStop = state.stops.findIndex(s => Math.abs(s.x - state.x) < 190);
   if (state.doorsOpen) {
-    const nearStop = state.stops.findIndex(s => Math.abs(s.x - state.x) < 175);
-    if (nearStop !== -1 && state.lastStopServed !== nearStop) {
-      state.lastStopServed = nearStop;
-      const delta = Math.floor(Math.random() * 7) - 2;
-      state.passengers = Math.max(2, Math.min(68, state.passengers + Math.max(2, delta)));
-      document.getElementById('hudPassengers').textContent = state.passengers;
+    if (nearStop !== -1) {
       const isFinal = nearStop === state.stops.length - 1;
-      showToast(isFinal
-        ? `Кінцева зупинка «${state.stops[nearStop].name}»!`
-        : `Зупинка «${state.stops[nearStop].name}»: посадка пасажирів виконана!`);
+      const announceText = isFinal
+        ? `Кінцева зупинка: ${state.stops[nearStop].name}. Будь ласка, не забувайте свої речі.`
+        : `Зупинка: ${state.stops[nearStop].name}.`;
+      state.lastInformatorText = announceText;
+      announceInformator(announceText, true);
+
+      if (state.lastStopServed !== nearStop) {
+        state.lastStopServed = nearStop;
+        const delta = Math.floor(Math.random() * 7) - 2;
+        state.passengers = Math.max(2, Math.min(68, state.passengers + Math.max(2, delta)));
+        document.getElementById('hudPassengers').textContent = state.passengers;
+        showToast(isFinal
+          ? `Кінцева зупинка «${state.stops[nearStop].name}»!`
+          : `Зупинка «${state.stops[nearStop].name}»: посадка пасажирів виконана!`);
+      }
+    }
+  } else {
+    // При закрытии дверей объявляем следующую остановку
+    const nextIdx = nearStop !== -1
+      ? nearStop + 1
+      : state.stops.findIndex(s => s.x > state.x + 120);
+    if (nextIdx >= 0 && nextIdx < state.stops.length) {
+      const nextMsg = `Обережно, двері зачиняються. Наступна зупинка: ${state.stops[nextIdx].name}.`;
+      state.lastInformatorText = nextMsg;
+      announceInformator(nextMsg, true);
     }
   }
 }
 
 function togglePoles() {
   if (Math.abs(state.speed) > 10) {
-    showToast('Зупиніться, щоб підняти або опустити штанги!');
+    showToast('Зупиніться, щоб підняти або опустити штанги!', true);
     return;
   }
   if (state.dewired) {
@@ -2128,9 +2548,7 @@ function updateEnvBadge() {
 
 function setSeason(id) {
   state.season = id;
-  if (id === 'winter' && state.weather === 'rain') {
-    state.weather = 'snow';
-  }
+  if (id === 'winter' && state.weather === 'rain') state.weather = 'snow';
   renderEnvChips();
   updateEnvBadge();
 }
@@ -2143,9 +2561,7 @@ function setTimeOfDay(id) {
 
 function setWeather(id) {
   state.weather = id;
-  if (id === 'snow' && state.season !== 'winter') {
-    state.season = 'winter';
-  }
+  if (id === 'snow' && state.season !== 'winter') state.season = 'winter';
   renderEnvChips();
   updateEnvBadge();
 }
@@ -2166,9 +2582,10 @@ function cycleWeather() {
 }
 
 function update(dt) {
+  state.simTime += dt;
   const hasPower = (state.polesUp && !state.dewired) || state.vehicle.autonomous;
-  const gas = state.keys['KeyD'] || state.keys['ArrowRight'];
-  const brake = state.keys['KeyS'] || state.keys['ArrowDown'] || state.keys['KeyA'] || state.keys['ArrowLeft'];
+  const gas = !!(state.keys['KeyD'] || state.keys['ArrowRight']);
+  const brake = !!(state.keys['KeyS'] || state.keys['ArrowDown'] || state.keys['KeyA'] || state.keys['ArrowLeft']);
 
   if (gas && !state.doorsOpen && hasPower) {
     state.speed = Math.min(state.maxSpeed, state.speed + 230 * dt);
@@ -2178,20 +2595,62 @@ function update(dt) {
     state.speed = Math.max(0, state.speed - 95 * dt);
   }
 
+  const prevX = state.x;
   state.x += state.speed * dt;
   state.wheelAngle += (state.speed * dt) / 18;
+
+  // Обновление звука тягового двигателя и инвертора
+  soundEngine.update(dt, state.speed, state.maxSpeed, gas && !state.doorsOpen, brake, hasPower, state.vehicle.family);
+
+  // Уведомление перед приближением к следующей остановке
+  const nextStopIdx = state.stops.findIndex(s => s.x > state.x - 90);
+  const infBar = document.getElementById('informatorBar');
+  const infDistEl = document.getElementById('infDist');
+
+  if (nextStopIdx !== -1) {
+    const nextStop = state.stops[nextStopIdx];
+    const distPx = nextStop.x - state.x;
+    const distMeters = Math.max(0, Math.round(distPx / 10));
+    infDistEl.textContent = distMeters > 0 ? `~${distMeters} м` : 'НА ЗУПИНЦІ';
+
+    if (distPx > 140 && distPx < 620 && state.lastApproachedStop !== nextStopIdx && state.speed > 55) {
+      state.lastApproachedStop = nextStopIdx;
+      showToast(`🛑 Попереду зупинка «${nextStop.name}» — знижуйте швидкість для зупинки!`);
+    }
+    infBar.classList.toggle('approaching', distPx > -80 && distPx < 620);
+  } else {
+    infDistEl.textContent = 'КІНЦЕВА';
+    infBar.classList.remove('approaching');
+  }
+
+  // Проверка светофоров (проезд на красный / остановка перед стоп-линией)
+  state.trafficLights.forEach(tl => {
+    const sig = getTrafficLightSignal(tl, state.simTime);
+    const frontX = state.x + 74;
+    const prevFrontX = prevX + 74;
+    if (prevFrontX < tl.x - 10 && frontX >= tl.x - 10) {
+      if (sig.red && !tl.passedRed) {
+        tl.passedRed = true;
+        showToast('⚠️ Увага! Проїзд світлофора на червоний сигнал!', true);
+      } else if (!sig.red && !tl.passedRed) {
+        tl.passedRed = true;
+      }
+    }
+  });
 
   if (state.x > state.worldLength) {
     state.x = state.stops[0].x - 60;
     state.lastStopServed = -1;
+    state.lastApproachedStop = -1;
+    state.trafficLights.forEach(tl => { tl.passedRed = false; });
     showToast(`Новий рейс за маршрутом № ${ROUTES_DATA[state.routeIndex].num}!`);
   }
 
-  if (state.polesUp && !state.dewired && state.speed > 320) {
+  if (state.polesUp && !state.dewired && state.speed > 330) {
     state.switches.forEach(sx => {
       if (Math.abs(state.x - 165 - sx) < 8 && Math.random() < 0.08) {
         state.dewired = true;
-        showToast('Схід штанг на спецчастині! Зупиніться і натисніть [P].');
+        showToast('Схід штанг на спецчастині! Зупиніться і натисніть [P].', true);
       }
     });
   }
@@ -2216,8 +2675,8 @@ function update(dt) {
   state.aiTraffic.forEach(ai => {
     ai.x -= ai.speed * dt;
     if (ai.flashTimer > 0) ai.flashTimer = Math.max(0, ai.flashTimer - dt);
-    if (ai.x < state.x - 1400) {
-      ai.x = state.x + 2600 + Math.random() * 1400;
+    if (ai.x < state.x - 1600) {
+      ai.x = state.x + 3200 + Math.random() * 1800;
       ai.replied = false;
     }
   });
@@ -2244,21 +2703,23 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  const camOffset = W < 700 ? W * 0.66 : W * 0.42;
+  const camOffset = W < 720 ? W * 0.66 : W * 0.42;
   const camX = state.x - camOffset;
   drawWorld(camX);
   requestAnimationFrame(loop);
 }
 
 // ============================================================================
-// 9. УПРАВЛЕНИЕ, МЕНЮ АТМОСФЕРЫ И ДЕПО
+// 10. УПРАВЛЕНИЕ, МЕНЮ АТМОСФЕРЫ И ДЕПО
 // ============================================================================
 window.addEventListener('keydown', e => {
   state.keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); toggleDoors(); }
+  if (e.code === 'KeyI') triggerManualInformator();
+  if (e.code === 'KeyN') toggleSound();
   if (e.code === 'KeyL') toggleHeadlights();
   if (e.code === 'KeyF') triggerFlash();
-  if (e.code === 'KeyH') playHorn();
+  if (e.code === 'KeyH') soundEngine.playHorn();
   if (e.code === 'KeyP') togglePoles();
   if (e.code === 'KeyX') {
     state.hazardOn = !state.hazardOn;
@@ -2333,9 +2794,12 @@ function renderEnvChips() {
   });
 }
 
+document.getElementById('btnInformator').addEventListener('click', triggerManualInformator);
+document.getElementById('informatorBar').addEventListener('click', triggerManualInformator);
+document.getElementById('btnSound').addEventListener('click', toggleSound);
 document.getElementById('btnHeadlights').addEventListener('click', toggleHeadlights);
 document.getElementById('btnFlash').addEventListener('click', triggerFlash);
-document.getElementById('btnHorn').addEventListener('click', playHorn);
+document.getElementById('btnHorn').addEventListener('click', () => soundEngine.playHorn());
 document.getElementById('btnDoors').addEventListener('click', toggleDoors);
 document.getElementById('btnPoles').addEventListener('click', togglePoles);
 document.getElementById('btnRoute').addEventListener('click', cycleRoute);
