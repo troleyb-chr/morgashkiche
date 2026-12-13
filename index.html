@@ -2,1047 +2,1814 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MorgashkiCHE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MorgashkiCHE — Тролейбуси Чернівців (2D Flat)</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none}
-body{background:#121419;color:#f1f3f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;min-height:100vh}
-.app{width:100%;max-width:460px;background:#1a1d24;display:flex;flex-direction:column;min-height:100vh;position:relative}
-.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#14171d;border-bottom:1px solid #262b36}
-.brand{font-weight:800;font-size:16px;color:#ef4444;letter-spacing:0.3px}.brand span{color:#fff}
-.top-right{display:flex;align-items:center;gap:6px}
-.icon-top,.pause,.lang-btn{background:#272c37;color:#fff;border:none;border-radius:999px;height:32px;padding:0 11px;font-size:12px;font-weight:700;cursor:pointer}
-.lang-btn{background:#2f3542;color:#fbbf24;border:1px solid #434c5e}
-canvas{display:block;width:100%;height:260px;background:#131720}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:9px 6px;background:#1f232c;border-top:1px solid #2c323f;border-bottom:1px solid #2c323f}
-.sl{font-size:11px;color:#9aa3b2}.sv{font-size:17px;font-weight:700;margin-top:2px}
-.ctrl-area{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
-.sel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.env-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-select{width:100%;background:#262b36;color:#fff;border:1px solid #3a4152;border-radius:10px;padding:8px;font-size:13px;font-weight:600}
-select:disabled{opacity:0.5;cursor:not-allowed}
-.banner{background:#262b36;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button.b{border:none;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:700;background:#292e3a;color:#f1f3f5;cursor:pointer}
-button.b.on{background:#bde0fe;color:#102a43}
-button.b.high{background:#60a5fa;color:#0b192c}
-button.b.warn{background:#fbbf24;color:#1f1600}
-button.b.doors{background:#22c55e;color:#052e16}
-button.b.poles{background:#f87171;color:#2b0909}
-button.b.horn{background:#dc2626;color:#fff}
-button.b.rst{background:#222630;color:#9aa1b0}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
-.modal-bg.open{display:flex}
-.modal{width:100%;max-width:360px;background:#1a1d24;border:1px solid #3a4152;border-radius:16px;padding:16px}
-.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.modal-hd h3{font-size:15px}
-.modal-x{background:#292e3a;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
-.vol-item{margin-bottom:12px}
-.vol-lbl{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:4px}
-.vol-lbl b{color:#fbbf24}
-input[type="range"]{width:100%;accent-color:#fbbf24;cursor:pointer}
+  :root {
+    --bg-dark: #141820;
+    --panel: rgba(20, 26, 36, 0.92);
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #e53935;
+    --accent-gold: #fbc02d;
+    --text: #f3f5f8;
+    --muted: #9aa6b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Верхняя панель HUD */
+  .hud-top {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge-che {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  .title-block h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .title-block p {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 62px;
+  }
+  .stat-val {
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Кнопки управления и гараж */
+  .hud-bottom {
+    position: fixed;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .controls-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  button.btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button.btn:hover { background: rgba(42, 52, 70, 0.96); border-color: rgba(255,255,255,0.3); }
+  button.btn:active { transform: scale(0.96); }
+  button.btn.active {
+    background: var(--accent);
+    border-color: #ff8a80;
+    color: #fff;
+  }
+  button.btn.gold.active {
+    background: var(--accent-gold);
+    color: #141820;
+    border-color: #fff59d;
+  }
+  kbd {
+    background: rgba(255,255,255,0.12);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: monospace;
+  }
+
+  /* Модальное окно выбора троллейбуса (Депо) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 20, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    padding: 20px;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .depot-modal {
+    background: #1a212e;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 1040px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .depot-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .depot-header h2 { font-size: 18px; }
+  .depot-grid {
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .fleet-card {
+    background: #222b3b;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fleet-card:hover { background: #293447; transform: translateY(-2px); }
+  .fleet-card.selected { border-color: var(--accent-gold); background: #2b3548; }
+  .fleet-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fleet-num {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent-gold);
+  }
+  .fleet-type {
+    font-size: 11px;
+    background: rgba(255,255,255,0.1);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #dbe3ef;
+  }
+  .fleet-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .fleet-preview {
+    width: 100%;
+    height: 92px;
+    background: #cfd8e3;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* Всплывающее уведомление */
+  .toast {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 26, 36, 0.94);
+    border: 1px solid var(--accent-gold);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="top">
-    <div class="brand">Morgashki<span>CHE</span></div>
-    <div class="top-right">
-      <button class="lang-btn" id="langBtn">UA</button>
-      <button class="icon-top" id="sndBtn">Звук</button>
-      <button class="pause" id="pauseBtn">Пауза</button>
+
+<canvas id="gameCanvas"></canvas>
+
+<div class="hud-top">
+  <div class="card brand">
+    <div class="badge-che">ЧТУ • CHE</div>
+    <div class="title-block">
+      <h1 id="hudVehicleTitle">№ 302 • Škoda 14Tr</h1>
+      <p id="hudRouteSub">Маршрут 3: Дріжджзавод — Училище №15</p>
     </div>
   </div>
-  <canvas id="c" width="460" height="260"></canvas>
-  <div class="stats">
-    <div><div class="sl" id="lblLight">Свет и сигнал</div><div class="sv" id="stLight">Ближний</div></div>
-    <div><div class="sl" id="lblSpot">Кадры споттеров</div><div class="sv" id="stSpot">0</div></div>
-    <div><div class="sl" id="lblGreet">Приветствия</div><div class="sv" id="stGreet">0</div></div>
-  </div>
-  <div class="ctrl-area">
-    <div class="sel-row">
-      <select id="selTrolley"></select>
-      <select id="selRoute"></select>
+
+  <div class="card stats-row">
+    <div class="stat">
+      <span class="stat-val" id="hudSpeed">0</span>
+      <span class="stat-lbl">км/год</span>
     </div>
-    <div class="env-row">
-      <select id="selSeason"></select>
-      <select id="selWeather"></select>
-      <select id="selDaytime"></select>
+    <div class="stat">
+      <span class="stat-val" id="hudMorgashki" style="color:#fbc02d">0</span>
+      <span class="stat-lbl">Моргашки</span>
     </div>
-    <div class="banner" id="banner"></div>
-    <div class="row3">
-      <button class="b" id="bOff">Выкл. фары</button>
-      <button class="b on" id="bLow">Ближний</button>
-      <button class="b" id="bHigh">Дальний</button>
+    <div class="stat">
+      <span class="stat-val" id="hudPassengers">0</span>
+      <span class="stat-lbl">Пасажири</span>
     </div>
-    <div class="row2">
-      <button class="b" id="bFlash">Моргнуть</button>
-      <button class="b horn" id="bHorn">Гудок</button>
+    <div class="stat">
+      <span class="stat-val" id="hudPoles" style="color:#66bb6a">НА ЛІНІЇ</span>
+      <span class="stat-lbl">Штанги</span>
     </div>
-    <div class="row3">
-      <button class="b" id="bDoors">Открыть двери</button>
-      <button class="b" id="bHaz">Аварийка</button>
-      <button class="b" id="bPoles">Снять штанги</button>
-    </div>
-    <button class="b rst" id="bReset">Сбросить всё</button>
   </div>
 </div>
 
-<div class="modal-bg" id="sndModal">
-  <div class="modal">
-    <div class="modal-hd">
-      <h3 id="modalTitle">Настройки звука</h3>
-      <button class="modal-x" id="closeSnd">Закрыть</button>
+<div id="toast" class="toast">Блим-блим! Зустрічний тролейбус відповів моргашкою!</div>
+
+<div class="hud-bottom">
+  <div class="controls-group">
+    <button class="btn" id="btnDepot">🚋 Депо (15 машин)</button>
+    <button class="btn" id="btnRoute">🪧 Маршрут <kbd>M</kbd></button>
+    <button class="btn" id="btnDoors">🚪 Двері <kbd>Space</kbd></button>
+    <button class="btn gold" id="btnFlash">💡 Моргашка <kbd>F</kbd></button>
+    <button class="btn" id="btnHorn">📯 Сигнал <kbd>H</kbd></button>
+    <button class="btn" id="btnPoles">⚡ Штанги <kbd>P</kbd></button>
+    <button class="btn" id="btnHazard">⚠️ Аварійка <kbd>X</kbd></button>
+  </div>
+
+  <div class="controls-group">
+    <button class="btn" id="btnBrake">🛑 Гальмо <kbd>S</kbd></button>
+    <button class="btn active" id="btnGas">⚡ Хід <kbd>D</kbd></button>
+  </div>
+</div>
+
+<!-- Депо / выбор подвижного состава -->
+<div class="modal-backdrop hidden" id="depotModal">
+  <div class="depot-modal">
+    <div class="depot-header">
+      <div>
+        <h2>Тролейбусне депо Чернівців (15 перевірених машин)</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">Обери борт для виходу на лінію — усі лівреї та деталі відтворені у 2D-флэт стилі</p>
+      </div>
+      <button class="btn" id="btnCloseDepot">✕ Закрити</button>
     </div>
-    <div class="vol-item">
-      <div class="vol-lbl"><span id="lblVHorn">Громкость гудка</span><b id="vHornTxt">100%</b></div>
-      <input type="range" id="vHorn" min="0" max="100" value="100">
-    </div>
-    <div class="vol-item">
-      <div class="vol-lbl"><span id="lblVRelay">Реле аварийки</span><b id="vRelayTxt">100%</b></div>
-      <input type="range" id="vRelay" min="0" max="100" value="100">
-    </div>
-    <div class="vol-item">
-      <div class="vol-lbl"><span id="lblVSpark">Искра дуги штанг</span><b id="vSparkTxt">100%</b></div>
-      <input type="range" id="vSpark" min="0" max="100" value="100">
-    </div>
-    <div class="vol-item">
-      <div class="vol-lbl"><span id="lblVDoors">Пневмопривод дверей</span><b id="vDoorsTxt">100%</b></div>
-      <input type="range" id="vDoors" min="0" max="100" value="100">
-    </div>
+    <div class="depot-grid" id="depotGrid"></div>
   </div>
 </div>
 
 <script>
-var I18N={
-  ru:{
-    snd:"Звук",pause:"Пауза",cont:"Продолжить",
-    lblLight:"Свет и сигнал",lblSpot:"Кадры споттеров",lblGreet:"Приветствия",
-    stOff:"Выкл",stLow:"Ближний",stHigh:"Дальний",stFlash:"Моргание",
-    noRoute:"— Без маршрута —",
-    depoBanner:"Депо (без маршрута)",routeBanner:"маршрут ",
-    bOff:"Выкл. фары",bLow:"Ближний",bHigh:"Дальний",
-    bFlash:"Моргнуть",bHorn:"Гудок",bHaz:"Аварийка",
-    bDoorsOpen:"Открыть двери",bDoorsClose:"Закрыть двери",
-    bPolesDown:"Снять штанги",bPolesUp:"Поднять штанги",bReset:"Сбросить всё",
-    modalTitle:"Настройки звука",close:"Закрыть",
-    vHorn:"Громкость гудка",vRelay:"Реле аварийки",vSpark:"Искра дуги штанг",vDoors:"Пневмопривод дверей",
-    seasons:{summer:"Лето",autumn:"Осень",winter:"Зима",spring:"Весна"},
-    weathers:{clear:"Ясно",cloudy:"Пасмурно",precip:"Осадки"},
-    daytimes:{day:"День",evening:"Вечер",night:"Ночь"},
-    svcDepo:"ДЕПО",svcTech:"ТЕХ-ПОМОЩЬ",depoSign:"ДЕПО ЧТУ"
+// ============================================================================
+// 1. БАЗА ПРОВЕРЕННЫХ ТРОЛЛЕЙБУСОВ (15 МОДЕЛЕЙ ПО РЕФЕРЕНСАМ)
+// ============================================================================
+const FLEET = [
+  {
+    id: '205',
+    number: '205',
+    model: 'Škoda 9Tr (Техдопомога)',
+    family: '9tr',
+    articulated: false,
+    doors: 2,
+    route: 'ТЕХ',
+    routeDest: 'СЛУЖБОВА • ДЕПО',
+    desc: 'Службовий синьо-жовтий Škoda 9Tr техдопомоги з проблисковим маячком.',
+    livery: {
+      top: '#1565c0',
+      windowBand: '#1565c0',
+      midBand: '#fbc02d',
+      bottom: '#1565c0',
+      bumper: '#263238',
+      poles: '#fbc02d',
+      poleBase: '#0d47a1',
+      beacon: true,
+      serviceLabel: 'ТЕХДОПОМОГА'
+    }
   },
-  ua:{
-    snd:"Звук",pause:"Пауза",cont:"Продовжити",
-    lblLight:"Світло та сигнал",lblSpot:"Кадри спотерів",lblGreet:"Вітання",
-    stOff:"Вимк",stLow:"Ближнє",stHigh:"Далеке",stFlash:"Моргання",
-    noRoute:"— Без маршруту —",
-    depoBanner:"Депо (без маршруту)",routeBanner:"маршрут ",
-    bOff:"Вимк. фари",bLow:"Ближнє",bHigh:"Далеке",
-    bFlash:"Моргнути",bHorn:"Гудок",bHaz:"Аварійка",
-    bDoorsOpen:"Відкрити двері",bDoorsClose:"Закрити двері",
-    bPolesDown:"Зняти штанги",bPolesUp:"Підняти штанги",bReset:"Скинути все",
-    modalTitle:"Налаштування звуку",close:"Закрити",
-    vHorn:"Гучність гудка",vRelay:"Реле аварійки",vSpark:"Іскра дуги штанг",vDoors:"Пневмопривід дверей",
-    seasons:{summer:"Літо",autumn:"Осінь",winter:"Зима",spring:"Весна"},
-    weathers:{clear:"Ясно",cloudy:"Хмарно",precip:"Опади"},
-    daytimes:{day:"День",evening:"Вечір",night:"Ніч"},
-    svcDepo:"ДЕПО",svcTech:"ТЕХ-ДОПОМОГА",depoSign:"ДЕПО ЧТУ"
+  {
+    id: '208',
+    number: '208',
+    model: 'Škoda 9Tr (Ретро / Екскурсійний)',
+    family: '9tr',
+    articulated: false,
+    doors: 2,
+    route: 'ЕКС',
+    routeDest: 'ЕКСКУРСІЙНИЙ • ЦЕНТР',
+    desc: 'Ретро-екскурсійний Škoda 9Tr у класичному кремово-червоному забарвленні.',
+    livery: {
+      top: '#f3e5c8',
+      windowBand: '#f3e5c8',
+      midBand: '#c62828',
+      bottom: '#c62828',
+      bumper: '#d7ccc8',
+      poles: '#e0e0e0',
+      poleBase: '#b71c1c',
+      serviceLabel: 'ЕКСКУРСІЙНИЙ'
+    }
+  },
+  {
+    id: '214',
+    number: '606',
+    subNumber: '214',
+    model: 'Škoda 14Tr / Спецборт 606',
+    family: '14tr',
+    articulated: false,
+    doors: 3,
+    route: '2',
+    routeDest: 'Університет — Гравітон',
+    desc: 'Червоно-біла ліврея з жовтим написом «Чернівці» та бортовим номером 606 (214).',
+    livery: {
+      top: '#d32f2f',
+      windowBand: '#ffffff',
+      midBand: '#d32f2f',
+      bottom: '#ffffff',
+      bumper: '#212121',
+      poles: '#fbc02d',
+      poleBase: '#1565c0',
+      yellowCityText: 'Чернівці'
+    }
+  },
+  {
+    id: '302',
+    number: '302',
+    model: 'Škoda 14Tr',
+    family: '14tr',
+    articulated: false,
+    doors: 3,
+    route: '3',
+    routeDest: 'Дріжджзавод — Училище №15',
+    desc: 'Класичний червоно-бежевий Škoda 14Tr № 302 з написом «Комунальний транспорт твого міста» спереду.',
+    livery: {
+      top: '#c62828',
+      windowBand: '#c62828',
+      midBand: '#efe2c6',
+      bottom: '#c62828',
+      bumper: '#212121',
+      poles: '#e6dcc5',
+      poleBase: '#546e7a',
+      frontMottoDark: true,
+      frontNumLeft: true
+    }
+  },
+  {
+    id: '345',
+    number: '345',
+    model: 'ЛАЗ Е183',
+    family: 'laz',
+    articulated: false,
+    doors: 3,
+    route: '5',
+    routeDest: 'Університет — Музей архітектури',
+    desc: 'Чорно-червоний ЛАЗ Е183 № 345 з потрійними круглими фарами та гербом Чернівців.',
+    livery: {
+      top: '#181a1f',
+      windowBand: '#181a1f',
+      bottom: '#d32f2f',
+      bumper: '#d32f2f',
+      poles: '#fbc02d',
+      poleBase: '#1976d2',
+      tripleHeadlights: true,
+      frontMottoWhite: true
+    }
+  },
+  {
+    id: '352',
+    number: '352',
+    model: 'Volvo B10M / Hess',
+    family: 'volvo_hess',
+    articulated: false,
+    doors: 3,
+    route: '6',
+    routeDest: 'Соборна площа — Училище №15',
+    desc: 'Чорно-червоний Volvo B10M / Hess № 352 з виступаючим верхнім коробом табло і подвійними прямокутними фарами.',
+    livery: {
+      top: '#181a1f',
+      windowBand: '#181a1f',
+      bottom: '#cf2e2e',
+      bumper: '#1c1e24',
+      poles: '#cfd8dc',
+      poleBase: '#37474f',
+      frontMottoWhite: true
+    }
+  },
+  {
+    id: '356',
+    number: '356',
+    model: 'Škoda 15Tr (Гармошка)',
+    family: '15tr',
+    articulated: true,
+    doors: 4,
+    route: '3',
+    routeDest: 'р. Прут — Училище №15',
+    desc: 'Повністю білий зчленований Škoda 15Tr № 356 на 4 двері зі світло-сірою гармошкою.',
+    livery: {
+      top: '#f4f6f8',
+      windowBand: '#f4f6f8',
+      midBand: '#f4f6f8',
+      bottom: '#f4f6f8',
+      bellows: '#cfd6de',
+      bumper: '#21242b',
+      poles: '#ede3c8',
+      poleBase: '#1565c0',
+      skodaBadge: true
+    }
+  },
+  {
+    id: '358',
+    number: '358',
+    model: 'Škoda 15Tr (Гармошка)',
+    family: '15tr',
+    articulated: true,
+    doors: 4,
+    route: '3',
+    routeDest: 'р. Прут — Училище №15',
+    desc: 'Білий Škoda 15Tr № 358 з темно-червоною верхньою кромкою даху, світло-блакитним низом передка та табличкою ŠKODA.',
+    livery: {
+      top: '#b7322c',
+      windowBand: '#f5f7fa',
+      midBand: '#f5f7fa',
+      bottom: '#f5f7fa',
+      frontLowerTint: '#b8d4e3',
+      bellows: '#c5ccd4',
+      bumper: '#21242b',
+      poles: '#ede3c8',
+      poleBase: '#455a64',
+      skodaPlate: true
+    }
+  },
+  {
+    id: '362',
+    number: '362',
+    model: 'Škoda 14Tr «Рідна»',
+    family: '14tr',
+    articulated: false,
+    doors: 3,
+    route: '5',
+    routeDest: 'Південно-Кільцева — Калинівський ринок',
+    desc: 'Темно-вишневий Škoda 14Tr № 362 «Рідна Буковинська десантно-штурмова» з білим орлом спереду.',
+    livery: {
+      top: '#7b1822',
+      windowBand: '#7b1822',
+      midBand: '#7b1822',
+      bottom: '#7b1822',
+      bumper: '#7b1822',
+      poles: '#e6dcc5',
+      poleBase: '#4e342e',
+      ridnaEagle: true,
+      frontNumLeft: true
+    }
+  },
+  {
+    id: '364',
+    number: '364',
+    model: 'Škoda 14Tr (Ebercool)',
+    family: '14tr',
+    articulated: false,
+    doors: 3,
+    route: '3',
+    routeDest: 'Училище №15 — Дріжджзавод',
+    desc: 'Червоно-бежевий Škoda 14Tr № 364 з білим кондиціонером Ebercool на даху та червоними кутовими стійками.',
+    livery: {
+      top: '#c62828',
+      windowBand: '#c62828',
+      midBand: '#ede0c4',
+      bottom: '#c62828',
+      frontFace: '#ede0c4',
+      bumper: '#212121',
+      poles: '#ede3c8',
+      poleBase: '#546e7a',
+      ebercool: true
+    }
+  },
+  {
+    id: '381',
+    number: '381',
+    model: 'Škoda 15Tr (Гармошка • Ebercool)',
+    family: '15tr',
+    articulated: true,
+    doors: 4,
+    route: '3',
+    routeDest: 'р. Прут — Училище №15',
+    desc: 'Бежевий зчленований Škoda 15Tr № 381 з червоною підвіконною смугою, червоним низом та кондиціонером Ebercool.',
+    livery: {
+      top: '#ede0c4',
+      windowBand: '#ede0c4',
+      midBand: '#c62828',
+      bottom: '#ede0c4',
+      skirtBottom: '#c62828',
+      bellows: '#dcd3c0',
+      bumper: '#212121',
+      poles: '#fbc02d',
+      poleBase: '#546e7a',
+      ebercool: true
+    }
+  },
+  {
+    id: '383',
+    number: '383',
+    model: 'ЛАЗ Е183 (Червоний)',
+    family: 'laz',
+    articulated: false,
+    doors: 3,
+    route: '6',
+    routeDest: 'Соборна площа — Училище №15',
+    desc: 'Повністю червоний ЛАЗ Е183 № 383 з помаранчевим електронним табло та подвійними круглими фарами.',
+    livery: {
+      top: '#d32f2f',
+      windowBand: '#d32f2f',
+      bottom: '#d32f2f',
+      bumper: '#d32f2f',
+      poles: '#cfd8dc',
+      poleBase: '#b71c1c',
+      tripleHeadlights: false,
+      frontMottoWhite: true,
+      frontNumLeft: true
+    }
+  },
+  {
+    id: '394',
+    number: '394',
+    model: 'Hess (Бірюзово-червона гармошка)',
+    family: 'hess_artic',
+    articulated: true,
+    doors: 4,
+    route: '2',
+    routeDest: 'Університет — Гравітон',
+    desc: 'Зчленований Hess № 394 з яскраво-бірюзовим верхом, червоним низом та штампованим логотипом HESS.',
+    livery: {
+      top: '#18b6a8',
+      windowBand: '#1d2129',
+      bottom: '#d92b2b',
+      stripe: '#fbc02d',
+      bellows: '#b0b8c2',
+      bumper: '#d92b2b',
+      poles: '#cfd8dc',
+      poleBase: '#18b6a8',
+      hessLogo: true
+    }
+  },
+  {
+    id: '501',
+    number: '501',
+    model: 'PTS (Політехносервіс)',
+    family: 'pts',
+    articulated: false,
+    doors: 3,
+    route: '1',
+    routeDest: 'Національний університет — вул. Ясська',
+    desc: 'Чорно-червоний PTS № 501 з V-подібною чорною маскою, вертикальними лінзами фар та білим номером 501 на бампері.',
+    livery: {
+      top: '#171920',
+      roofAccent: '#d32f2f',
+      windowBand: '#171920',
+      bottom: '#d32f2f',
+      bumper: '#d32f2f',
+      poles: '#cfd8dc',
+      poleBase: '#263238',
+      frontMottoWhite: true
+    }
+  },
+  {
+    id: '511',
+    number: '511',
+    model: 'Solaris Trollino 12',
+    family: 'solaris',
+    articulated: false,
+    doors: 3,
+    route: '8а',
+    routeDest: 'Південно-Кільцева — Садгора',
+    desc: 'Яскраво-червоний Solaris Trollino 12 № 511 з чорною віконною смугою, кожухом на даху та автономним ходом.',
+    autonomous: true,
+    livery: {
+      top: '#e52521',
+      windowBand: '#181a20',
+      bottom: '#e52521',
+      bumper: '#e52521',
+      poles: '#cfd8dc',
+      poleBase: '#b71c1c',
+      frontMottoWhite: true
+    }
   }
-};
-
-var ROUTES=[
-  {id:"1",name:"1 • Університет – Ясська",t:"1 Університет-Ясська"},
-  {id:"2",name:"2 • Університет – Гравітон",t:"2 Університет-Гравіт"},
-  {id:"3",name:"3 • Уч. №15 – Дріжджзавод",t:"3 Уч.15-Дріжджзав"},
-  {id:"4",name:"4 • Університет – Музей",t:"4 Університет-Музей"},
-  {id:"5",name:"5 • Півд.-Кільц. – Калинівський",t:"5 Півд.-Кільц.-Ринок"},
-  {id:"6",name:"6 • Соборна – Уч. №15",t:"6 Соборна-Уч.№15"},
-  {id:"8",name:"8 • Університет – Півд.-Кільц.",t:"8 Університет-Півд."}
 ];
 
-// Единая палитра и параметры для всего парка в чистом 2D флэт-стиле
-var TROLLEYS=[
-  {num:"208",model:"Škoda 9Tr Ретро",r:"",top:"#f3ebd3",bot:"#b91c1c",stripe:"#991b1b",art:0,flags:1,emb:0,txtKey:"svcDepo",svc:1,depo:1},
-  {num:"294",model:"Škoda 14Tr",r:"3",top:"#c81e1e",bot:"#991b1b",stripe:"#f8fafc",art:0,flags:0,emb:0},
-  {num:"302",model:"Škoda 14Tr",r:"3",top:"#dc2626",bot:"#e7dec8",stripe:"#991b1b",art:0,flags:0,emb:0},
-  {num:"345",model:"Hess / Volvo",r:"8",top:"#1f242d",bot:"#dc2626",stripe:"#991b1b",art:0,flags:0,emb:0},
-  {num:"352",model:"Volvo B10M",r:"5",top:"#1f242d",bot:"#dc2626",stripe:"#f8fafc",art:0,flags:0,emb:0},
-  {num:"356",model:"Škoda 15Tr Гармошка",r:"3",top:"#f1f5f9",bot:"#cbd5e1",stripe:"#dc2626",art:1,flags:0,emb:0},
-  {num:"362",model:"Škoda 14Tr Рідна",r:"5",top:"#b91c1c",bot:"#7f1d1d",stripe:"#facc15",art:0,flags:0,emb:1},
-  {num:"372",model:"Škoda 21Tr",r:"3",top:"#f8fafc",bot:"#15803d",stripe:"#22c55e",art:0,flags:0,emb:1,skoda:1},
-  {num:"383",model:"Дніпро Т103",r:"2",top:"#dc2626",bot:"#b91c1c",stripe:"#f8fafc",art:0,flags:0,emb:0},
-  {num:"394",model:"Гармошка 394",r:"6",top:"#10b981",bot:"#dc2626",stripe:"#f8fafc",art:1,flags:0,emb:0},
-  {num:"507",model:"PTS-12",r:"2",top:"#1f242d",bot:"#dc2626",stripe:"#facc15",art:0,flags:0,emb:0},
-  {num:"511",model:"Solaris Trollino 12",r:"6",top:"#dc2626",bot:"#991b1b",stripe:"#1f242d",art:0,flags:0,emb:0},
-  {num:"205",model:"Škoda 9Tr Тех-допомога",r:"",top:"#2563eb",bot:"#eab308",stripe:"#1d4ed8",art:0,flags:0,emb:0,txtKey:"svcTech",svc:1,depo:1},
-  {num:"214",model:"Троллейбус 214",r:"",top:"#f8fafc",bot:"#dc2626",stripe:"#b91c1c",art:0,flags:0,emb:0,txt:"Чернівці",cityCol:"#facc15",svc:1,depo:1},
-  {num:"2012",model:"Троллейбус 2012",r:"8",top:"#eab308",bot:"#2563eb",stripe:"#1d4ed8",art:0,flags:0,emb:0},
-  {num:"358",model:"Гармошка 358",r:"5",top:"#f1f5f9",bot:"#cbd5e1",stripe:"#2563eb",art:1,flags:0,emb:0}
+const ROUTES_LIST = [
+  { num: '1', name: 'Національний університет — вул. Ясська' },
+  { num: '2', name: 'Університет — Гравітон' },
+  { num: '3', name: 'Дріжджзавод — Училище №15' },
+  { num: '5', name: 'Південно-Кільцева — Калинівський ринок' },
+  { num: '6', name: 'Соборна площа — Училище №15' },
+  { num: '8а', name: 'Південно-Кільцева — Садгора' }
 ];
 
-var savedVol=JSON.parse(localStorage.getItem("morgashkiche_v4_vol")||"{}");
-var savedLang=localStorage.getItem("morgashkiche_lang");
-var st={
-  lang:(savedLang==="ua"||savedLang==="ru")?savedLang:"ru",
-  idx:7,route:"3",season:"winter",weather:"precip",daytime:"night",
-  light:"low",lightSmooth:0.55,flash:0,flashSmooth:0,
-  haz:0,hazTick:0,doors:0,dProg:0,poles:0,pProg:0,paused:0,spot:0,greet:0,
-  road:0,cloudX:0,spark:0,sparkPlayed:0,w1:0,w2:0,f1:0,f2:0,cd:0,
-  vol:{
-    horn:savedVol.horn!=null?savedVol.horn:1,
-    relay:savedVol.relay!=null?savedVol.relay:1,
-    spark:savedVol.spark!=null?savedVol.spark:1,
-    doors:savedVol.doors!=null?savedVol.doors:1
-  }
+const STOPS = [
+  { x: 450, name: 'Соборна площа' },
+  { x: 1850, name: 'Центральна площа' },
+  { x: 3400, name: 'Університет (ЧНУ)' },
+  { x: 5100, name: 'вул. Головна / Шкільна' },
+  { x: 6850, name: 'Автовокзал' },
+  { x: 8600, name: 'Південно-Кільцева' },
+  { x: 10400, name: 'Калинівський ринок' },
+  { x: 12200, name: 'Гравітон (Кінцева)' }
+];
+
+const SWITCHES = [1400, 3000, 4700, 6400, 8200, 9900];
+
+// ============================================================================
+// 2. ИГРОВОЕ СОСТОЯНИЕ И АУДИО (СИНТЕЗАТОР ГУДКА И ЩЕЛЧКОВ)
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let W = window.innerWidth;
+let H = window.innerHeight;
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const state = {
+  vehicle: FLEET[3], // По умолчанию № 302
+  x: 320,
+  speed: 0, // px/sec (10 px = ~1 м)
+  maxSpeed: 540, // ~55 км/ч
+  doorsOpen: false,
+  doorProgress: 0, // 0..1
+  polesUp: true,
+  dewired: false,
+  headlightsFlash: 0, // таймер моргашки
+  hazardOn: false,
+  passengers: 12,
+  morgashkiScore: 0,
+  routeIndex: 2,
+  wheelAngle: 0,
+  keys: {},
+  aiTraffic: [],
+  lastStopServed: -1,
+  worldLength: 13200
 };
 
-function L(){return I18N[st.lang];}
-
-var particles=[];
-for(var pi=0;pi<75;pi++){
-  particles.push({
-    x:Math.random()*460,
-    y:Math.random()*260,
-    sp:0.55+Math.random()*0.85,
-    sz:1.8+Math.random()*2.5,
-    dr:(Math.random()-0.5)*0.6
-  });
+// Простой WebAudio гудок
+let audioCtx = null;
+function playHorn() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(340, now);
+    osc2.frequency.setValueAtTime(425, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.38);
+    osc2.stop(now + 0.38);
+  } catch (e) {}
 }
 
-var sparkBits=[];
-function spawnSparks(x,y){
-  for(var i=0;i<16;i++){
-    var ang=Math.random()*Math.PI*2;
-    var spd=35+Math.random()*95;
-    sparkBits.push({
-      x:x,y:y,
-      vx:Math.cos(ang)*spd,
-      vy:Math.sin(ang)*spd-20,
-      life:0.25+Math.random()*0.25
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// Инициализация встречного трафика из тех же 15 моделей
+function spawnTraffic() {
+  state.aiTraffic = [];
+  const candidates = FLEET.filter(f => f.id !== state.vehicle.id);
+  for (let i = 0; i < 6; i++) {
+    const v = candidates[i % candidates.length];
+    state.aiTraffic.push({
+      vehicle: v,
+      x: 1600 + i * 2100,
+      speed: 240 + (i % 3) * 45,
+      flashTimer: 0,
+      replied: false
     });
   }
 }
+spawnTraffic();
 
-var cv=document.getElementById("c"),ctx=cv.getContext("2d");
-var langBtn=document.getElementById("langBtn"),sndBtn=document.getElementById("sndBtn");
-var selT=document.getElementById("selTrolley"),selR=document.getElementById("selRoute");
-var selSeason=document.getElementById("selSeason"),selWeather=document.getElementById("selWeather"),selDaytime=document.getElementById("selDaytime");
-var banner=document.getElementById("banner"),stLight=document.getElementById("stLight"),stSpot=document.getElementById("stSpot"),stGreet=document.getElementById("stGreet");
-var bOff=document.getElementById("bOff"),bLow=document.getElementById("bLow"),bHigh=document.getElementById("bHigh");
-var bFlash=document.getElementById("bFlash"),bHorn=document.getElementById("bHorn"),bDoors=document.getElementById("bDoors"),bHaz=document.getElementById("bHaz"),bPoles=document.getElementById("bPoles"),bReset=document.getElementById("bReset"),pauseBtn=document.getElementById("pauseBtn");
+// ============================================================================
+// 3. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ (С ПЕРЕДКОМ, ПРАВЫМ БОРТОМ И ШТАНГАМИ)
+// ============================================================================
+/**
+ * Рисует любой троллейбус из базы FLEET в чистом 2D-флэт стиле:
+ * Видна правая сторона с двустворчатыми дверями во всю высоту и жёлтыми ступеньками,
+ * а справа — характерная лицевая маска (лобовое стекло, табло, фары, номер, эмблемы).
+ */
+function drawTrolleybus2D(ctx, v, opts = {}) {
+  const {
+    x = 0,
+    y = 0, // уровень земли под колёсами
+    scale = 1,
+    doorProgress = 0,
+    flashOn = false,
+    hazardOn = false,
+    polesUp = true,
+    dewired = false,
+    wheelAngle = 0,
+    wireY = -215, // относительная высота контактного провода от земли
+    routeOverride = null,
+    destOverride = null,
+    facingLeft = false
+  } = opts;
 
-var ac=null;
-function audio(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==="suspended")ac.resume();return ac;}
-function horn(){
-  if(st.vol.horn<=0.005)return;
-  var a=audio();if(!a)return;
-  var n=a.currentTime,dur=0.48,amp=0.11*st.vol.horn;
-  [175,220].forEach(function(f){
-    var o=a.createOscillator(),g=a.createGain();
-    o.type="sawtooth";
-    o.frequency.setValueAtTime(f,n);
-    o.frequency.linearRampToValueAtTime(f*0.97,n+dur);
-    g.gain.setValueAtTime(0.0001,n);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,amp),n+0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
-    o.connect(g);g.connect(a.destination);
-    o.start(n);o.stop(n+dur+0.02);
-  });
-}
-function beep(f){
-  var a=audio();if(!a)return;
-  var n=a.currentTime,o=a.createOscillator(),g=a.createGain();
-  o.type="triangle";o.frequency.setValueAtTime(f,n);
-  g.gain.setValueAtTime(0.05,n);
-  g.gain.exponentialRampToValueAtTime(0.0001,n+0.03);
-  o.connect(g);g.connect(a.destination);
-  o.start(n);o.stop(n+0.035);
-}
-function relayClick(onPhase){
-  if(st.vol.relay<=0.005)return;
-  var a=audio();if(!a)return;
-  var n=a.currentTime,o=a.createOscillator(),g=a.createGain();
-  o.type="triangle";
-  o.frequency.setValueAtTime(onPhase?920:660,n);
-  o.frequency.exponentialRampToValueAtTime(150,n+0.024);
-  g.gain.setValueAtTime(Math.max(0.0002,0.09*st.vol.relay),n);
-  g.gain.exponentialRampToValueAtTime(0.0001,n+0.028);
-  o.connect(g);g.connect(a.destination);
-  o.start(n);o.stop(n+0.032);
-}
-function doorPneumatic(opening){
-  if(st.vol.doors<=0.005)return;
-  var a=audio();if(!a)return;
-  var n=a.currentTime,dur=0.42;
-  var len=Math.max(1,Math.floor(a.sampleRate*dur));
-  var buf=a.createBuffer(1,len,a.sampleRate);
-  var ch=buf.getChannelData(0);
-  for(var i=0;i<len;i++){
-    var t=i/len;
-    var env=Math.sin(t*Math.PI)*Math.pow(1-t,0.7);
-    ch[i]=(Math.random()*2-1)*env;
+  ctx.save();
+  ctx.translate(x, y);
+  if (facingLeft) {
+    ctx.scale(-scale, scale);
+  } else {
+    ctx.scale(scale, scale);
   }
-  var src=a.createBufferSource();src.buffer=buf;
-  var bp=a.createBiquadFilter();bp.type="bandpass";
-  bp.frequency.setValueAtTime(opening?2600:2100,n);
-  bp.frequency.exponentialRampToValueAtTime(opening?1100:850,n+dur);
-  bp.Q.setValueAtTime(2.2,n);
-  var g=a.createGain();
-  g.gain.setValueAtTime(0.0001,n);
-  g.gain.linearRampToValueAtTime(Math.max(0.0002,0.16*st.vol.doors),n+0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
-  src.connect(bp);bp.connect(g);g.connect(a.destination);
-  src.start(n);src.stop(n+dur);
 
-  var thump=a.createOscillator(),tg=a.createGain();
-  thump.type="sine";
-  thump.frequency.setValueAtTime(opening?120:95,n+dur*0.78);
-  thump.frequency.exponentialRampToValueAtTime(42,n+dur*0.98);
-  tg.gain.setValueAtTime(0.0001,n+dur*0.76);
-  tg.gain.linearRampToValueAtTime(Math.max(0.0002,0.12*st.vol.doors),n+dur*0.8);
-  tg.gain.exponentialRampToValueAtTime(0.0001,n+dur);
-  thump.connect(tg);tg.connect(a.destination);
-  thump.start(n+dur*0.76);thump.stop(n+dur+0.02);
-}
-function arcSpark(){
-  if(st.vol.spark<=0.005)return;
-  var a=audio();if(!a)return;
-  var n=a.currentTime,dur=0.11+Math.random()*0.07;
-  var len=Math.max(1,Math.floor(a.sampleRate*dur));
-  var buf=a.createBuffer(1,len,a.sampleRate);
-  var ch=buf.getChannelData(0);
-  for(var i=0;i<len;i++){
-    var t=i/len;
-    var env=Math.pow(1-t,1.7)*(Math.random()>0.28?1:0.12);
-    ch[i]=(Math.random()*2-1)*env;
-  }
-  var src=a.createBufferSource();src.buffer=buf;
-  var bp=a.createBiquadFilter();bp.type="bandpass";
-  bp.frequency.setValueAtTime(1700+Math.random()*1600,n);
-  bp.Q.setValueAtTime(3,n);
-  var g=a.createGain();
-  g.gain.setValueAtTime(0.0001,n);
-  g.gain.linearRampToValueAtTime(Math.max(0.0002,0.26*st.vol.spark),n+0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
-  src.connect(bp);bp.connect(g);g.connect(a.destination);
-  src.start(n);src.stop(n+dur);
+  const L = v.livery;
+  const isArtic = v.articulated;
+  const frontW = 74; // ширина передней маски в 3/4 проекции
+  const bodyH = 128; // высокие пропорции кузова
+  const groundClearance = 18;
+  const bodyBottom = -groundClearance;
+  const bodyTop = bodyBottom - bodyH;
 
-  var osc=a.createOscillator(),og=a.createGain();
-  osc.type="sawtooth";
-  var f0=210+Math.random()*90;
-  osc.frequency.setValueAtTime(f0,n);
-  osc.frequency.exponentialRampToValueAtTime(f0*0.55,n+dur*0.75);
-  og.gain.setValueAtTime(0.0001,n);
-  og.gain.linearRampToValueAtTime(Math.max(0.0002,0.045*st.vol.spark),n+0.005);
-  og.gain.exponentialRampToValueAtTime(0.0001,n+dur*0.8);
-  osc.connect(og);og.connect(a.destination);
-  osc.start(n);osc.stop(n+dur*0.85);
-}
+  // Размеры секций
+  const mainLen = isArtic ? 255 : 315;
+  const trailerLen = isArtic ? 225 : 0;
+  const bellowsLen = isArtic ? 32 : 0;
+  const totalSideLen = mainLen + bellowsLen + trailerLen;
 
-function getR(){
-  for(var i=0;i<ROUTES.length;i++)if(ROUTES[i].id===st.route)return ROUTES[i];
-  return ROUTES[0];
-}
-function fillEnvSelects(){
-  var tr=L();
-  selSeason.innerHTML="";
-  ["summer","autumn","winter","spring"].forEach(function(k){
-    var o=document.createElement("option");o.value=k;o.textContent=tr.seasons[k];selSeason.appendChild(o);
-  });
-  selSeason.value=st.season;
+  const frontLeftX = 0; // стык правого борта и передней маски
+  const frontRightX = frontW; // передний край бампера
+  const sideStartX = -totalSideLen; // задний край кузова
 
-  selWeather.innerHTML="";
-  ["clear","cloudy","precip"].forEach(function(k){
-    var o=document.createElement("option");o.value=k;o.textContent=tr.weathers[k];selWeather.appendChild(o);
-  });
-  selWeather.value=st.weather;
+  // Тень под троллейбусом
+  ctx.fillStyle = 'rgba(15, 22, 34, 0.28)';
+  ctx.beginPath();
+  ctx.roundRect(sideStartX - 6, -7, totalSideLen + frontW + 14, 11, 5);
+  ctx.fill();
 
-  selDaytime.innerHTML="";
-  ["day","evening","night"].forEach(function(k){
-    var o=document.createElement("option");o.value=k;o.textContent=tr.daytimes[k];selDaytime.appendChild(o);
-  });
-  selDaytime.value=st.daytime;
-}
-function fillRoutes(noRoute){
-  var tr=L();
-  selR.innerHTML="";
-  if(noRoute){
-    var o=document.createElement("option");
-    o.value="";
-    o.textContent=tr.noRoute;
-    selR.appendChild(o);
-    selR.value="";
-    selR.disabled=true;
-  }else{
-    ROUTES.forEach(function(r){
-      var o=document.createElement("option");
-      o.value=r.id;
-      o.textContent=r.name;
-      selR.appendChild(o);
-    });
-    if(!st.route)st.route=TROLLEYS[st.idx].r||"3";
-    selR.value=st.route;
-    selR.disabled=false;
-  }
-}
-function ui(){
-  var tr=L(),t=TROLLEYS[st.idx];
-  document.documentElement.lang=st.lang==="ua"?"uk":"ru";
-  langBtn.textContent=st.lang==="ru"?"UA":"RU";
-  sndBtn.textContent=tr.snd;
-  document.getElementById("lblLight").textContent=tr.lblLight;
-  document.getElementById("lblSpot").textContent=tr.lblSpot;
-  document.getElementById("lblGreet").textContent=tr.lblGreet;
-  document.getElementById("modalTitle").textContent=tr.modalTitle;
-  document.getElementById("closeSnd").textContent=tr.close;
-  document.getElementById("lblVHorn").textContent=tr.vHorn;
-  document.getElementById("lblVRelay").textContent=tr.vRelay;
-  document.getElementById("lblVSpark").textContent=tr.vSpark;
-  document.getElementById("lblVDoors").textContent=tr.vDoors;
+  // --------------------------------------------------------------------------
+  // A. КРЫША, КОНДИЦИОНЕР EBERCOOL, КОЖУХ SOLARIS И ШТАНГИ
+  // --------------------------------------------------------------------------
+  // Крыша (лёгкая перспектива)
+  ctx.fillStyle = L.top;
+  ctx.beginPath();
+  ctx.moveTo(sideStartX + 6, bodyTop);
+  ctx.lineTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, bodyTop + 4);
+  ctx.lineTo(frontRightX - 10, bodyTop - 7);
+  ctx.lineTo(sideStartX + 12, bodyTop - 7);
+  ctx.closePath();
+  ctx.fill();
 
-  fillEnvSelects();
-  selT.value=st.idx;
-  fillRoutes(!!t.svc);
-  var r=getR();
-  banner.textContent=t.model+" • № "+t.num+" • "+(t.depo?tr.depoBanner:(tr.routeBanner+r.id));
-  bOff.textContent=tr.bOff;
-  bLow.textContent=tr.bLow;
-  bHigh.textContent=tr.bHigh;
-  bFlash.textContent=tr.bFlash;
-  bHorn.textContent=tr.bHorn;
-  bHaz.textContent=tr.bHaz;
-  bReset.textContent=tr.bReset;
-
-  bOff.className="b"+(st.light==="off"?" on":"");
-  bLow.className="b"+(st.light==="low"?" on":"");
-  bHigh.className="b"+(st.light==="high"?" high":"");
-  stLight.textContent=st.flash>0?tr.stFlash:(st.light==="off"?tr.stOff:(st.light==="low"?tr.stLow:tr.stHigh));
-  bDoors.className="b"+(st.doors?" doors":"");
-  bDoors.textContent=st.doors?tr.bDoorsClose:tr.bDoorsOpen;
-  bHaz.className="b"+(st.haz?" warn":"");
-  bPoles.className="b"+(st.poles?" poles":"");
-  bPoles.textContent=st.poles?tr.bPolesUp:tr.bPolesDown;
-  stSpot.textContent=st.spot; stGreet.textContent=st.greet;
-  pauseBtn.textContent=st.paused?tr.cont:tr.pause;
-}
-function react(isG){if(st.cd<=0){st.w1=1.2;st.w2=1.2;st.f1=0.3;st.f2=0.3;st.cd=1.1;st.spot+=1;if(isG)st.greet+=1;beep(1150);ui();}}
-
-TROLLEYS.forEach(function(t,i){
-  var o=document.createElement("option");
-  o.value=i;
-  o.textContent="№ "+t.num+" ("+t.model.split(" ")[0]+")";
-  selT.appendChild(o);
-});
-
-langBtn.onclick=function(){
-  st.lang=st.lang==="ru"?"ua":"ru";
-  localStorage.setItem("morgashkiche_lang",st.lang);
-  beep(880);
-  ui();
-};
-selT.onchange=function(e){
-  st.idx=Number(e.target.value);
-  var t=TROLLEYS[st.idx];
-  st.route=t.svc?"":t.r;
-  ui();
-};
-selR.onchange=function(e){
-  if(TROLLEYS[st.idx].svc){ui();return;}
-  st.route=e.target.value;
-  ui();
-};
-selSeason.onchange=function(e){st.season=e.target.value;};
-selWeather.onchange=function(e){st.weather=e.target.value;};
-selDaytime.onchange=function(e){st.daytime=e.target.value;};
-
-bOff.onclick=function(){st.light="off";beep(500);ui();};
-bLow.onclick=function(){st.light="low";beep(650);react(0);ui();};
-bHigh.onclick=function(){st.light="high";beep(800);react(0);ui();};
-bFlash.onclick=function(){st.flash=0.45;beep(950);react(1);ui();};
-bHorn.onclick=function(){horn();react(1);};
-bDoors.onclick=function(){
-  st.doors=st.doors?0:1;
-  doorPneumatic(!!st.doors);
-  react(0);
-  ui();
-};
-bHaz.onclick=function(){
-  st.haz=st.haz?0:1;
-  st.hazTick=0;
-  if(st.haz){relayClick(true);react(1);}else{relayClick(false);}
-  ui();
-};
-bPoles.onclick=function(){
-  var goingDown=!st.poles;
-  st.poles=goingDown?1:0;
-  if(goingDown){st.spark=0.35;st.sparkPlayed=0;}
-  beep(420);react(0);ui();
-};
-pauseBtn.onclick=function(){st.paused=st.paused?0:1;ui();};
-bReset.onclick=function(){st.light="off";st.flash=0;st.haz=0;st.doors=0;st.poles=0;st.sparkPlayed=0;st.spot=0;st.greet=0;ui();};
-
-var sndModal=document.getElementById("sndModal");
-sndBtn.onclick=function(){sndModal.classList.add("open");};
-document.getElementById("closeSnd").onclick=function(){sndModal.classList.remove("open");};
-sndModal.onclick=function(e){if(e.target===sndModal)sndModal.classList.remove("open");};
-
-function setupSlider(id,txtId,key){
-  var el=document.getElementById(id),tx=document.getElementById(txtId);
-  var pct=Math.round(st.vol[key]*100);
-  el.value=pct;tx.textContent=pct+"%";
-  el.oninput=function(){
-    var v=Number(el.value);
-    tx.textContent=v+"%";
-    st.vol[key]=v/100;
-    localStorage.setItem("morgashkiche_v4_vol",JSON.stringify(st.vol));
-  };
-}
-setupSlider("vHorn","vHornTxt","horn");
-setupSlider("vRelay","vRelayTxt","relay");
-setupSlider("vSpark","vSparkTxt","spark");
-setupSlider("vDoors","vDoorsTxt","doors");
-
-function getEnvPalette(){
-  var sky="#12161f",cloud="rgba(255,255,255,0.06)",tree="rgba(148,163,184,0.16)",trunk="#2b313d",sidewalk="#495264",curb="#323947",roadTop="#2c3342",roadBot="#171b24";
-  if(st.daytime==="day"){
-    if(st.weather==="clear"){sky="#3b82f6";cloud="rgba(255,255,255,0.45)";}
-    else if(st.weather==="cloudy"){sky="#64748b";cloud="rgba(255,255,255,0.28)";}
-    else{sky="#475569";cloud="rgba(255,255,255,0.22)";}
-    if(st.season==="winter"){tree="rgba(226,232,240,0.55)";trunk="#475569";sidewalk="#cbd5e1";curb="#94a3b8";}
-    else if(st.season==="autumn"){tree="rgba(217,119,6,0.45)";trunk="#57534e";sidewalk="#94a3b8";curb="#64748b";}
-    else{tree="rgba(34,197,94,0.35)";trunk="#475569";sidewalk="#94a3b8";curb="#64748b";}
-    roadTop="#3b4354";roadBot="#222733";
-  }else if(st.daytime==="evening"){
-    sky=st.weather==="clear"?"#1e1b4b":"#27272a";
-    cloud="rgba(255,255,255,0.1)";
-    tree=st.season==="autumn"?"rgba(180,83,9,0.28)":"rgba(148,163,184,0.22)";
-    trunk="#333947";sidewalk="#525b6e";curb="#383f4f";
-  }else{
-    sky="#10131a";
-    cloud="rgba(255,255,255,0.06)";
-    tree=st.season==="autumn"?"rgba(120,53,15,0.24)":"rgba(148,163,184,0.15)";
-    trunk="#272c38";sidewalk="#4a5366";curb="#313847";
-  }
-  return {sky:sky,cloud:cloud,tree:tree,trunk:trunk,sidewalk:sidewalk,curb:curb,roadTop:roadTop,roadBot:roadBot};
-}
-
-function drawStreetLamp(x){
-  ctx.fillStyle="#2e3543";
-  ctx.fillRect(x,52,3,116);
-  ctx.fillRect(x,52,16,3);
-  if(st.daytime!=="day"){
-    var lg=ctx.createRadialGradient(x+11,56,2,x+11,112,72);
-    lg.addColorStop(0,st.daytime==="night"?"rgba(253,224,71,0.38)":"rgba(253,224,71,0.22)");
-    lg.addColorStop(1,"rgba(253,224,71,0)");
-    ctx.fillStyle=lg;
-    ctx.beginPath();ctx.arc(x+11,112,72,0,6.28);ctx.fill();
-  }
-  ctx.fillStyle=st.daytime!=="day"?"#fef08a":"#94a3b8";
-  ctx.fillRect(x+7,55,9,2.5);
-}
-
-function drawLocationBg(w,t,routeId){
-  var pal=getEnvPalette();
-  ctx.fillStyle=pal.sky;ctx.fillRect(0,0,w,168);
-
-  // Мягкие силуэты облаков на фоне
-  ctx.fillStyle=pal.cloud;
-  for(var i=0;i<3;i++){
-    var cx=((i*165+st.cloudX)%(w+140))-50;
-    var cy=42+(i%2)*14;
+  // Кожух на крыше Solaris (#511) или ЛАЗ (#383)
+  if (v.family === 'solaris') {
+    ctx.fillStyle = '#e52521';
     ctx.beginPath();
-    ctx.arc(cx,cy,22,0,6.28);
-    ctx.arc(cx+22,cy-6,28,0,6.28);
-    ctx.arc(cx+46,cy,21,0,6.28);
+    ctx.roundRect(sideStartX + 26, bodyTop - 16, mainLen - 34, 12, [6, 10, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#b71c1c';
+    ctx.fillRect(sideStartX + 34, bodyTop - 7, mainLen - 48, 3);
+  } else if (v.family === 'laz') {
+    ctx.fillStyle = L.top;
+    ctx.fillRect(sideStartX + 55, bodyTop - 12, 145, 7);
+  }
+
+  // Кондиционер Ebercool (#364, #381)
+  if (L.ebercool) {
+    ctx.fillStyle = '#f5f7fa';
+    ctx.beginPath();
+    ctx.roundRect(-42, bodyTop - 14, 46, 10, 4);
+    ctx.fill();
+    ctx.fillStyle = '#1976d2';
+    ctx.fillRect(-26, bodyTop - 10, 14, 2);
+  }
+
+  // Проблесковый маячок (#205 техпомощь)
+  if (L.beacon) {
+    ctx.fillStyle = '#ff9800';
+    ctx.beginPath();
+    ctx.roundRect(-24, bodyTop - 13, 12, 8, 3);
+    ctx.fill();
+    if (Math.floor(Date.now() / 220) % 2 === 0) {
+      ctx.fillStyle = 'rgba(255, 193, 7, 0.45)';
+      ctx.beginPath();
+      ctx.arc(-18, bodyTop - 9, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Основание и штанги токоприёмников
+  const baseAnchorX = isArtic ? -155 : -165;
+  ctx.fillStyle = L.poleBase || '#37474f';
+  ctx.fillRect(baseAnchorX - 18, bodyTop - 11, 36, 6);
+
+  const targetWireY = wireY;
+  const poleTipX = baseAnchorX - 95;
+  let poleTipY = polesUp ? (dewired ? bodyTop - 105 : targetWireY) : bodyTop - 12;
+  if (v.autonomous && !polesUp) {
+    poleTipY = bodyTop - 11;
+  }
+
+  // Две штанги (дальняя и ближняя)
+  [ -4, 0 ].forEach((offset, idx) => {
+    ctx.strokeStyle = idx === 0 ? '#90a4ae' : (L.poles || '#fbc02d');
+    ctx.lineWidth = idx === 0 ? 2.5 : 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(baseAnchorX + offset, bodyTop - 10);
+    if (!polesUp) {
+      ctx.lineTo(baseAnchorX - 125 + offset, bodyTop - 10);
+    } else {
+      ctx.lineTo(poleTipX + offset * 2, poleTipY);
+    }
+    ctx.stroke();
+
+    // Башмак токоприёмника
+    if (polesUp) {
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(poleTipX + offset * 2 - 5, poleTipY - 3, 10, 5);
+      // Искра при движении под проводом
+      if (!dewired && Math.abs(state.speed) > 40 && Math.random() < 0.06) {
+        ctx.fillStyle = '#80d8ff';
+        ctx.beginPath();
+        ctx.arc(poleTipX + offset * 2, poleTipY, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // B. ОТРИСОВКА СЕКЦИЙ ПРАВОГО БОРТА (ПРИЦЕП + ГАРМОШКА + ОСНОВНОЙ КУЗОВ)
+  // --------------------------------------------------------------------------
+  function drawSideSection(secX, secW, isTrailer) {
+    // 1. Основной фон кузова
+    ctx.fillStyle = L.bottom;
+    ctx.fillRect(secX, bodyTop, secW, bodyH);
+
+    // Верхняя полоса над окнами
+    ctx.fillStyle = L.top;
+    ctx.fillRect(secX, bodyTop, secW, 14);
+
+    // Оконная зона
+    const winTop = bodyTop + 14;
+    const winH = 54;
+    ctx.fillStyle = L.windowBand;
+    ctx.fillRect(secX, winTop, secW, winH);
+
+    // Средняя поясная полоса (если задана, например бежевая у 302/364 или красная у 381)
+    const beltTop = winTop + winH;
+    const beltH = 30;
+    if (L.midBand) {
+      ctx.fillStyle = L.midBand;
+      ctx.fillRect(secX, beltTop, secW, beltH);
+    }
+
+    // Нижняя юбка
+    const skirtTop = beltTop + beltH;
+    const skirtH = bodyBottom - skirtTop;
+    ctx.fillStyle = L.skirtBottom || L.bottom;
+    ctx.fillRect(secX, skirtTop, secW, skirtH);
+
+    // Тонкая декоративная полоса (например жёлтая на Hess №394)
+    if (L.stripe) {
+      ctx.fillStyle = L.stripe;
+      ctx.fillRect(secX, beltTop - 1, secW, 3);
+    }
+
+    // Надписи на борту для особых машин
+    if (L.ridnaEagle && !isTrailer) {
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText('РІДНА', secX + 125, beltTop + 18);
+      ctx.font = 'bold 7px Arial';
+      ctx.fillText('БУКОВИНСЬКА', secX + 125, beltTop + 27);
+      ctx.fillText('ДЕСАНТНО-ШТУРМОВА', secX + 125, beltTop + 35);
+    }
+    if (L.yellowCityText && !isTrailer) {
+      ctx.fillStyle = '#fbc02d';
+      ctx.font = 'bold 14px Arial';
+      ctx.fillText(L.yellowCityText, secX + 115, beltTop + 20);
+    }
+    if (L.serviceLabel && !isTrailer) {
+      ctx.fillStyle = '#0d47a1';
+      ctx.font = 'bold 12px Arial';
+      ctx.fillText(L.serviceLabel, secX + 95, beltTop + 19);
+    }
+
+    // Расстановка дверей и окон секции
+    const doorW = 34;
+    const doorTop = bodyTop + 14;
+    const doorH = bodyH - 14;
+    let doorPositions = [];
+
+    if (!isArtic) {
+      if (v.doors === 2) {
+        doorPositions = [secX + 28, secX + secW - doorW - 14];
+      } else {
+        doorPositions = [secX + 18, secX + Math.floor(secW * 0.47), secX + secW - doorW - 10];
+      }
+    } else {
+      if (isTrailer) {
+        doorPositions = [secX + 22, secX + secW - doorW - 22];
+      } else {
+        doorPositions = [secX + 42, secX + secW - doorW - 10];
+      }
+    }
+
+    // Окна между дверями
+    const winColor = '#283342';
+    const winGlass = '#4a607a';
+    const segments = [
+      { start: secX + 6, end: doorPositions[0] - 4 },
+      { start: doorPositions[0] + doorW + 4, end: doorPositions[1] - 4 }
+    ];
+    if (doorPositions[2] !== undefined) {
+      segments.push({ start: doorPositions[1] + doorW + 4, end: doorPositions[2] - 4 });
+    } else {
+      segments.push({ start: doorPositions[1] + doorW + 4, end: secX + secW - 6 });
+    }
+
+    segments.forEach(seg => {
+      const w = seg.end - seg.start;
+      if (w < 12) return;
+      const count = Math.max(1, Math.floor(w / 44));
+      const paneW = (w - (count - 1) * 4) / count;
+      for (let i = 0; i < count; i++) {
+        const px = seg.start + i * (paneW + 4);
+        ctx.fillStyle = winColor;
+        ctx.beginPath();
+        ctx.roundRect(px, winTop + 3, paneW, winH - 6, 3);
+        ctx.fill();
+
+        // Блик стекла в 2D-флэт стиле
+        ctx.fillStyle = winGlass;
+        ctx.fillRect(px + 2, winTop + 5, paneW - 4, winH - 14);
+
+        // Форточка для Škoda 9Tr / 14Tr / 15Tr
+        if (v.family === '9tr' || v.family === '14tr' || v.family === '15tr') {
+          ctx.strokeStyle = '#1b222c';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px + 2, winTop + 17);
+          ctx.lineTo(px + paneW - 2, winTop + 17);
+          ctx.stroke();
+        }
+      }
+    });
+
+    // Бортовой номер на боковом окне
+    if (!isTrailer) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px Arial';
+      ctx.fillText(v.number, secX + secW - 76, winTop + 14);
+    }
+
+    // Двустворчатые двери во всю высоту с жёлтыми ступеньками
+    doorPositions.forEach(dx => {
+      // Дверной проём
+      ctx.fillStyle = '#1c222b';
+      ctx.fillRect(dx, doorTop, doorW, doorH);
+
+      // Жёлтые ступеньки внутри проёма
+      ctx.fillStyle = '#fbc02d';
+      ctx.fillRect(dx + 2, bodyBottom - 6, doorW - 4, 6);
+      ctx.fillStyle = '#f57f17';
+      ctx.fillRect(dx + 3, bodyBottom - 12, doorW - 6, 5);
+
+      // Две створки (сдвигаются при открытии)
+      const slide = doorProgress * 9;
+      const leafW = (doorW - 4) / 2;
+
+      [0, 1].forEach(leafIdx => {
+        const lx = leafIdx === 0
+          ? dx + 1 - slide * 0.4
+          : dx + 2 + leafW + slide * 0.4;
+
+        // Нижняя панель створки в цвет кузова
+        ctx.fillStyle = (v.family === 'laz' || v.family === 'volvo_hess' || v.family === 'pts' || v.family === 'solaris')
+          ? '#232832'
+          : L.bottom;
+        ctx.fillRect(lx, doorTop + 1, leafW, doorH - 3);
+
+        // Высокое стекло створки двери
+        ctx.fillStyle = '#3a4d63';
+        ctx.fillRect(lx + 2, doorTop + 4, leafW - 4, doorH - 22);
+      });
+    });
+
+    // Контур секции
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(secX, bodyTop, secW, bodyH);
+  }
+
+  if (isArtic) {
+    // 1) Прицеп
+    drawSideSection(sideStartX, trailerLen, true);
+
+    // 2) Гармошка (узел сочленения)
+    const bx = sideStartX + trailerLen;
+    ctx.fillStyle = L.bellows || '#cfd6de';
+    ctx.fillRect(bx, bodyTop + 2, bellowsLen, bodyH - 2);
+    ctx.strokeStyle = '#788492';
+    ctx.lineWidth = 1.5;
+    for (let gx = bx + 5; gx < bx + bellowsLen; gx += 6) {
+      ctx.beginPath();
+      ctx.moveTo(gx, bodyTop + 2);
+      ctx.lineTo(gx, bodyBottom);
+      ctx.stroke();
+    }
+
+    // 3) Передняя секция
+    drawSideSection(bx + bellowsLen, mainLen, false);
+  } else {
+    drawSideSection(sideStartX, mainLen, false);
+  }
+
+  // --------------------------------------------------------------------------
+  // C. ПЕРЕДНЯЯ МАСКА (ЛОБОВОЕ СТЕКЛО, ТАБЛО, ФАРЫ, НОМЕР, МОРГАШКА)
+  // --------------------------------------------------------------------------
+  const fTopY = bodyTop + 2;
+  const fBotY = bodyBottom;
+
+  // Базовый фон передка
+  ctx.fillStyle = L.frontFace || L.bottom;
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, fTopY);
+  ctx.lineTo(frontRightX, fBotY);
+  ctx.lineTo(frontLeftX, fBotY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Верхняя зона передка (вокруг стекла)
+  ctx.fillStyle = L.frontFace || L.windowBand;
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, fTopY);
+  ctx.lineTo(frontRightX - 2, bodyTop + 72);
+  ctx.lineTo(frontLeftX, bodyTop + 72);
+  ctx.closePath();
+  ctx.fill();
+
+  // Особая голубоватая нижняя юбка передка для № 358
+  if (L.frontLowerTint) {
+    ctx.fillStyle = L.frontLowerTint;
+    ctx.fillRect(frontLeftX, bodyTop + 72, frontW - 2, bodyH - 72);
+  }
+
+  // Красные угловые стойки на Škoda 14Tr / 15Tr (#302, #364, #381)
+  if (v.id === '302' || v.id === '364' || v.id === '381') {
+    ctx.fillStyle = '#c62828';
+    ctx.fillRect(frontLeftX, bodyTop, 7, bodyH);
+    ctx.fillRect(frontRightX - 7, fTopY, 6, bodyH - 2);
+  }
+
+  // Лобовое стекло
+  const glassTop = bodyTop + 10;
+  let glassBot = bodyTop + 68;
+  if (v.family === 'laz' || v.family === 'pts' || v.family === 'solaris') {
+    glassBot = bodyTop + 76;
+  }
+
+  ctx.fillStyle = '#232d3b';
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX + 6, glassTop);
+  ctx.lineTo(frontRightX - 7, glassTop + 1);
+  ctx.lineTo(frontRightX - 5, glassBot);
+  ctx.lineTo(frontLeftX + 6, v.family === 'solaris' ? glassBot + 7 : glassBot);
+  ctx.closePath();
+  ctx.fill();
+
+  // Блики на лобовом стекле
+  ctx.fillStyle = '#3f536b';
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX + 9, glassTop + 15);
+  ctx.lineTo(frontRightX - 10, glassTop + 15);
+  ctx.lineTo(frontRightX - 8, glassBot - 4);
+  ctx.lineTo(frontLeftX + 9, glassBot - 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Перегородка лобового стекла для Škoda 9Tr / 14Tr / 15Tr
+  if (v.family === '9tr' || v.family === '14tr' || v.family === '15tr') {
+    ctx.strokeStyle = '#141920';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(frontLeftX + frontW * 0.5, glassTop);
+    ctx.lineTo(frontLeftX + frontW * 0.52, glassBot);
+    ctx.stroke();
+  }
+
+  // Маршрутное табло сверху лобового стекла
+  const rNum = routeOverride || v.route;
+  const rDest = destOverride || v.routeDest;
+  ctx.fillStyle = '#11151c';
+  ctx.fillRect(frontLeftX + 8, glassTop + 2, frontW - 18, 12);
+
+  // Зелёный / оранжевый / белый номер маршрута на табло
+  ctx.fillStyle = v.id === '383' ? '#ff9800' : (v.id === '345' || v.id === '356' ? '#76ff03' : '#fbc02d');
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText(rNum, frontLeftX + 10, glassTop + 11);
+
+  ctx.fillStyle = '#dce4ee';
+  ctx.font = '6px Arial';
+  ctx.fillText(rDest.slice(0, 16), frontLeftX + 24, glassTop + 10);
+
+  // Табличка маршрута в нижнем левом углу стекла
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(frontLeftX + 9, glassBot - 15, 22, 12);
+  ctx.fillStyle = '#111';
+  ctx.font = 'bold 9px Arial';
+  ctx.fillText(rNum, frontLeftX + 12, glassBot - 6);
+
+  // Бортовой номер спереди
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px Arial';
+  if (v.id === '345') {
+    ctx.fillText(v.number, frontRightX - 28, glassTop + 24);
+  } else if (v.id === '501') {
+    ctx.fillText(v.number, frontLeftX + 10, glassBot - 18);
+  } else if (v.id === '511') {
+    ctx.fillText(v.number, frontLeftX + 10, glassBot + 20);
+  } else if (L.frontNumLeft) {
+    ctx.fillText(v.number, frontLeftX + 10, glassBot + 14);
+  } else {
+    ctx.fillText(v.number, frontRightX - 28, glassBot - 4);
+  }
+
+  // Особые элементы передней маски по референсам:
+  // 1) Орёл «Рідна» на № 362
+  if (L.ridnaEagle) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(frontLeftX + 24, glassBot + 24);
+    ctx.lineTo(frontLeftX + 34, glassBot + 14);
+    ctx.lineTo(frontLeftX + 44, glassBot + 18);
+    ctx.lineTo(frontLeftX + 54, glassBot + 14);
+    ctx.lineTo(frontLeftX + 62, glassBot + 24);
+    ctx.lineTo(frontLeftX + 52, glassBot + 34);
+    ctx.lineTo(frontLeftX + 34, glassBot + 34);
+    ctx.closePath();
     ctx.fill();
   }
 
-  // Полупрозрачные круги крон деревьев со стволами и ветками (как на референсе)
-  [[54,116,44],[106,126,34],[348,120,42],[408,112,38]].forEach(function(trp){
-    ctx.fillStyle=pal.tree;
-    ctx.beginPath();ctx.arc(trp[0],trp[1],trp[2],0,6.28);ctx.fill();
-
-    ctx.strokeStyle=pal.trunk;ctx.lineWidth=3;
+  // 2) Чёрная маска с гербом и «Комунальний транспорт твого міста» (ЛАЗ 345/383, Volvo 352, PTS 501, Solaris 511)
+  if (L.frontMottoWhite) {
+    ctx.fillStyle = '#161920';
     ctx.beginPath();
-    ctx.moveTo(trp[0],168);ctx.lineTo(trp[0],trp[1]+4);
-    ctx.moveTo(trp[0],trp[1]+22);ctx.lineTo(trp[0]-11,trp[1]+9);
-    ctx.moveTo(trp[0],trp[1]+16);ctx.lineTo(trp[0]+10,trp[1]+5);
+    ctx.moveTo(frontLeftX + 14, glassBot + 3);
+    ctx.lineTo(frontRightX - 14, glassBot + 3);
+    ctx.lineTo(frontRightX - 20, glassBot + 24);
+    ctx.lineTo(frontLeftX + 20, glassBot + 24);
+    ctx.closePath();
+    ctx.fill();
+
+    // Герб Черновцов (белый щиток)
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 22, glassBot + 7, 7, 9);
+    ctx.fillStyle = '#e0e6ed';
+    ctx.font = 'bold 4.5px Arial';
+    ctx.fillText('КОМУНАЛЬНИЙ', frontLeftX + 32, glassBot + 12);
+    ctx.fillText('ТРАНСПОРТ', frontLeftX + 32, glassBot + 18);
+  }
+
+  // 3) Табличка ŠKODA (#358) или эмблема Škoda (#356)
+  if (L.skodaPlate) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 27, glassBot + 18, 24, 7);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 5px Arial';
+    ctx.fillText('ŠKODA', frontLeftX + 30, glassBot + 23);
+  } else if (L.skodaBadge) {
+    ctx.fillStyle = '#263238';
+    ctx.beginPath();
+    ctx.arc(frontLeftX + 39, glassBot + 20, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (L.hessLogo) {
+    ctx.fillStyle = '#b71c1c';
+    ctx.font = 'bold 7px Arial';
+    ctx.fillText('HESS', frontLeftX + 31, glassBot + 22);
+  }
+
+  // Передний бампер
+  ctx.fillStyle = L.bumper || '#212121';
+  ctx.fillRect(frontLeftX + 2, fBotY - 11, frontW - 2, 11);
+  if (v.id === '501') {
+    // Белый номер 501 на красном бампере PTS
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 26, fBotY - 9, 24, 6);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 5.5px Arial';
+    ctx.fillText('5 0 1', frontLeftX + 31, fBotY - 4.5);
+  }
+
+  // Фары и поворотники + ЭФФЕКТ МОРГАШКИ!
+  const hlY = fBotY - 22;
+  const leftHlX = frontLeftX + 12;
+  const rightHlX = frontRightX - 18;
+
+  // Очки фар
+  ctx.fillStyle = '#181c24';
+  ctx.fillRect(leftHlX - 2, hlY - 2, 14, 9);
+  ctx.fillRect(rightHlX - 2, hlY - 2, 14, 9);
+
+  // Сами фары
+  ctx.fillStyle = flashOn ? '#fffde7' : '#cfd8dc';
+  ctx.fillRect(leftHlX, hlY, 10, 6);
+  ctx.fillRect(rightHlX, hlY, 10, 6);
+
+  // Поворотники / аварийка
+  const blink = hazardOn && (Math.floor(Date.now() / 260) % 2 === 0);
+  ctx.fillStyle = blink ? '#ffea00' : '#ef6c00';
+  ctx.fillRect(leftHlX - 5, hlY, 3, 6);
+  ctx.fillRect(rightHlX + 11, hlY, 3, 6);
+
+  // Луч света при МОРГАШКЕ
+  if (flashOn) {
+    const grad = ctx.createLinearGradient(frontRightX, hlY + 3, frontRightX + 145, hlY + 12);
+    grad.addColorStop(0, 'rgba(255, 253, 210, 0.88)');
+    grad.addColorStop(1, 'rgba(255, 253, 210, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(rightHlX + 8, hlY - 2);
+    ctx.lineTo(frontRightX + 145, hlY - 28);
+    ctx.lineTo(frontRightX + 145, hlY + 36);
+    ctx.lineTo(rightHlX + 8, hlY + 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Зеркало заднего вида справа у передней стойки
+  ctx.strokeStyle = '#181c24';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(frontRightX - 3, bodyTop + 14);
+  ctx.lineTo(frontRightX + 7, bodyTop + 14);
+  ctx.lineTo(frontRightX + 7, bodyTop + 34);
+  ctx.stroke();
+  ctx.fillStyle = '#181c24';
+  ctx.fillRect(frontRightX + 4, bodyTop + 18, 5, 14);
+
+  // --------------------------------------------------------------------------
+  // D. КОЛЁСА (2 ОСИ ДЛЯ ОДИНОЧНЫХ, 3 ОСИ ДЛЯ ГАРМОШЕК)
+  // --------------------------------------------------------------------------
+  const wheelPositions = isArtic
+    ? [sideStartX + 72, sideStartX + trailerLen + bellowsLen + 45, -48]
+    : [sideStartX + 75, -52];
+
+  wheelPositions.forEach(wx => {
+    const wy = -18;
+    const r = 18;
+    // Арка колеса
+    ctx.fillStyle = '#141820';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r + 3, Math.PI, 0);
+    ctx.fill();
+
+    // Шина
+    ctx.fillStyle = '#1f242d';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Диск колеса (красный на Hess 394, серебристый/тёмный на остальных)
+    ctx.fillStyle = v.id === '394' ? '#d32f2f' : '#90a4ae';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Болты / вращение ступицы
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(wheelAngle);
+    ctx.fillStyle = '#263238';
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2;
+      ctx.fillRect(Math.cos(ang) * 5 - 1.2, Math.sin(ang) * 5 - 1.2, 2.4, 2.4);
+    }
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
+// ============================================================================
+// 4. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ (БРУСЧАТКА, ДОМА, ОСТАНОВКИ, КОНТАКТНАЯ СЕТЬ)
+// ============================================================================
+function drawWorld(camX) {
+  const groundY = Math.round(H * 0.77);
+  const wireWorldY = groundY - 222;
+
+  // Небо
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, '#78a5d1');
+  skyGrad.addColorStop(0.65, '#bed6ec');
+  skyGrad.addColorStop(1, '#e4edf5');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, groundY);
+
+  // Исторические здания Черновцов на заднем плане (параллакс 0.45)
+  const bSpan = 360;
+  const firstB = Math.floor((camX * 0.45) / bSpan) - 1;
+  const lastB = firstB + Math.ceil(W / bSpan) + 3;
+  const buildingColors = ['#e8cfc1', '#f0dec4', '#d9c5b2', '#e2d4c8', '#cfd8dc'];
+
+  for (let i = firstB; i <= lastB; i++) {
+    const bx = i * bSpan - camX * 0.45;
+    const bh = 175 + ((Math.abs(i) * 37) % 65);
+    const by = groundY - 46 - bh;
+    ctx.fillStyle = buildingColors[Math.abs(i) % buildingColors.length];
+    ctx.fillRect(bx + 8, by, bSpan - 16, bh);
+
+    // Черепичная крыша
+    ctx.fillStyle = i % 2 === 0 ? '#a84332' : '#7b3b32';
+    ctx.beginPath();
+    ctx.moveTo(bx + 4, by);
+    ctx.lineTo(bx + 24, by - 26);
+    ctx.lineTo(bx + bSpan - 24, by - 26);
+    ctx.lineTo(bx + bSpan - 4, by);
+    ctx.closePath();
+    ctx.fill();
+
+    // Окна домов
+    ctx.fillStyle = '#455a64';
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 5; col++) {
+        ctx.fillRect(bx + 28 + col * 62, by + 26 + row * 68, 28, 44);
+      }
+    }
+  }
+
+  // Тротуар
+  ctx.fillStyle = '#b0b8c2';
+  ctx.fillRect(0, groundY - 46, W, 16);
+  ctx.fillStyle = '#8c96a3';
+  ctx.fillRect(0, groundY - 30, W, 6);
+
+  // Дорога (черновицкая брусчатка + асфальт)
+  ctx.fillStyle = '#4c5460';
+  ctx.fillRect(0, groundY - 24, W, H - (groundY - 24));
+
+  // Разметка и камни брусчатки
+  const tileStep = 48;
+  const firstTile = Math.floor(camX / tileStep) - 1;
+  const lastTile = firstTile + Math.ceil(W / tileStep) + 3;
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for (let t = firstTile; t <= lastTile; t++) {
+    const tx = t * tileStep - camX;
+    if (t % 2 === 0) ctx.fillRect(tx, groundY - 18, 22, 6);
+    // Осевая пунктирная линия
+    if (Math.abs(t) % 3 === 0) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(tx, groundY + 14, 34, 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    }
+  }
+
+  // Столбы и контактная сеть
+  const poleStep = 420;
+  const firstPole = Math.floor(camX / poleStep) - 1;
+  const lastPole = firstPole + Math.ceil(W / poleStep) + 2;
+
+  // Провода контактной сети
+  ctx.strokeStyle = '#1f2630';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, wireWorldY);
+  ctx.lineTo(W, wireWorldY);
+  ctx.moveTo(0, wireWorldY - 7);
+  ctx.lineTo(W, wireWorldY - 7);
+  ctx.stroke();
+
+  for (let p = firstPole; p <= lastPole; p++) {
+    const px = p * poleStep - camX;
+    // Столб
+    ctx.fillStyle = '#606c7a';
+    ctx.fillRect(px - 4, wireWorldY - 34, 8, groundY - 30 - (wireWorldY - 34));
+    // Кронштейн
+    ctx.strokeStyle = '#37474f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px, wireWorldY - 20);
+    ctx.lineTo(px + 26, wireWorldY - 20);
+    ctx.lineTo(px + 26, wireWorldY);
     ctx.stroke();
+  }
+
+  // Спецчасти (стрелки / пересечения — предупреждающий знак на проводе)
+  SWITCHES.forEach(sx => {
+    const screenX = sx - camX;
+    if (screenX < -80 || screenX > W + 80) return;
+    ctx.fillStyle = '#fbc02d';
+    ctx.fillRect(screenX - 18, wireWorldY - 12, 36, 16);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 9px Arial';
+    ctx.fillText('≤20', screenX - 10, wireWorldY - 1);
   });
 
-  // Лёгкий силуэт здания справа / депо
-  if(t.depo){
-    ctx.fillStyle=st.daytime==="day"?"#475569":"#252b37";
-    ctx.fillRect(76,72,308,96);
-    ctx.fillStyle="#1e3a8a";ctx.fillRect(198,75,64,14);
-    ctx.fillStyle="#facc15";ctx.font="bold 9px sans-serif";ctx.textAlign="center";
-    ctx.fillText(L().depoSign,230,85);
-  }else{
-    ctx.fillStyle=st.daytime==="day"?"#64748b":"#383431";
-    ctx.fillRect(392,86,68,82);
-    if(st.daytime!=="day"){
-      ctx.fillStyle="rgba(253,224,71,0.55)";
-      ctx.fillRect(408,104,12,18);
-    }
-  }
+  // Остановки Черновцов
+  STOPS.forEach(stop => {
+    const sx = stop.x - camX;
+    if (sx < -220 || sx > W + 220) return;
 
-  drawStreetLamp(24);
-  drawStreetLamp(426);
+    // Павильон остановки
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(sx - 55, groundY - 105, 110, 6);
+    ctx.fillRect(sx - 50, groundY - 99, 5, 53);
+    ctx.fillRect(sx + 45, groundY - 99, 5, 53);
+    ctx.fillStyle = 'rgba(129, 212, 250, 0.28)';
+    ctx.fillRect(sx - 45, groundY - 99, 90, 53);
 
-  // Тротуар и бордюр
-  ctx.fillStyle=pal.sidewalk;ctx.fillRect(0,166,w,10);
-  ctx.fillStyle=pal.curb;ctx.fillRect(0,176,w,3);
+    // Знак остановки троллейбуса
+    ctx.fillStyle = '#1565c0';
+    ctx.fillRect(sx + 62, groundY - 115, 22, 26);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px Arial';
+    ctx.fillText('Т', sx + 69, groundY - 97);
 
-  // Асфальт
-  var rg=ctx.createLinearGradient(0,179,0,260);
-  rg.addColorStop(0,pal.roadTop);
-  rg.addColorStop(1,pal.roadBot);
-  ctx.fillStyle=rg;ctx.fillRect(0,179,w,81);
+    // Табличка с названием
+    ctx.fillStyle = '#141820';
+    ctx.fillRect(sx - 68, groundY - 128, 136, 18);
+    ctx.fillStyle = '#fbc02d';
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(stop.name, sx, groundY - 116);
+    ctx.textAlign = 'left';
+
+    // Посадочная зона на дороге
+    ctx.strokeStyle = '#fbc02d';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(sx - 90, groundY - 20, 180, 16);
+    ctx.setLineDash([]);
+  });
+
+  // Встречный трафик троллейбусов (на дальнем плане)
+  state.aiTraffic.forEach(ai => {
+    const ax = ai.x - camX;
+    if (ax < -550 || ax > W + 550) return;
+    drawTrolleybus2D(ctx, ai.vehicle, {
+      x: ax,
+      y: groundY - 18,
+      scale: 0.78,
+      flashOn: ai.flashTimer > 0,
+      polesUp: true,
+      wheelAngle: -ai.x * 0.04,
+      wireY: -252,
+      facingLeft: true
+    });
+  });
+
+  // Троллейбус игрока
+  const playerScreenX = state.x - camX;
+  const rObj = ROUTES_LIST[state.routeIndex];
+  drawTrolleybus2D(ctx, state.vehicle, {
+    x: playerScreenX,
+    y: groundY + 12,
+    scale: 1.0,
+    doorProgress: state.doorProgress,
+    flashOn: state.headlightsFlash > 0,
+    hazardOn: state.hazardOn,
+    polesUp: state.polesUp,
+    dewired: state.dewired,
+    wheelAngle: state.wheelAngle,
+    wireY: wireWorldY - (groundY + 12),
+    routeOverride: state.vehicle.id === '205' || state.vehicle.id === '208' ? state.vehicle.route : rObj.num,
+    destOverride: state.vehicle.id === '205' || state.vehicle.id === '208' ? state.vehicle.routeDest : rObj.name,
+    facingLeft: false
+  });
 }
 
-function drawWeatherOverlay(w,h,dt){
-  if(st.weather==="precip"){
-    var isSnow=st.season==="winter";
-    ctx.fillStyle=isSnow?"rgba(248,250,252,0.95)":"rgba(147,197,253,0.7)";
-    for(var i=0;i<particles.length;i++){
-      var p=particles[i];
-      if(!st.paused){
-        p.y+=(isSnow?44:270)*p.sp*dt;
-        p.x+=(isSnow?p.dr*32:44)*dt;
-        if(p.y>h){p.y=-6;p.x=Math.random()*w;}
-        if(p.x<0)p.x+=w;
-        if(p.x>w)p.x-=w;
-      }
-      if(isSnow){
-        ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,6.28);ctx.fill();
-      }else{
-        ctx.fillRect(p.x,p.y,1.3,9);
-      }
-    }
-  }else if(st.season==="autumn"){
-    ctx.fillStyle="rgba(217,119,6,0.85)";
-    for(var j=0;j<20;j++){
-      var lp=particles[j];
-      if(!st.paused){
-        lp.y+=24*lp.sp*dt;
-        lp.x+=Math.sin(lp.y*0.05)*22*dt;
-        if(lp.y>h){lp.y=-6;lp.x=Math.random()*w;}
-      }
-      ctx.fillRect(lp.x,lp.y,3.8,2.2);
-    }
-  }
-}
+// ============================================================================
+// 5. ИГРОВОЙ ЦИКЛ И ФИЗИКА ДВИЖЕНИЯ
+// ============================================================================
+let lastTime = performance.now();
 
-function drawSkodaEmblem(cx,cy,r){
-  ctx.fillStyle="#0f172a";
-  ctx.beginPath();ctx.arc(cx,cy,r,0,6.28);ctx.fill();
-  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1.1;
-  ctx.beginPath();ctx.arc(cx,cy,r-0.8,0,6.28);ctx.stroke();
-  ctx.fillStyle="#22c55e";
-  ctx.beginPath();ctx.arc(cx,cy,r*0.58,0,6.28);ctx.fill();
-  ctx.fillStyle="#0f172a";
-  ctx.beginPath();ctx.moveTo(cx-2,cy);ctx.lineTo(cx+2.5,cy-2);ctx.lineTo(cx+1,cy+2);ctx.closePath();ctx.fill();
-}
-
-function drawWheel(wx,wy){
-  // Внешняя покрышка
-  ctx.fillStyle="#11151d";ctx.beginPath();ctx.arc(wx,wy,16.5,0,6.28);ctx.fill();
-  ctx.strokeStyle="#272e3b";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(wx,wy,13.5,0,6.28);ctx.stroke();
-  // Обод диска
-  ctx.fillStyle="#64748b";ctx.beginPath();ctx.arc(wx,wy,8.8,0,6.28);ctx.fill();
-  ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.arc(wx,wy,5.2,0,6.28);ctx.fill();
-  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(wx,wy,2.2,0,6.28);ctx.fill();
-  // Болты по кругу
-  for(var b=0;b<6;b++){
-    var a=b*Math.PI/3;
-    ctx.fillRect(wx+Math.cos(a)*6.6-0.7,wy+Math.sin(a)*6.6-0.7,1.4,1.4);
-  }
-}
-
-function drawDoorBay(x,y,w,h,stripeCol,openAmt){
-  // Светлый тёплый салон при открытых дверях
-  var salGrad=ctx.createLinearGradient(x,y,x,y+h);
-  salGrad.addColorStop(0,"#fef3c7");
-  salGrad.addColorStop(0.55,"#fde68a");
-  salGrad.addColorStop(1,"#57534e");
-  ctx.fillStyle=openAmt>0.03?salGrad:"#141820";
-  ctx.fillRect(x,y,w,h);
-
-  // Вертикальный поручень и ступеньки внутри
-  if(openAmt>0.05){
-    ctx.fillStyle="#eab308";
-    ctx.fillRect(x+w*0.5-0.9,y+2,1.8,h-9);
-    ctx.fillStyle="#475569";
-    ctx.fillRect(x+1,y+h-9.5,w-2,2.5);
-    ctx.fillRect(x+1,y+h-6,w-2,2.5);
-  }
-
-  // Жёлтая подножка снизу
-  ctx.fillStyle="#eab308";
-  ctx.fillRect(x,y+h-2.5,w,2.5);
-
-  // Высокие двустворчатые двери с белой обвязкой и двумя стёклами на каждой створке
-  var maxLeafW=(w-3)/2;
-  var curLeafW=Math.max(2,maxLeafW*(1-openAmt*0.76));
-  var leftX=x+1;
-  var rightX=x+w-1-curLeafW;
-
-  [leftX,rightX].forEach(function(lx){
-    ctx.fillStyle="#f1f5f9";
-    ctx.fillRect(lx,y+1,curLeafW,h-4);
-    if(curLeafW>3.2){
-      ctx.fillStyle="#283140";
-      ctx.fillRect(lx+1.2,y+3,curLeafW-2.4,h*0.42);
-      ctx.fillStyle="#1c232e";
-      ctx.fillRect(lx+1.2,y+h*0.48,curLeafW-2.4,h*0.41);
-    }
-    if(stripeCol){
-      ctx.fillStyle=stripeCol;
-      ctx.fillRect(lx,y+h*0.435,curLeafW,3.5);
+function triggerFlash() {
+  state.headlightsFlash = 0.45;
+  // Проверяем, есть ли рядом встречный троллейбус для ответа «моргашкой»
+  state.aiTraffic.forEach(ai => {
+    const dist = Math.abs(ai.x - state.x);
+    if (dist < 780 && !ai.replied) {
+      ai.replied = true;
+      setTimeout(() => {
+        ai.flashTimer = 0.55;
+        state.morgashkiScore += 1;
+        document.getElementById('hudMorgashki').textContent = state.morgashkiScore;
+        showToast(`Блим-блим! Борт № ${ai.vehicle.number} (${ai.vehicle.model}) відповів моргашкою! (+1)`);
+      }, 280);
     }
   });
 }
 
-function drawWindowPane(wx,wy,ww,wh){
-  // Основное стекло
-  ctx.fillStyle="#262f3e";
-  ctx.fillRect(wx,wy,ww,wh);
-  // Горизонтальный переплёт верхней форточки
-  ctx.fillStyle="#475569";
-  ctx.fillRect(wx,wy+8,ww,1.2);
-  // Диагональный блик на стекле
-  ctx.fillStyle="rgba(255,255,255,0.12)";
-  ctx.beginPath();
-  ctx.moveTo(wx+2,wy+wh);
-  ctx.lineTo(wx+ww*0.58,wy);
-  ctx.lineTo(wx+ww*0.84,wy);
-  ctx.lineTo(wx+ww*0.26,wy+wh);
-  ctx.fill();
+function toggleDoors() {
+  if (Math.abs(state.speed) > 15) {
+    showToast('Зупиніться перед відкриттям дверей!');
+    return;
+  }
+  state.doorsOpen = !state.doorsOpen;
+  document.getElementById('btnDoors').classList.toggle('active', state.doorsOpen);
+
+  if (state.doorsOpen) {
+    // Проверка остановки рядом
+    const nearStop = STOPS.findIndex(s => Math.abs(s.x - state.x) < 160);
+    if (nearStop !== -1 && state.lastStopServed !== nearStop) {
+      state.lastStopServed = nearStop;
+      const delta = Math.floor(Math.random() * 7) - 2;
+      state.passengers = Math.max(2, Math.min(68, state.passengers + Math.max(2, delta)));
+      document.getElementById('hudPassengers').textContent = state.passengers;
+      showToast(`Зупинка «${STOPS[nearStop].name}»: посадка пасажирів виконана!`);
+    }
+  }
 }
 
-function drawScene(sec,dt){
-  var w=cv.width,h=cv.height,t=TROLLEYS[st.idx],r=getR(),tr=L();
-  ctx.clearRect(0,0,w,h);
-  drawLocationBg(w,t,r.id);
-
-  // Контактная сеть (верхние провода)
-  ctx.fillStyle="#0b0f17";ctx.fillRect(0,22,w,2);ctx.fillRect(0,31,w,2);
-  ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,21,w,1);ctx.fillRect(0,30,w,1);
-
-  // Осевая пунктирная разметка на дороге
-  ctx.fillStyle="#94a3b8";
-  var sh=st.road%48;
-  for(var x=w+sh;x>-30;x-=48)ctx.fillRect(x-20,224,20,3);
-
-  // Споттеры по краям (синий слева, оранжевый справа — как на референсе)
-  function spotter(sx,dir,col,wv,fl){
-    ctx.fillStyle="rgba(0,0,0,0.45)";
-    ctx.beginPath();ctx.ellipse(sx,217,8,2.5,0,0,6.28);ctx.fill();
-    ctx.fillStyle=col;ctx.fillRect(sx-7,187,14,16);
-    ctx.fillStyle="#0f172a";ctx.fillRect(sx-5,203,4,14);ctx.fillRect(sx+1,203,4,14);
-    ctx.fillStyle="#f3c68f";ctx.beginPath();ctx.arc(sx,181,5.2,0,6.28);ctx.fill();
-    ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(sx,191);ctx.lineTo(sx+dir*9,wv>0?176:190);ctx.stroke();
-    ctx.fillStyle="#111827";ctx.fillRect(sx+(dir>0?6:-12),185,6,5);
-    if(fl>0){
-      var fg=ctx.createRadialGradient(sx+dir*9,187,1,sx+dir*9,187,18);
-      fg.addColorStop(0,"rgba(255,255,220,0.95)");
-      fg.addColorStop(1,"rgba(255,255,220,0)");
-      ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sx+dir*9,187,18,0,6.28);ctx.fill();
-    }
+function togglePoles() {
+  if (Math.abs(state.speed) > 10) {
+    showToast('Зупиніться, щоб підняти або опустити штанги!');
+    return;
   }
-  spotter(44,1,"#2563eb",st.w1,st.f1);
-  spotter(414,-1,"#ea580c",st.w2,st.f2);
+  if (state.dewired) {
+    state.dewired = false;
+    state.polesUp = true;
+    showToast('Штанги встановлено на контактну мережу!');
+    return;
+  }
+  state.polesUp = !state.polesUp;
+  if (state.polesUp) {
+    showToast('Штанги піднято на лінію.');
+  } else {
+    showToast(state.vehicle.autonomous
+      ? 'Штанги опущено — увімкнено автономний хід (Solaris № 511)!'
+      : 'Штанги опущено — живлення від мережі вимкнено.');
+  }
+}
 
-  // Высокий стройный 2D-флэт кузов по референсу (правый борт + передок вправо)
-  var stopped=(st.dProg>0.05||st.poles);
-  var by=(st.paused||stopped)?0:Math.sin(sec*14)*0.75;
-  var fw=98,fh=124;
-  var fx=t.art?292:286;
-  var fy=78+by;
-  var bx=t.art?64:74;
-  var bw=fx-bx;
+function update(dt) {
+  // Тяга возможна, если двери закрыты и есть питание (штанги на линии или автономный ход)
+  const hasPower = (state.polesUp && !state.dewired) || state.vehicle.autonomous;
+  const gas = state.keys['KeyD'] || state.keys['ArrowRight'];
+  const brake = state.keys['KeyS'] || state.keys['ArrowDown'] || state.keys['KeyA'] || state.keys['ArrowLeft'];
 
-  // Тень под троллейбусом
-  ctx.fillStyle="rgba(0,0,0,0.55)";
-  ctx.beginPath();
-  ctx.ellipse((bx+fx+fw)/2,fy+fh+5,(fx+fw-bx)*0.52,7,0,0,6.28);
-  ctx.fill();
-
-  // Крышевое оборудование (задние дуги, блок резисторов, кондиционер)
-  ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1.6;
-  ctx.beginPath();
-  ctx.arc(bx+26,fy+4,4.2,Math.PI,0);
-  ctx.arc(bx+37,fy+4,4.2,Math.PI,0);
-  ctx.stroke();
-
-  ctx.fillStyle="#cbd5e1";
-  ctx.fillRect(bx+48,fy-4,26,7);
-  ctx.fillStyle="#94a3b8";
-  ctx.fillRect(bx+94,fy-2,42,5.5);
-  ctx.fillStyle="#475569";
-  ctx.fillRect(bx+98,fy-0.5,14,2);ctx.fillRect(bx+117,fy-0.5,14,2);
-
-  // Штанги и токоприёмники (тянутся влево-вверх к проводам)
-  var p=st.pProg;
-  var baseX=bx+82,baseY=fy+1;
-  var t1x=(bx+26)+(bx+56-(bx+26))*p,t1y=23+(fy+8-23)*p;
-  var t2x=(bx+46)+(bx+72-(bx+46))*p,t2y=32+(fy+10-32)*p;
-
-  ctx.strokeStyle=t.num==="208"?"#facc15":"#f1f5f9";ctx.lineWidth=2.6;
-  ctx.beginPath();
-  ctx.moveTo(baseX,baseY);ctx.lineTo(t1x,t1y);
-  ctx.moveTo(baseX+11,baseY);ctx.lineTo(t2x,t2y);
-  ctx.stroke();
-
-  if(st.spark>0&&p<0.25){
-    if(!st.sparkPlayed){
-      st.sparkPlayed=1;
-      arcSpark();
-      spawnSparks(t1x,t1y);
-      spawnSparks(t2x,t2y);
-    }
-    var spGrad=ctx.createRadialGradient(t1x,t1y,1,t1x,t1y,14);
-    spGrad.addColorStop(0,"#ffffff");
-    spGrad.addColorStop(0.5,"#38bdf8");
-    spGrad.addColorStop(1,"rgba(56,189,248,0)");
-    ctx.fillStyle=spGrad;
-    ctx.beginPath();ctx.arc(t1x,t1y,14,0,6.28);ctx.arc(t2x,t2y,14,0,6.28);ctx.fill();
+  if (gas && !state.doorsOpen && hasPower) {
+    state.speed = Math.min(state.maxSpeed, state.speed + 230 * dt);
+  } else if (brake) {
+    state.speed = Math.max(0, state.speed - 420 * dt);
+  } else {
+    // Выбег
+    state.speed = Math.max(0, state.speed - 95 * dt);
   }
 
-  for(var si=sparkBits.length-1;si>=0;si--){
-    var sb=sparkBits[si];
-    sb.x+=sb.vx*dt;
-    sb.y+=sb.vy*dt;
-    sb.vy+=160*dt;
-    sb.life-=dt;
-    if(sb.life<=0){sparkBits.splice(si,1);continue;}
-    ctx.fillStyle="#bae6fd";
-    ctx.fillRect(sb.x,sb.y,2,2);
+  state.x += state.speed * dt;
+  state.wheelAngle += (state.speed * dt) / 18;
+
+  // Зацикливание маршрута по кругу Черновцов
+  if (state.x > state.worldLength) {
+    state.x = 250;
+    state.lastStopServed = -1;
+    showToast('Нове коло по маршруту Чернівців!');
   }
 
-  // Правый борт (основная заливка по слоям как на референсе)
-  ctx.fillStyle=t.top;ctx.fillRect(bx,fy+3,bw,54);
-  ctx.fillStyle=t.bot;ctx.fillRect(bx,fy+57,bw,55);
-
-  if(t.stripe){
-    ctx.fillStyle=t.stripe;
-    ctx.fillRect(bx,fy+6,bw,6.5);
-    ctx.fillRect(bx,fy+51,bw,16);
-  }
-
-  // Белая вентиляционная решётка в задней части борта
-  ctx.fillStyle="rgba(255,255,255,0.45)";
-  for(var vy=fy+68;vy<fy+94;vy+=3.2)ctx.fillRect(bx+3.5,vy,8,1.3);
-
-  // Двери и окна по правому борту (высокие створки в пол)
-  var doorW=19;
-  var dRearX=bx+15;
-  var dFrontX=fx-doorW-4;
-  var dMidX=bx+bw*0.51-doorW/2;
-
-  function drawWindowGroup(x0,x1,n){
-    if(x1-x0<12)return;
-    var gap=2.5;
-    var ww=(x1-x0-gap*(n+1))/n;
-    for(var k=0;k<n;k++){
-      drawWindowPane(x0+gap+k*(ww+gap),fy+14,ww,34);
-    }
-  }
-
-  if(t.art){
-    var artX=bx+bw*0.56;
-    drawDoorBay(dRearX,fy+14,doorW,96,t.stripe,st.dProg);
-    drawWindowGroup(dRearX+doorW,artX-6,2);
-    ctx.fillStyle="#27272a";ctx.fillRect(artX-6,fy+5,11,106);
-    ctx.fillStyle="#3f3f46";ctx.fillRect(artX-2,fy+5,3,106);
-    drawWindowGroup(artX+5,dFrontX,2);
-    drawDoorBay(dFrontX,fy+14,doorW,96,t.stripe,st.dProg);
-  }else{
-    drawDoorBay(dRearX,fy+14,doorW,96,t.stripe,st.dProg);
-    drawWindowGroup(dRearX+doorW,dMidX,2);
-    drawDoorBay(dMidX,fy+14,doorW,96,t.stripe,st.dProg);
-    drawWindowGroup(dMidX+doorW,dFrontX,2);
-    drawDoorBay(dFrontX,fy+14,doorW,96,t.stripe,st.dProg);
-  }
-
-  // Оранжевые боковые габариты
-  ctx.fillStyle="#f97316";
-  ctx.fillRect(bx+11,fy+99,4.5,2.5);
-  ctx.fillRect(bx+bw*0.72,fy+99,4.5,2.5);
-
-  // Колёсные арки и диски с болтами
-  var wheels=t.art?[bx+38,bx+bw*0.64,fx-26]:[bx+48,fx-26];
-  wheels.forEach(function(wx){
-    ctx.fillStyle="#0d1016";
-    ctx.beginPath();ctx.arc(wx,fy+113,18,Math.PI,0);ctx.fill();
-    drawWheel(wx,fy+114);
-  });
-
-  // Флажки для ретро 208
-  if(t.flags){
-    [fx+54,fx+70].forEach(function(flx){
-      ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(flx,fy);ctx.lineTo(flx+2,fy-13);ctx.stroke();
-      ctx.fillStyle="#2563eb";ctx.fillRect(flx+2,fy-13,10,4);
-      ctx.fillStyle="#facc15";ctx.fillRect(flx+2,fy-9,10,4);
+  // Проверка проезда спецчастей на высокой скорости (> 32 км/ч)
+  if (state.polesUp && !state.dewired && state.speed > 320) {
+    SWITCHES.forEach(sx => {
+      if (Math.abs(state.x - 165 - sx) < 8 && Math.random() < 0.08) {
+        state.dewired = true;
+        showToast('Схід штанг на спецчастині! Зупиніться і натисніть [P].');
+      }
     });
   }
 
-  // Левое зеркало (у передней двери, с жёлтым маршрутоуказателем как на референсе)
-  ctx.strokeStyle="#111827";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(fx,fy+24);ctx.lineTo(fx-6,fy+24);ctx.lineTo(fx-6,fy+42);ctx.stroke();
-  ctx.fillStyle="#111827";ctx.fillRect(fx-9,fy+26,5,14);
-  if(!t.svc){
-    ctx.fillStyle="#facc15";ctx.font="bold 10px sans-serif";ctx.textAlign="right";
-    ctx.fillText(r.id,fx-11,fy+19);
+  // Плавная анимация дверей
+  const targetDoor = state.doorsOpen ? 1 : 0;
+  state.doorProgress += (targetDoor - state.doorProgress) * Math.min(1, dt * 7);
+
+  // Таймер моргашки
+  if (state.headlightsFlash > 0) state.headlightsFlash = Math.max(0, state.headlightsFlash - dt);
+
+  // Встречный трафик
+  state.aiTraffic.forEach(ai => {
+    ai.x -= ai.speed * dt;
+    if (ai.flashTimer > 0) ai.flashTimer = Math.max(0, ai.flashTimer - dt);
+    if (ai.x < state.x - 1400) {
+      ai.x = state.x + 2600 + Math.random() * 1400;
+      ai.replied = false;
+    }
+  });
+
+  // Обновление HUD
+  const kmh = Math.round(state.speed / 10);
+  document.getElementById('hudSpeed').textContent = kmh;
+  const polesEl = document.getElementById('hudPoles');
+  if (state.dewired) {
+    polesEl.textContent = 'СХІД!';
+    polesEl.style.color = '#ef5350';
+  } else if (state.polesUp) {
+    polesEl.textContent = 'НА ЛІНІЇ';
+    polesEl.style.color = '#66bb6a';
+  } else if (state.vehicle.autonomous) {
+    polesEl.textContent = 'АВТОНОМ';
+    polesEl.style.color = '#29b6f6';
+  } else {
+    polesEl.textContent = 'ОПУЩЕНІ';
+    polesEl.style.color = '#ffa726';
   }
+}
 
-  // Правое зеркало (снаружи справа)
-  ctx.strokeStyle="#111827";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(fx+fw,fy+24);ctx.lineTo(fx+fw+5,fy+24);ctx.lineTo(fx+fw+5,fy+42);ctx.stroke();
-  ctx.fillStyle="#111827";ctx.fillRect(fx+fw+3,fy+26,5,14);
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  const camX = state.x - W * 0.34;
+  drawWorld(camX);
+  requestAnimationFrame(loop);
+}
 
-  // Передок троллейбуса (справа)
-  ctx.fillStyle=t.top;ctx.fillRect(fx,fy,fw,fh*0.56);
-  ctx.fillStyle=t.bot;ctx.fillRect(fx,fy+fh*0.54,fw,fh*0.46);
-
-  if(t.stripe){
-    ctx.fillStyle=t.stripe;
-    ctx.fillRect(fx,fy+2,fw,4.5);
-    ctx.fillRect(fx,fy+80,fw,15);
+// ============================================================================
+// 6. УПРАВЛЕНИЕ С КЛАВИАТУРЫ, КНОПОК И ДЕПО
+// ============================================================================
+window.addEventListener('keydown', e => {
+  state.keys[e.code] = true;
+  if (e.code === 'Space') { e.preventDefault(); toggleDoors(); }
+  if (e.code === 'KeyF') triggerFlash();
+  if (e.code === 'KeyH') playHorn();
+  if (e.code === 'KeyP') togglePoles();
+  if (e.code === 'KeyX') {
+    state.hazardOn = !state.hazardOn;
+    document.getElementById('btnHazard').classList.toggle('active', state.hazardOn);
   }
+  if (e.code === 'KeyM') cycleRoute();
+});
+window.addEventListener('keyup', e => {
+  state.keys[e.code] = false;
+});
 
-  // Электронное табло
-  var dispTxt=t.txtKey?tr[t.txtKey]:(t.txt||r.t);
-  ctx.fillStyle="#0c0e12";ctx.fillRect(fx+7,fy+6,fw-14,16);
-  ctx.fillStyle=t.cityCol||(t.txtKey||t.txt?"#f8fafc":"#fbbf24");ctx.font="bold 9.5px monospace";ctx.textAlign="center";
-  ctx.fillText(dispTxt.slice(0,17),fx+fw/2,fy+17);
+function cycleRoute() {
+  state.routeIndex = (state.routeIndex + 1) % ROUTES_LIST.length;
+  updateHudHeader();
+}
 
-  // Лобовое стекло
-  ctx.fillStyle="#1e2734";ctx.fillRect(fx+7,fy+25,fw-14,47);
-  ctx.fillStyle="rgba(255,255,255,0.11)";
-  ctx.beginPath();
-  ctx.moveTo(fx+14,fy+71);ctx.lineTo(fx+28,fy+26);ctx.lineTo(fx+39,fy+26);ctx.lineTo(fx+25,fy+71);
-  ctx.fill();
+function updateHudHeader() {
+  const v = state.vehicle;
+  const r = ROUTES_LIST[state.routeIndex];
+  document.getElementById('hudVehicleTitle').textContent = `№ ${v.number} • ${v.model}`;
+  const routeTxt = (v.id === '205' || v.id === '208')
+    ? `${v.routeDest}`
+    : `Маршрут ${r.num}: ${r.name}`;
+  document.getElementById('hudRouteSub').textContent = routeTxt;
+}
 
-  // Водитель и руль
-  ctx.fillStyle="#d97706";ctx.beginPath();ctx.arc(fx+65,fy+52,5.8,0,6.28);ctx.fill();
-  ctx.strokeStyle="#090d16";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(fx+65,fy+62,6.5,3.14,0);ctx.stroke();
+// Кнопки на экране
+document.getElementById('btnFlash').addEventListener('click', triggerFlash);
+document.getElementById('btnHorn').addEventListener('click', playHorn);
+document.getElementById('btnDoors').addEventListener('click', toggleDoors);
+document.getElementById('btnPoles').addEventListener('click', togglePoles);
+document.getElementById('btnRoute').addEventListener('click', cycleRoute);
+document.getElementById('btnHazard').addEventListener('click', () => {
+  state.hazardOn = !state.hazardOn;
+  document.getElementById('btnHazard').classList.toggle('active', state.hazardOn);
+});
 
-  // Дворники на кронштейнах
-  ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;
-  ctx.beginPath();
-  ctx.moveTo(fx+28,fy+72);ctx.lineTo(fx+14,fy+56);
-  ctx.moveTo(fx+64,fy+72);ctx.lineTo(fx+48,fy+56);
-  ctx.stroke();
+// Удержание кнопок Газ / Тормоз мышью или тачем
+const btnGas = document.getElementById('btnGas');
+const btnBrake = document.getElementById('btnBrake');
+['mousedown', 'touchstart'].forEach(ev => {
+  btnGas.addEventListener(ev, e => { e.preventDefault(); state.keys['KeyD'] = true; });
+  btnBrake.addEventListener(ev, e => { e.preventDefault(); state.keys['KeyS'] = true; });
+});
+['mouseup', 'mouseleave', 'touchend'].forEach(ev => {
+  btnGas.addEventListener(ev, () => { state.keys['KeyD'] = false; });
+  btnBrake.addEventListener(ev, () => { state.keys['KeyS'] = false; });
+});
 
-  // Жёлтая табличка маршрута в левом нижнем углу стекла
-  if(!t.svc){
-    ctx.fillStyle="#fef08a";ctx.fillRect(fx+10,fy+52,15,15);
-    ctx.fillStyle="#111827";ctx.font="bold 11.5px sans-serif";ctx.textAlign="center";ctx.fillText(r.id,fx+17.5,fy+63.5);
-  }
+// Депо (окно выбора из 15 троллейбусов с живым 2D-превью)
+const depotModal = document.getElementById('depotModal');
+const depotGrid = document.getElementById('depotGrid');
 
-  // Бортовой номер спереди
-  if(t.skoda){
-    ctx.fillStyle="#ffffff";ctx.font="bold 14px sans-serif";ctx.textAlign="right";
-    ctx.fillText(t.num,fx+fw-10,fy+67);
-  }else{
-    ctx.fillStyle=t.cityCol||"#ffffff";ctx.font="bold 12px monospace";ctx.textAlign="left";
-    ctx.fillText(t.num,fx+11,fy+87);
-  }
-
-  // Эмблема (Škoda / классический ромб)
-  if(t.skoda){
-    drawSkodaEmblem(fx+fw/2,fy+87,6);
-  }else if(t.emb){
-    ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(fx+49,fy+90);ctx.lineTo(fx+33,fy+99);ctx.lineTo(fx+49,fy+106);ctx.lineTo(fx+65,fy+99);ctx.closePath();ctx.fill();
-  }
-
-  // Бампер и брызговики
-  ctx.fillStyle="#18181b";ctx.fillRect(fx-2,fy+fh-10,fw+4,8);
-  ctx.fillStyle="#09090b";ctx.fillRect(fx+8,fy+fh-2,15,6);ctx.fillRect(fx+fw-23,fy+fh-2,15,6);
-
-  // Плавный свет фар
-  var targetBase=st.light==="off"?0:(st.light==="low"?0.55:1);
-  st.lightSmooth+=(targetBase-st.lightSmooth)*Math.min(1,0.16);
-  var targetFlash=st.flash>0?1:0;
-  st.flashSmooth+=(targetFlash-st.flashSmooth)*Math.min(1,0.28);
-
-  var power=Math.min(1,st.lightSmooth+st.flashSmooth*0.75);
-  var isHighBeam=st.flashSmooth>0.25||st.light==="high";
-  var lx=fx+19,rx=fx+fw-19,hy=fy+102;
-  var nightBoost=st.daytime==="night"?1.45:(st.daytime==="evening"?1.2:1);
-
-  if(power>0.01){
-    var bl=isHighBeam?66:38,bs=isHighBeam?27:17;
-    var alpha=Math.min(0.82,(isHighBeam?0.48:0.3)*power*nightBoost);
-    [lx,rx].forEach(function(hx){
-      var cone=ctx.createLinearGradient(hx,hy,hx,hy+bl);
-      cone.addColorStop(0,"rgba(255,252,220,"+alpha.toFixed(3)+")");
-      cone.addColorStop(0.6,"rgba(254,240,138,"+(alpha*0.45).toFixed(3)+")");
-      cone.addColorStop(1,"rgba(254,240,138,0)");
-      ctx.fillStyle=cone;
-      ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+5,hy);ctx.lineTo(hx+bs,hy+bl);ctx.lineTo(hx-bs,hy+bl);ctx.closePath();ctx.fill();
+function renderDepotCards() {
+  depotGrid.innerHTML = '';
+  FLEET.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'fleet-card' + (state.vehicle.id === v.id ? ' selected' : '');
+    card.innerHTML = `
+      <div class="fleet-card-top">
+        <span class="fleet-num">№ ${v.number}${v.subNumber ? ' (' + v.subNumber + ')' : ''}</span>
+        <span class="fleet-type">${v.articulated ? 'Гармошка • 4 дв.' : v.doors + ' дв.'}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;">${v.model}</div>
+      <canvas class="fleet-preview" width="260" height="92"></canvas>
+      <div class="fleet-desc">${v.desc}</div>
+    `;
+    const pCanvas = card.querySelector('canvas');
+    const pCtx = pCanvas.getContext('2d');
+    drawTrolleybus2D(pCtx, v, {
+      x: v.articulated ? 216 : 196,
+      y: 84,
+      scale: v.articulated ? 0.39 : 0.49,
+      polesUp: false
     });
-  }
 
-  // Фары и ореол
-  [lx,rx].forEach(function(hx){
-    if(power>0.05){
-      var hg=ctx.createRadialGradient(hx,hy,1,hx,hy,13);
-      hg.addColorStop(0,"rgba(255,255,240,"+(0.95*power).toFixed(2)+")");
-      hg.addColorStop(1,"rgba(254,240,138,0)");
-      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,13,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=power>0.05?"#fef9c3":"#94a3b8";
-    ctx.beginPath();ctx.arc(hx,hy,6,0,6.28);ctx.fill();
-    ctx.strokeStyle="#1e293b";ctx.lineWidth=1.2;ctx.stroke();
+    card.addEventListener('click', () => {
+      state.vehicle = v;
+      state.dewired = false;
+      state.polesUp = true;
+      state.doorsOpen = false;
+      document.getElementById('btnDoors').classList.remove('active');
+      updateHudHeader();
+      spawnTraffic();
+      depotModal.classList.add('hidden');
+      showToast(`Виїхав на лінію: № ${v.number} (${v.model})`);
+    });
+    depotGrid.appendChild(card);
   });
-
-  // Оранжевые поворотники / аварийка по краям от фар
-  var bon=st.haz&&Math.floor(sec*3.2)%2===0;
-  [fx+5,fx+fw-11].forEach(function(bx0){
-    if(bon){
-      var bg=ctx.createRadialGradient(bx0+3,fy+102,1,bx0+3,fy+102,11);
-      bg.addColorStop(0,"rgba(251,146,60,0.95)");
-      bg.addColorStop(1,"rgba(251,146,60,0)");
-      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx0+3,fy+102,11,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=bon?"#fb923c":"#9a3412";
-    ctx.fillRect(bx0,fy+98,6,8);
-  });
-
-  drawWeatherOverlay(w,h,dt);
 }
 
-var last=performance.now();
-function frame(now){
-  var dt=Math.min(0.05,(now-last)/1000);last=now;var sec=now/1000;
-  if(!st.paused){
-    var speedFactor=Math.max(0,1-st.dProg*1.25)*(st.poles?0.32:1);
-    st.road+=75*speedFactor*dt;
-    st.cloudX+=6*dt;
-    st.pProg+=((st.poles?1:0)-st.pProg)*Math.min(1,dt*6);
-    st.dProg+=((st.doors?1:0)-st.dProg)*Math.min(1,dt*5.5);
-    if(st.flash>0){st.flash=Math.max(0,st.flash-dt);if(st.flash===0)ui();}
-    if(st.spark>0)st.spark=Math.max(0,st.spark-dt);
-    if(st.w1>0)st.w1=Math.max(0,st.w1-dt);if(st.w2>0)st.w2=Math.max(0,st.w2-dt);
-    if(st.f1>0)st.f1=Math.max(0,st.f1-dt);if(st.f2>0)st.f2=Math.max(0,st.f2-dt);
-    if(st.cd>0)st.cd=Math.max(0,st.cd-dt);
-    if(st.haz){
-      var prevPhase=Math.floor(st.hazTick*3.2)%2===0;
-      st.hazTick+=dt;
-      var curPhase=Math.floor(st.hazTick*3.2)%2===0;
-      if(curPhase!==prevPhase)relayClick(curPhase);
-    }
-  }
-  drawScene(sec,dt);
-  requestAnimationFrame(frame);
-}
-ui();
-requestAnimationFrame(frame);
+document.getElementById('btnDepot').addEventListener('click', () => {
+  renderDepotCards();
+  depotModal.classList.remove('hidden');
+});
+document.getElementById('btnCloseDepot').addEventListener('click', () => {
+  depotModal.classList.add('hidden');
+});
+
+updateHudHeader();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
