@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CheTroll — Тролейбуси Чернівців (2D Flat • Новорічне оновлення)</title>
+<title>CheTroll — Тролейбуси Чернівців (2D Flat)</title>
 <style>
   :root {
     --bg-dark: #141820;
@@ -120,10 +120,10 @@
     padding: 14px;
   }
 
-  /* Верхняя панель HUD (под новогодней гирляндой) */
+  /* Верхняя панель HUD */
   .hud-top {
     position: fixed;
-    top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+    top: max(10px, env(safe-area-inset-top));
     left: 10px;
     right: 10px;
     display: flex;
@@ -200,7 +200,7 @@
   /* Панель атмосферы (сезон, время суток, погода) */
   .env-drawer {
     position: fixed;
-    top: 116px;
+    top: 72px;
     right: 10px;
     width: min(330px, calc(100vw - 20px));
     background: rgba(20, 26, 36, 0.96);
@@ -448,7 +448,7 @@
   /* Всплывающее уведомление */
   .toast {
     position: fixed;
-    top: 116px;
+    top: 86px;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(20, 26, 36, 0.95);
@@ -480,7 +480,7 @@
 <div class="main-menu-overlay" id="mainMenuOverlay">
   <div class="menu-box">
     <div class="menu-title">Che<span>Troll</span></div>
-    <div class="menu-subtitle">Симулятор тролейбусів Чернівців • Новорічне оновлення</div>
+    <div class="menu-subtitle">Симулятор тролейбусів Чернівців</div>
 
     <div class="menu-buttons" id="menuMainButtons">
       <button class="menu-btn primary" id="btnMenuStart" type="button">Почати гру</button>
@@ -614,7 +614,7 @@
   </div>
 </div>
 
-<!-- Магазин раритетних тролейбусів за монети -->
+<!-- Магазин раритетных троллейбусов за монеты -->
 <div class="modal-backdrop hidden" id="shopModal">
   <div class="depot-modal">
     <div class="depot-header">
@@ -1114,43 +1114,134 @@ function savePlayerProgress() {
       coins: state.coins,
       unlockedIds: state.unlockedIds
     }));
-  } catch (e) {}
+  } catch (e) {
+    // Игнорируем ошибку, если хранилище недоступно
+  }
 }
 
 const savedProgress = loadPlayerProgress();
 
 // ============================================================================
-// 3. МАРШРУТЫ, СТРЕЛКИ И СВЕТОФОРЫ
+// 3. МАРШРУТЫ (ПЕРЕГОНЫ ~550 МЕТРОВ = 5600 PX), СТРЕЛКИ И СВЕТОФОРЫ
 // ============================================================================
 const ROUTES_DATA = [
-  { num: '1', name: 'Університет — Вулиця Ясська', stopNames: ['Університет', 'Соборна площа', 'Вулиця Сторожинецька', 'Мікрорайон', 'Вулиця Ясська'] },
-  { num: '2', name: 'Університет — Гравітон', stopNames: ['Університет', 'Центральна Площа', 'Фастівська', 'Гравітон'] },
-  { num: '3', name: 'Дріждзавод — Училище 15', stopNames: ['Дріждзавод', 'З/Д Вокзал', 'Центральна Площа', 'Соборна площа', 'Автовокзал', 'Училище 15'] },
-  { num: '4', name: 'Університет — Музей архітектури', stopNames: ['Університет', 'Центральна Площа', 'Кишинівська', 'Музей архітектури'] },
-  { num: '5', name: 'Калинівський Ринок — Вулиця Південно-Кільцева', stopNames: ['Калинівський Ринок', 'Дріждзавод', 'З/Д Вокзал', 'Центральна площа', 'Соборна площа', 'Проспект', 'Вулиця Південно-Кільцева'] },
-  { num: '6', name: 'Соборна Площа — Училище 15', stopNames: ['Соборна Площа', 'Сторожинецька', 'Проспект', 'Комарова', 'Автовокзал', 'Училище 15'] },
-  { num: '8', name: 'Університет — Вулиця Південно-Кільцева', stopNames: ['Університет', 'Соборна площа', 'Сторожинецька', 'Проспект', 'Вулиця Південно-Кільцева'] }
+  {
+    num: '1',
+    name: 'Університет — Вулиця Ясська',
+    stopNames: [
+      'Університет',
+      'Соборна площа',
+      'Вулиця Сторожинецька',
+      'Мікрорайон',
+      'Вулиця Ясська'
+    ]
+  },
+  {
+    num: '2',
+    name: 'Університет — Гравітон',
+    stopNames: [
+      'Університет',
+      'Центральна Площа',
+      'Фастівська',
+      'Гравітон'
+    ]
+  },
+  {
+    num: '3',
+    name: 'Дріждзавод — Училище 15',
+    stopNames: [
+      'Дріждзавод',
+      'З/Д Вокзал',
+      'Центральна Площа',
+      'Соборна площа',
+      'Автовокзал',
+      'Училище 15'
+    ]
+  },
+  {
+    num: '4',
+    name: 'Університет — Музей архітектури',
+    stopNames: [
+      'Університет',
+      'Центральна Площа',
+      'Кишинівська',
+      'Музей архітектури'
+    ]
+  },
+  {
+    num: '5',
+    name: 'Калинівський Ринок — Вулиця Південно-Кільцева',
+    stopNames: [
+      'Калинівський Ринок',
+      'Дріждзавод',
+      'З/Д Вокзал',
+      'Центральна площа',
+      'Соборна площа',
+      'Проспект',
+      'Вулиця Південно-Кільцева'
+    ]
+  },
+  {
+    num: '6',
+    name: 'Соборна Площа — Училище 15',
+    stopNames: [
+      'Соборна Площа',
+      'Сторожинецька',
+      'Проспект',
+      'Комарова',
+      'Автовокзал',
+      'Училище 15'
+    ]
+  },
+  {
+    num: '8',
+    name: 'Університет — Вулиця Південно-Кільцева',
+    stopNames: [
+      'Університет',
+      'Соборна площа',
+      'Сторожинецька',
+      'Проспект',
+      'Вулиця Південно-Кільцева'
+    ]
+  }
 ];
 
 const STOP_SPACING = 5600;
 
 function getRouteStops(routeIndex) {
   const route = ROUTES_DATA[routeIndex];
-  return route.stopNames.map((name, idx) => ({ x: 560 + idx * STOP_SPACING, name }));
+  return route.stopNames.map((name, idx) => ({
+    x: 560 + idx * STOP_SPACING,
+    name
+  }));
 }
+
 function getRouteSwitches(stops) {
   const sw = [];
-  for (let i = 0; i < stops.length - 1; i++) sw.push({ x: Math.round(stops[i].x + STOP_SPACING * 0.68), warned: false });
+  for (let i = 0; i < stops.length - 1; i++) {
+    sw.push({
+      x: Math.round(stops[i].x + STOP_SPACING * 0.68),
+      warned: false
+    });
+  }
   return sw;
 }
+
 function getRouteTrafficLights(stops) {
   const lights = [];
-  for (let i = 0; i < stops.length - 1; i++) lights.push({ x: Math.round(stops[i].x + STOP_SPACING * 0.36), phaseOffset: i * 5.2, passedRed: false, warned: false });
+  for (let i = 0; i < stops.length - 1; i++) {
+    lights.push({
+      x: Math.round(stops[i].x + STOP_SPACING * 0.36),
+      phaseOffset: i * 5.2,
+      passedRed: false,
+      warned: false
+    });
+  }
   return lights;
 }
 
 // ============================================================================
-// 4. АТМОСФЕРА, ДЕРЕВЬЯ И ЧАСТИЦЫ
+// 4. АТМОСФЕРА, ФОНОВЫЕ И УЛИЧНЫЕ ДЕРЕВЬЯ
 // ============================================================================
 const SEASONS = [
   { id: 'winter', label: 'Зима' },
@@ -1158,17 +1249,20 @@ const SEASONS = [
   { id: 'summer', label: 'Літо' },
   { id: 'autumn', label: 'Осінь' }
 ];
+
 const TIMES_OF_DAY = [
   { id: 'day', label: 'День' },
   { id: 'evening', label: 'Вечір' },
   { id: 'night', label: 'Ніч' }
 ];
+
 const WEATHERS = [
   { id: 'clear', label: 'Ясно' },
   { id: 'cloudy', label: 'Хмарно' },
   { id: 'rain', label: 'Дощ' },
   { id: 'snow', label: 'Сніг' }
 ];
+
 const TREE_TYPES = ['pine', 'birch', 'oak', 'poplar'];
 
 function getBackgroundTrees() {
@@ -1177,17 +1271,27 @@ function getBackgroundTrees() {
     const hash = Math.abs(i * 9301 + 49297) % 233280;
     const r1 = hash / 233280;
     const r2 = ((Math.abs(i * 4219 + 17389)) % 1000) / 1000;
-    list.push({ index: i, offsetX: 60 + r1 * 150, type: TREE_TYPES[Math.abs(i * 7 + 3) % TREE_TYPES.length], scale: 0.82 + r2 * 0.42 });
+    list.push({
+      index: i,
+      offsetX: 60 + r1 * 150,
+      type: TREE_TYPES[Math.abs(i * 7 + 3) % TREE_TYPES.length],
+      scale: 0.82 + r2 * 0.42
+    });
   }
   return list;
 }
+
 function getStreetTrees() {
   const list = [];
   for (let i = -2; i <= 140; i++) {
     const hash = Math.abs(i * 6151 + 19381) % 10000;
     const r1 = hash / 10000;
     const r2 = ((Math.abs(i * 3571 + 8821)) % 1000) / 1000;
-    list.push({ worldX: i * 340 + 130 + r1 * 110, type: TREE_TYPES[Math.abs(i * 5 + 1) % TREE_TYPES.length], scale: 0.72 + r2 * 0.28 });
+    list.push({
+      worldX: i * 340 + 130 + r1 * 110,
+      type: TREE_TYPES[Math.abs(i * 5 + 1) % TREE_TYPES.length],
+      scale: 0.72 + r2 * 0.28
+    });
   }
   return list;
 }
@@ -1195,50 +1299,71 @@ function getStreetTrees() {
 const BG_TREES = getBackgroundTrees();
 const STREET_TREES = getStreetTrees();
 
-const particles = Array.from({ length: 165 }, () => ({
+const particles = Array.from({ length: 95 }, () => ({
   x: Math.random(),
   y: Math.random(),
   speed: 0.4 + Math.random() * 0.7,
-  len: 6 + Math.random() * 10,
-  r: 1.8 + Math.random() * 2.5
+  len: 6 + Math.random() * 10
 }));
-
-const snowSpray = [];
 
 // ============================================================================
 // 5. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
 // ============================================================================
 class TrolleySoundEngine {
   constructor() {
-    this.ctx = null; this.enabled = false;
-    this.motorOsc1 = null; this.motorOsc2 = null; this.motorGain = null;
-    this.inverterOsc = null; this.inverterGain = null;
-    this.compressorTimer = 0; this.lastHazardPhase = -1;
+    this.ctx = null;
+    this.enabled = false;
+    this.motorOsc1 = null;
+    this.motorOsc2 = null;
+    this.motorGain = null;
+    this.inverterOsc = null;
+    this.inverterGain = null;
+    this.compressorTimer = 0;
+    this.lastHazardPhase = -1;
   }
+
   init() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
-    this.motorOsc1 = this.ctx.createOscillator(); this.motorOsc2 = this.ctx.createOscillator();
+
+    this.motorOsc1 = this.ctx.createOscillator();
+    this.motorOsc2 = this.ctx.createOscillator();
     this.motorGain = this.ctx.createGain();
     const motorFilter = this.ctx.createBiquadFilter();
-    this.motorOsc1.type = 'sawtooth'; this.motorOsc2.type = 'triangle';
-    motorFilter.type = 'lowpass'; motorFilter.frequency.value = 420;
-    this.motorGain.gain.value = 0.0001;
-    this.motorOsc1.connect(motorFilter); this.motorOsc2.connect(motorFilter);
-    motorFilter.connect(this.motorGain); this.motorGain.connect(this.ctx.destination);
-    this.motorOsc1.start(); this.motorOsc2.start();
 
-    this.inverterOsc = this.ctx.createOscillator(); this.inverterGain = this.ctx.createGain();
-    this.inverterOsc.type = 'sine'; this.inverterGain.gain.value = 0.0001;
-    this.inverterOsc.connect(this.inverterGain); this.inverterGain.connect(this.ctx.destination);
+    this.motorOsc1.type = 'sawtooth';
+    this.motorOsc2.type = 'triangle';
+    motorFilter.type = 'lowpass';
+    motorFilter.frequency.value = 420;
+
+    this.motorGain.gain.value = 0.0001;
+
+    this.motorOsc1.connect(motorFilter);
+    this.motorOsc2.connect(motorFilter);
+    motorFilter.connect(this.motorGain);
+    this.motorGain.connect(this.ctx.destination);
+
+    this.motorOsc1.start();
+    this.motorOsc2.start();
+
+    this.inverterOsc = this.ctx.createOscillator();
+    this.inverterGain = this.ctx.createGain();
+    this.inverterOsc.type = 'sine';
+    this.inverterGain.gain.value = 0.0001;
+
+    this.inverterOsc.connect(this.inverterGain);
+    this.inverterGain.connect(this.ctx.destination);
     this.inverterOsc.start();
   }
+
   toggle() {
     this.init();
     if (!this.ctx) return false;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
     this.enabled = !this.enabled;
     if (!this.enabled && this.motorGain && this.inverterGain) {
       const now = this.ctx.currentTime;
@@ -1247,82 +1372,142 @@ class TrolleySoundEngine {
     }
     return this.enabled;
   }
+
   update(dt, speed, maxSpeed, isGas, isBrake, hasPower, vehicleFamily, hazardOn) {
     if (!this.enabled || !this.ctx || !this.motorGain) return;
     const now = this.ctx.currentTime;
     const ratio = Math.min(1, Math.abs(speed) / maxSpeed);
     const isModern = ['laz', 'pts', 'solaris', 'hess_artic', 'volvo_hess', '21tr'].includes(vehicleFamily);
+
     const baseFreq = isModern ? (65 + ratio * 240) : (55 + ratio * 290);
     this.motorOsc1.frequency.setTargetAtTime(baseFreq, now, 0.06);
     this.motorOsc2.frequency.setTargetAtTime(baseFreq * 1.98, now, 0.06);
+
     const loadBoost = (isGas && hasPower) ? 1.35 : (isBrake && ratio > 0.05 ? 1.15 : 0.7);
     const targetMotorVol = ratio > 0.01 ? Math.min(0.055, (0.01 + ratio * 0.032) * loadBoost) : 0.0001;
     this.motorGain.gain.setTargetAtTime(targetMotorVol, now, 0.08);
+
     const invFreq = isModern ? (420 + ratio * 980) : (320 + ratio * 520);
     this.inverterOsc.frequency.setTargetAtTime(invFreq, now, 0.05);
     let targetInvVol = 0.0001;
-    if (ratio > 0.02 && (isGas || isBrake)) targetInvVol = isModern ? (0.006 + ratio * 0.016) : (0.002 + ratio * 0.004);
+    if (ratio > 0.02 && (isGas || isBrake)) {
+      targetInvVol = isModern ? (0.006 + ratio * 0.016) : (0.002 + ratio * 0.004);
+    }
     this.inverterGain.gain.setTargetAtTime(targetInvVol, now, 0.07);
+
     if (hazardOn) {
       const phase = Math.floor(Date.now() / 260) % 2;
-      if (phase !== this.lastHazardPhase) { this.lastHazardPhase = phase; this.playRelayClick(phase === 0); }
-    } else this.lastHazardPhase = -1;
+      if (phase !== this.lastHazardPhase) {
+        this.lastHazardPhase = phase;
+        this.playRelayClick(phase === 0);
+      }
+    } else {
+      this.lastHazardPhase = -1;
+    }
+
     if (ratio < 0.02 && hasPower) {
       this.compressorTimer += dt;
-      if (this.compressorTimer > 11) { this.compressorTimer = 0; this.playCompressorBurst(); }
+      if (this.compressorTimer > 11) {
+        this.compressorTimer = 0;
+        this.playCompressorBurst();
+      }
     }
   }
+
   playRelayClick(isOnPhase) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(isOnPhase ? 920 : 680, now);
     osc.frequency.exponentialRampToValueAtTime(180, now + 0.028);
-    gain.gain.setValueAtTime(0.045, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + 0.035);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.035);
   }
+
   playDewireSound() {
-    this.init(); if (!this.ctx) return;
+    this.init();
+    if (!this.ctx) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     const now = this.ctx.currentTime;
+
     const bufferSize = Math.floor(this.ctx.sampleRate * 0.55);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (Math.random() < 0.25 ? 1.0 : 0.25) * Math.exp(-i / (bufferSize * 0.45));
-    const noise = this.ctx.createBufferSource(); noise.buffer = buffer;
-    const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(2200, now); filter.Q.value = 1.8;
-    const gain = this.ctx.createGain(); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-    noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+    for (let i = 0; i < bufferSize; i++) {
+      const burst = Math.random() < 0.25 ? 1.0 : 0.25;
+      data[i] = (Math.random() * 2 - 1) * burst * Math.exp(-i / (bufferSize * 0.45));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2200, now);
+    filter.Q.value = 1.8;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
     noise.start(now);
-    const clank = this.ctx.createOscillator(); const clankGain = this.ctx.createGain();
-    clank.type = 'sawtooth'; clank.frequency.setValueAtTime(290, now + 0.04); clank.frequency.exponentialRampToValueAtTime(75, now + 0.34);
-    clankGain.gain.setValueAtTime(0.09, now + 0.04); clankGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    clank.connect(clankGain); clankGain.connect(this.ctx.destination);
-    clank.start(now + 0.04); clank.stop(now + 0.35);
+
+    const clank = this.ctx.createOscillator();
+    const clankGain = this.ctx.createGain();
+    clank.type = 'sawtooth';
+    clank.frequency.setValueAtTime(290, now + 0.04);
+    clank.frequency.exponentialRampToValueAtTime(75, now + 0.34);
+    clankGain.gain.setValueAtTime(0.09, now + 0.04);
+    clankGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    clank.connect(clankGain);
+    clankGain.connect(this.ctx.destination);
+    clank.start(now + 0.04);
+    clank.stop(now + 0.35);
   }
+
   playCoinSound() {
-    this.init(); if (!this.ctx) return;
+    this.init();
+    if (!this.ctx) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     const now = this.ctx.currentTime;
     [987.77, 1318.51].forEach((freq, idx) => {
-      const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.07, now + idx * 0.08); gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + 0.24);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.25);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.07, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + 0.24);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.25);
     });
   }
+
   playCompressorBurst() {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(52, now);
-    gain.gain.setValueAtTime(0.012, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + 0.9);
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(52, now);
+    gain.gain.setValueAtTime(0.012, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.9);
   }
+
   playDoorSound(opening) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
@@ -1330,34 +1515,64 @@ class TrolleySoundEngine {
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    const noise = this.ctx.createBufferSource(); noise.buffer = buffer;
-    const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(opening ? 1400 : 1100, now);
-    const gain = this.ctx.createGain(); gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-    noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(opening ? 1400 : 1100, now);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
     noise.start(now);
-    const thud = this.ctx.createOscillator(); const thudGain = this.ctx.createGain();
-    thud.type = 'sine'; thud.frequency.setValueAtTime(95, now + 0.36); thud.frequency.exponentialRampToValueAtTime(42, now + 0.48);
-    thudGain.gain.setValueAtTime(0.06, now + 0.36); thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-    thud.connect(thudGain); thudGain.connect(this.ctx.destination);
-    thud.start(now + 0.36); thud.stop(now + 0.48);
+
+    const thud = this.ctx.createOscillator();
+    const thudGain = this.ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(95, now + 0.36);
+    thud.frequency.exponentialRampToValueAtTime(42, now + 0.48);
+    thudGain.gain.setValueAtTime(0.06, now + 0.36);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    thud.connect(thudGain);
+    thudGain.connect(this.ctx.destination);
+    thud.start(now + 0.36);
+    thud.stop(now + 0.48);
   }
+
   playHorn() {
-    this.init(); if (!this.ctx) return;
+    this.init();
+    if (!this.ctx) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     const now = this.ctx.currentTime;
-    const osc1 = this.ctx.createOscillator(); const osc2 = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-    osc1.type = 'sawtooth'; osc2.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(340, now); osc2.frequency.setValueAtTime(425, now);
-    gain.gain.setValueAtTime(0.075, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    osc1.connect(gain); osc2.connect(gain); gain.connect(this.ctx.destination);
-    osc1.start(now); osc2.start(now); osc1.stop(now + 0.38); osc2.stop(now + 0.38);
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(340, now);
+    osc2.frequency.setValueAtTime(425, now);
+    gain.gain.setValueAtTime(0.075, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.38);
+    osc2.stop(now + 0.38);
   }
 }
 
 const soundEngine = new TrolleySoundEngine();
 
 // ============================================================================
-// 6. ИГРОВОЕ СОСТОЯНИЕ И ФОНОВЫЙ ВСТРЕЧНЫЙ ТРАФИК
+// 6. ИГРОВОЕ СОСТОЯНИЕ, ВСТРЕЧНЫЙ ТРАФИК (ТРОЛЛЕЙБУСЫ + МАШИНЫ + СНЕГОУБОРЩИКИ)
 // ============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -1377,7 +1592,7 @@ resize();
 const initialStops = getRouteStops(2);
 const state = {
   menuOpen: true,
-  vehicle: BASE_FLEET[3],
+  vehicle: BASE_FLEET[3], // По умолчанию № 302
   x: 540,
   speed: 0,
   maxSpeed: 560,
@@ -1394,7 +1609,7 @@ const state = {
   coins: savedProgress.coins,
   unlockedIds: savedProgress.unlockedIds,
   routeRewardClaimed: false,
-  routeIndex: 2,
+  routeIndex: 2, // Маршрут 3
   stops: initialStops,
   switches: getRouteSwitches(initialStops),
   trafficLights: getRouteTrafficLights(initialStops),
@@ -1403,7 +1618,6 @@ const state = {
   keys: {},
   aiTraffic: [],
   bgCars: [],
-  bgSnowPlows: [],
   lastStopServed: -1,
   lastApproachedStop: -1,
   season: 'summer',
@@ -1416,11 +1630,13 @@ function getAvailableDepotFleet() {
   const unlockedShop = SHOP_FLEET.filter(v => state.unlockedIds.includes(v.id));
   return [...BASE_FLEET, ...unlockedShop];
 }
+
 function updatePointsUI() {
   const el = document.getElementById('hudPoints');
   el.textContent = state.points;
   el.style.color = state.points >= 50 ? '#81c784' : '#ef5350';
 }
+
 function updateCoinsUI() {
   document.getElementById('hudCoins').textContent = state.coins;
   document.getElementById('shopCoinsBalance').textContent = state.coins;
@@ -1428,6 +1644,7 @@ function updateCoinsUI() {
   document.getElementById('btnDepot').textContent = `Депо (${totalDepot})`;
   document.getElementById('depotModalTitle').textContent = `CheTroll • Тролейбусне депо Чернівців (${totalDepot} машин)`;
 }
+
 function applyRoute(index, resetPosition = true) {
   state.routeIndex = index;
   state.stops = getRouteStops(index);
@@ -1437,9 +1654,13 @@ function applyRoute(index, resetPosition = true) {
   state.lastStopServed = -1;
   state.lastApproachedStop = -1;
   state.routeRewardClaimed = false;
-  if (resetPosition) { state.x = state.stops[0].x - 20; state.speed = 0; }
+  if (resetPosition) {
+    state.x = state.stops[0].x - 20;
+    state.speed = 0;
+  }
   updateHudHeader();
 }
+
 function showToast(msg, isWarn = false) {
   if (state.menuOpen) return;
   const el = document.getElementById('toast');
@@ -1450,109 +1671,61 @@ function showToast(msg, isWarn = false) {
   el._t = setTimeout(() => el.classList.remove('show'), 3200);
 }
 
-const BG_CAR_PALETTES = [
-  { kind: 'sedan', body: '#dce2e8', accent: '#64748b' },
-  { kind: 'wagon', body: '#3b6ea5', accent: '#93c5fd' },
-  { kind: 'van', body: '#f1f5f9', accent: '#334155' },
-  { kind: 'minibus', body: '#eab308', accent: '#1e293b' },
-  { kind: 'hatch', body: '#b91c1c', accent: '#fca5a5' },
-  { kind: 'sedan', body: '#263238', accent: '#90a4ae' }
-];
-
+// Спокойный, редкий и размеренный встречный трафик троллейбусов
 function spawnTraffic() {
   state.aiTraffic = [];
   const candidates = getAvailableDepotFleet().filter(f => f.id !== state.vehicle.id);
   for (let i = 0; i < 4; i++) {
     const v = candidates[(i * 3) % candidates.length];
-    state.aiTraffic.push({ vehicle: v, x: state.x + 4200 + i * 7400, speed: 155 + (i % 2) * 25, flashTimer: 0, replied: false });
+    state.aiTraffic.push({
+      vehicle: v,
+      x: 4200 + i * 7400,
+      speed: 155 + (i % 2) * 25,
+      flashTimer: 0,
+      replied: false
+    });
   }
+}
+
+// Встречные фоновые авто и снегоуборочные машины (только навстречу, соразмерные троллейбусу)
+const CAR_COLORS = ['#e53935', '#1e88e5', '#eceff1', '#546e7a', '#ffb300', '#43a047', '#8e24aa'];
+
+function spawnBgCars() {
   state.bgCars = [];
-  for (let i = 0; i < 5; i++) {
-    const pal = BG_CAR_PALETTES[i % BG_CAR_PALETTES.length];
-    state.bgCars.push({ ...pal, x: state.x + 2400 + i * 6200, speed: 150 + (i % 2) * 18 });
-  }
-  state.bgSnowPlows = [];
-  for (let i = 0; i < 2; i++) {
-    state.bgSnowPlows.push({ x: state.x + 5600 + i * 11200, speed: 145 });
+  for (let i = 0; i < 7; i++) {
+    const isPlow = i % 3 === 1;
+    state.bgCars.push({
+      kind: isPlow ? 'plow' : (i % 2 === 0 ? 'sedan' : 'van'),
+      x: 1600 + i * 4400,
+      speed: isPlow ? 125 : (175 + (i % 3) * 25),
+      color: isPlow ? '#f57c00' : CAR_COLORS[i % CAR_COLORS.length]
+    });
   }
 }
+
 spawnTraffic();
+spawnBgCars();
 
 // ============================================================================
-// 7. НОВОГОДНЯЯ ГИРЛЯНДА НА ВЕРХНЕМ КРАЮ ЭКРАНА
-// ============================================================================
-function drawTopGarland(ctx, w, timeSec) {
-  const h = 44;
-  ctx.save();
-  const sway = Math.sin(timeSec * 2.2) * 1.4;
-  ctx.fillStyle = 'rgba(10, 16, 14, 0.35)';
-  ctx.fillRect(0, 0, w, 14);
-
-  const step = 28;
-  for (let x = -step; x <= w + step; x += step) {
-    const localY = 7 + Math.sin(x * 0.045) * 2.5 + sway * 0.25;
-    ctx.fillStyle = '#1b5e20';
-    ctx.beginPath(); ctx.ellipse(x + 14, localY + 4, 21, 9, 0.08, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2e7d32';
-    ctx.beginPath(); ctx.ellipse(x + 6, localY + 7, 15, 7, -0.25, 0, Math.PI * 2); ctx.ellipse(x + 22, localY + 7, 15, 7, 0.25, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#43a047';
-    ctx.beginPath(); ctx.ellipse(x + 14, localY + 3, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  const ballStep = 44;
-  for (let i = 0; i <= Math.ceil(w / ballStep) + 1; i++) {
-    const cx = i * ballStep + 18;
-    const isRed = i % 2 === 0;
-    const cy = 22 + Math.sin(i * 1.3 + timeSec * 1.6) * 1.5;
-    const r = isRed ? 10.5 : 9.5;
-
-    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(cx, 10); ctx.lineTo(cx, cy - r); ctx.stroke();
-
-    ctx.fillStyle = isRed ? '#d32f2f' : '#f1f5f9';
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = isRed ? 'rgba(255,255,255,0.35)' : '#ffffff';
-    ctx.beginPath(); ctx.arc(cx - r * 0.35, cy - r * 0.35, r * 0.28, 0, Math.PI * 2); ctx.fill();
-
-    if (isRed) {
-      ctx.fillStyle = '#fbc02d';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r + 1); ctx.lineTo(cx - 8, cy - r - 5); ctx.lineTo(cx - 6, cy - r + 2); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r + 1); ctx.lineTo(cx + 8, cy - r - 5); ctx.lineTo(cx + 6, cy - r + 2); ctx.closePath(); ctx.fill();
-      ctx.fillRect(cx - 2.5, cy - r - 2, 5, 5);
-    }
-
-    const sx = cx + ballStep * 0.5;
-    const sy = 19 + Math.cos(i * 2.1 + timeSec * 3.2) * 2;
-    const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 5 + i);
-    ctx.fillStyle = `rgba(255, 235, 59, ${twinkle.toFixed(2)})`;
-    ctx.beginPath();
-    for (let p = 0; p < 5; p++) {
-      const a1 = (p * Math.PI * 2) / 5 - Math.PI / 2;
-      const a2 = a1 + Math.PI / 5;
-      const ox = sx + Math.cos(a1) * 6, oy = sy + Math.sin(a1) * 6;
-      const ix = sx + Math.cos(a2) * 2.5, iy = sy + Math.sin(a2) * 2.5;
-      if (p === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
-      ctx.lineTo(ix, iy);
-    }
-    ctx.closePath(); ctx.fill();
-  }
-
-  ctx.strokeStyle = 'rgba(255, 213, 79, 0.35)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w, h); ctx.stroke();
-  ctx.restore();
-}
-
-// ============================================================================
-// 8. РЕНДЕР ТРОЛЛЕЙБУСОВ, ФОНОВЫХ АВТО И СНЕГОУБОРОЧНЫХ МАШИН
+// 7. РЕНДЕР ТРОЛЛЕЙБУСОВ В 2D-ФЛЭТ СТИЛЕ
 // ============================================================================
 function drawTrolleybus2D(ctx, v, opts = {}) {
   const {
-    x = 0, y = 0, scale = 1, doorProgress = 0, headlightsOn = false, flashOn = false,
-    hazardOn = false, polesUp = true, dewired = false, wheelAngle = 0, wireY = -215,
-    routeOverride = null, destOverride = null, facingLeft = false, cabinLit = false
+    x = 0,
+    y = 0,
+    scale = 1,
+    doorProgress = 0,
+    headlightsOn = false,
+    flashOn = false,
+    hazardOn = false,
+    polesUp = true,
+    dewired = false,
+    wheelAngle = 0,
+    wireY = -215,
+    routeOverride = null,
+    destOverride = null,
+    facingLeft = false,
+    cabinLit = false
   } = opts;
 
   const highBeam = flashOn;
@@ -1560,391 +1733,1179 @@ function drawTrolleybus2D(ctx, v, opts = {}) {
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(facingLeft ? -scale : scale, scale);
+  if (facingLeft) {
+    ctx.scale(-scale, scale);
+  } else {
+    ctx.scale(scale, scale);
+  }
 
-  const L = v.livery, isArtic = v.articulated, frontW = 74, bodyH = 128, groundClearance = 18;
-  const bodyBottom = -groundClearance, bodyTop = bodyBottom - bodyH;
-  const mainLen = isArtic ? 255 : 315, trailerLen = isArtic ? 225 : 0, bellowsLen = isArtic ? 32 : 0;
+  const L = v.livery;
+  const isArtic = v.articulated;
+  const frontW = 74;
+  const bodyH = 128;
+  const groundClearance = 18;
+  const bodyBottom = -groundClearance;
+  const bodyTop = bodyBottom - bodyH;
+
+  const mainLen = isArtic ? 255 : 315;
+  const trailerLen = isArtic ? 225 : 0;
+  const bellowsLen = isArtic ? 32 : 0;
   const totalSideLen = mainLen + bellowsLen + trailerLen;
-  const frontLeftX = 0, frontRightX = frontW, sideStartX = -totalSideLen;
 
+  const frontLeftX = 0;
+  const frontRightX = frontW;
+  const sideStartX = -totalSideLen;
+
+  // Тень под троллейбусом
   ctx.fillStyle = 'rgba(15, 22, 34, 0.28)';
-  ctx.beginPath(); ctx.roundRect(sideStartX - 6, -7, totalSideLen + frontW + 14, 11, 5); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(sideStartX - 6, -7, totalSideLen + frontW + 14, 11, 5);
+  ctx.fill();
 
+  // A. Крыша, кожухи электрооборудования и штанги
   ctx.fillStyle = L.top;
   ctx.beginPath();
-  ctx.moveTo(sideStartX + 6, bodyTop); ctx.lineTo(frontLeftX, bodyTop); ctx.lineTo(frontRightX - 4, bodyTop + 4);
-  ctx.lineTo(frontRightX - 10, bodyTop - 7); ctx.lineTo(sideStartX + 12, bodyTop - 7); ctx.closePath(); ctx.fill();
+  ctx.moveTo(sideStartX + 6, bodyTop);
+  ctx.lineTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, bodyTop + 4);
+  ctx.lineTo(frontRightX - 10, bodyTop - 7);
+  ctx.lineTo(sideStartX + 12, bodyTop - 7);
+  ctx.closePath();
+  ctx.fill();
 
   if (v.family === 'solaris') {
-    ctx.fillStyle = '#e52521'; ctx.beginPath(); ctx.roundRect(sideStartX + 26, bodyTop - 16, mainLen - 34, 12, [6, 10, 0, 0]); ctx.fill();
-    ctx.fillStyle = '#b71c1c'; ctx.fillRect(sideStartX + 34, bodyTop - 7, mainLen - 48, 3);
+    ctx.fillStyle = '#e52521';
+    ctx.beginPath();
+    ctx.roundRect(sideStartX + 26, bodyTop - 16, mainLen - 34, 12, [6, 10, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#b71c1c';
+    ctx.fillRect(sideStartX + 34, bodyTop - 7, mainLen - 48, 3);
   } else if (v.family === 'laz') {
-    ctx.fillStyle = L.top; ctx.fillRect(sideStartX + 55, bodyTop - 12, 145, 7);
+    ctx.fillStyle = L.top;
+    ctx.fillRect(sideStartX + 55, bodyTop - 12, 145, 7);
   } else if (v.family === '21tr') {
-    ctx.fillStyle = '#e8edf2'; ctx.beginPath();
+    ctx.fillStyle = '#e8edf2';
+    ctx.beginPath();
     ctx.roundRect(sideStartX + 36, bodyTop - 15, 92, 9, [4, 6, 0, 0]);
-    ctx.roundRect(sideStartX + 165, bodyTop - 13, 74, 7, [3, 5, 0, 0]); ctx.fill();
+    ctx.roundRect(sideStartX + 165, bodyTop - 13, 74, 7, [3, 5, 0, 0]);
+    ctx.fill();
   } else if (L.lazResistorBox) {
-    ctx.fillStyle = '#1d4ed8'; ctx.fillRect(sideStartX + 82, bodyTop - 19, 132, 13);
-    ctx.fillStyle = '#eab308'; ctx.fillRect(sideStartX + 82, bodyTop - 22, 132, 4);
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
-    for (let rx = sideStartX + 90; rx < sideStartX + 208; rx += 8) { ctx.beginPath(); ctx.moveTo(rx, bodyTop - 19); ctx.lineTo(rx, bodyTop - 6); ctx.stroke(); }
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(sideStartX + 82, bodyTop - 19, 132, 13);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(sideStartX + 82, bodyTop - 22, 132, 4);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
+    for (let rx = sideStartX + 90; rx < sideStartX + 208; rx += 8) {
+      ctx.beginPath();
+      ctx.moveTo(rx, bodyTop - 19);
+      ctx.lineTo(rx, bodyTop - 6);
+      ctx.stroke();
+    }
   } else if (v.family === 'yumz_t1') {
-    ctx.fillStyle = '#eef2f6'; ctx.fillRect(sideStartX + 42, bodyTop - 15, 110, 8); ctx.fillRect(sideStartX + trailerLen + bellowsLen + 36, bodyTop - 16, 126, 9);
-    ctx.fillStyle = '#3298c8'; ctx.fillRect(sideStartX + 42, bodyTop - 10, 110, 3); ctx.fillRect(sideStartX + trailerLen + bellowsLen + 36, bodyTop - 10, 126, 3);
+    ctx.fillStyle = '#eef2f6';
+    ctx.fillRect(sideStartX + 42, bodyTop - 15, 110, 8);
+    ctx.fillRect(sideStartX + trailerLen + bellowsLen + 36, bodyTop - 16, 126, 9);
+    ctx.fillStyle = '#3298c8';
+    ctx.fillRect(sideStartX + 42, bodyTop - 10, 110, 3);
+    ctx.fillRect(sideStartX + trailerLen + bellowsLen + 36, bodyTop - 10, 126, 3);
   }
 
   if (L.ebercool) {
-    ctx.fillStyle = '#f5f7fa'; ctx.beginPath(); ctx.roundRect(-42, bodyTop - 14, 46, 10, 4); ctx.fill();
-    ctx.fillStyle = '#1976d2'; ctx.fillRect(-26, bodyTop - 10, 14, 2);
+    ctx.fillStyle = '#f5f7fa';
+    ctx.beginPath();
+    ctx.roundRect(-42, bodyTop - 14, 46, 10, 4);
+    ctx.fill();
+    ctx.fillStyle = '#1976d2';
+    ctx.fillRect(-26, bodyTop - 10, 14, 2);
   }
+
   if (L.beacon) {
-    ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.roundRect(-24, bodyTop - 13, 12, 8, 3); ctx.fill();
+    ctx.fillStyle = '#ff9800';
+    ctx.beginPath();
+    ctx.roundRect(-24, bodyTop - 13, 12, 8, 3);
+    ctx.fill();
     if (Math.floor(Date.now() / 220) % 2 === 0) {
-      ctx.fillStyle = 'rgba(255, 193, 7, 0.45)'; ctx.beginPath(); ctx.arc(-18, bodyTop - 9, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 193, 7, 0.45)';
+      ctx.beginPath();
+      ctx.arc(-18, bodyTop - 9, 14, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   const baseAnchorX = isArtic ? -155 : -165;
-  ctx.fillStyle = L.poleBase || '#37474f'; ctx.fillRect(baseAnchorX - 18, bodyTop - 11, 36, 6);
+  ctx.fillStyle = L.poleBase || '#37474f';
+  ctx.fillRect(baseAnchorX - 18, bodyTop - 11, 36, 6);
+
   const poleTipX = baseAnchorX - 95;
   let poleTipY = polesUp ? (dewired ? bodyTop - 105 : wireY) : bodyTop - 12;
-  if (v.autonomous && !polesUp) poleTipY = bodyTop - 11;
+  if (v.autonomous && !polesUp) {
+    poleTipY = bodyTop - 11;
+  }
 
   [-4, 0].forEach((offset, idx) => {
     ctx.strokeStyle = idx === 0 ? '#90a4ae' : (L.poles || '#fbc02d');
-    ctx.lineWidth = idx === 0 ? 2.5 : 3.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(baseAnchorX + offset, bodyTop - 10);
-    if (!polesUp) ctx.lineTo(baseAnchorX - 125 + offset, bodyTop - 10);
-    else ctx.lineTo(poleTipX + offset * 2, poleTipY);
+    ctx.lineWidth = idx === 0 ? 2.5 : 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(baseAnchorX + offset, bodyTop - 10);
+    if (!polesUp) {
+      ctx.lineTo(baseAnchorX - 125 + offset, bodyTop - 10);
+    } else {
+      ctx.lineTo(poleTipX + offset * 2, poleTipY);
+    }
     ctx.stroke();
+
     if (polesUp) {
-      ctx.fillStyle = '#263238'; ctx.fillRect(poleTipX + offset * 2 - 5, poleTipY - 3, 10, 5);
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(poleTipX + offset * 2 - 5, poleTipY - 3, 10, 5);
       if (!dewired && Math.abs(state.speed) > 40 && Math.random() < 0.06) {
-        ctx.fillStyle = '#80d8ff'; ctx.beginPath(); ctx.arc(poleTipX + offset * 2, poleTipY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#80d8ff';
+        ctx.beginPath();
+        ctx.arc(poleTipX + offset * 2, poleTipY, 5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   });
 
+  // B. Секции правого борта
   function drawSideSection(secX, secW, isTrailer) {
-    ctx.fillStyle = L.bottom; ctx.fillRect(secX, bodyTop, secW, bodyH);
-    ctx.fillStyle = L.top; ctx.fillRect(secX, bodyTop, secW, 14);
-    if (L.roofStripe) { ctx.fillStyle = L.roofStripe; ctx.fillRect(secX, bodyTop + 3, secW, 9); }
-    const winTop = bodyTop + 14, winH = 54;
-    ctx.fillStyle = L.windowBand; ctx.fillRect(secX, winTop, secW, winH);
-    const beltTop = winTop + winH, beltH = 30;
-    if (L.midBand) { ctx.fillStyle = L.midBand; ctx.fillRect(secX, beltTop, secW, beltH); }
-    ctx.fillStyle = L.skirtBottom || L.bottom; ctx.fillRect(secX, beltTop + beltH, secW, bodyBottom - (beltTop + beltH));
-    if (L.stripe) { ctx.fillStyle = L.stripe; ctx.fillRect(secX, beltTop - 1, secW, 3); }
+    ctx.fillStyle = L.bottom;
+    ctx.fillRect(secX, bodyTop, secW, bodyH);
+
+    ctx.fillStyle = L.top;
+    ctx.fillRect(secX, bodyTop, secW, 14);
+
+    if (L.roofStripe) {
+      ctx.fillStyle = L.roofStripe;
+      ctx.fillRect(secX, bodyTop + 3, secW, 9);
+    }
+
+    const winTop = bodyTop + 14;
+    const winH = 54;
+    ctx.fillStyle = L.windowBand;
+    ctx.fillRect(secX, winTop, secW, winH);
+
+    const beltTop = winTop + winH;
+    const beltH = 30;
+    if (L.midBand) {
+      ctx.fillStyle = L.midBand;
+      ctx.fillRect(secX, beltTop, secW, beltH);
+    }
+
+    const skirtTop = beltTop + beltH;
+    const skirtH = bodyBottom - skirtTop;
+    ctx.fillStyle = L.skirtBottom || L.bottom;
+    ctx.fillRect(secX, skirtTop, secW, skirtH);
+
+    if (L.stripe) {
+      ctx.fillStyle = L.stripe;
+      ctx.fillRect(secX, beltTop - 1, secW, 3);
+    }
+
     if (L.yumzWhiteStripe) {
-      ctx.fillStyle = '#f4f6f8'; ctx.beginPath();
-      ctx.moveTo(secX + 58, beltTop + 6); ctx.lineTo(secX + secW - 48, beltTop + 6);
-      ctx.lineTo(secX + secW - 48, bodyBottom - 8); ctx.lineTo(secX + 42, bodyBottom - 8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f4f6f8';
+      ctx.beginPath();
+      ctx.moveTo(secX + 58, beltTop + 6);
+      ctx.lineTo(secX + secW - 48, beltTop + 6);
+      ctx.lineTo(secX + secW - 48, bodyBottom - 8);
+      ctx.lineTo(secX + 42, bodyBottom - 8);
+      ctx.closePath();
+      ctx.fill();
     }
+
     if (L.ridnaEagle && !isTrailer) {
-      ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = 'bold 15px Arial'; ctx.fillText('РІДНА', secX + 125, beltTop + 18);
-      ctx.font = 'bold 7px Arial'; ctx.fillText('БУКОВИНСЬКА', secX + 125, beltTop + 27); ctx.fillText('ДЕСАНТНО-ШТУРМОВА', secX + 125, beltTop + 35);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText('РІДНА', secX + 125, beltTop + 18);
+      ctx.font = 'bold 7px Arial';
+      ctx.fillText('БУКОВИНСЬКА', secX + 125, beltTop + 27);
+      ctx.fillText('ДЕСАНТНО-ШТУРМОВА', secX + 125, beltTop + 35);
     }
-    if (L.yellowCityText && !isTrailer) { ctx.fillStyle = '#fbc02d'; ctx.font = 'bold 14px Arial'; ctx.fillText(L.yellowCityText, secX + 115, beltTop + 20); }
+    if (L.yellowCityText && !isTrailer) {
+      ctx.fillStyle = '#fbc02d';
+      ctx.font = 'bold 14px Arial';
+      ctx.fillText(L.yellowCityText, secX + 115, beltTop + 20);
+    }
     if (L.serviceLabel && !isTrailer) {
-      ctx.fillStyle = L.retro9tr206 ? '#7a1c24' : '#0d47a1'; ctx.font = 'bold 11px Arial'; ctx.fillText(L.serviceLabel, secX + 95, beltTop + 16);
-      if (L.retro9tr206) { ctx.font = 'bold 13px Arial'; ctx.fillText(v.number, secX + 115, beltTop + 29); }
+      ctx.fillStyle = L.retro9tr206 ? '#7a1c24' : '#0d47a1';
+      ctx.font = 'bold 11px Arial';
+      ctx.fillText(L.serviceLabel, secX + 95, beltTop + 16);
+      if (L.retro9tr206) {
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText(v.number, secX + 115, beltTop + 29);
+      }
     }
 
-    const doorW = L.retro9tr206 ? 30 : 34, doorTop = bodyTop + 14, doorH = bodyH - 14;
-    const doorPositions = !isArtic
-      ? (v.doors === 2 ? [secX + 28, secX + secW - doorW - 14] : [secX + 18, secX + Math.floor(secW * 0.47), secX + secW - doorW - 10])
-      : (isTrailer ? [secX + 22, secX + secW - doorW - 22] : [secX + 42, secX + secW - doorW - 10]);
+    const doorW = L.retro9tr206 ? 30 : 34;
+    const doorTop = bodyTop + 14;
+    const doorH = bodyH - 14;
+    let doorPositions = [];
 
-    const winColor = '#283342', winGlass = cabinLit ? '#ffe082' : '#4a607a';
+    if (!isArtic) {
+      if (v.doors === 2) {
+        doorPositions = [secX + 28, secX + secW - doorW - 14];
+      } else {
+        doorPositions = [secX + 18, secX + Math.floor(secW * 0.47), secX + secW - doorW - 10];
+      }
+    } else {
+      if (isTrailer) {
+        doorPositions = [secX + 22, secX + secW - doorW - 22];
+      } else {
+        doorPositions = [secX + 42, secX + secW - doorW - 10];
+      }
+    }
+
+    const winColor = '#283342';
+    const winGlass = cabinLit ? '#ffe082' : '#4a607a';
     const segments = [
       { start: secX + 6, end: doorPositions[0] - 4 },
-      { start: doorPositions[0] + doorW + 4, end: doorPositions[1] - 4 },
-      doorPositions[2] !== undefined ? { start: doorPositions[1] + doorW + 4, end: doorPositions[2] - 4 } : { start: doorPositions[1] + doorW + 4, end: secX + secW - 6 }
+      { start: doorPositions[0] + doorW + 4, end: doorPositions[1] - 4 }
     ];
+    if (doorPositions[2] !== undefined) {
+      segments.push({ start: doorPositions[1] + doorW + 4, end: doorPositions[2] - 4 });
+    } else {
+      segments.push({ start: doorPositions[1] + doorW + 4, end: secX + secW - 6 });
+    }
+
     segments.forEach(seg => {
       const w = seg.end - seg.start;
       if (w < 12) return;
-      const count = Math.max(1, Math.floor(w / 44)), paneW = (w - (count - 1) * 4) / count;
+      const count = Math.max(1, Math.floor(w / 44));
+      const paneW = (w - (count - 1) * 4) / count;
       for (let i = 0; i < count; i++) {
         const px = seg.start + i * (paneW + 4);
-        ctx.fillStyle = winColor; ctx.beginPath(); ctx.roundRect(px, winTop + 3, paneW, winH - 6, 3); ctx.fill();
-        ctx.fillStyle = winGlass; ctx.fillRect(px + 2, winTop + 5, paneW - 4, winH - 14);
-        if (['9tr', '14tr', '15tr', 'yumz_t1'].includes(v.family)) {
-          ctx.strokeStyle = '#1b222c'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(px + 2, winTop + 17); ctx.lineTo(px + paneW - 2, winTop + 17); ctx.stroke();
+        ctx.fillStyle = winColor;
+        ctx.beginPath();
+        ctx.roundRect(px, winTop + 3, paneW, winH - 6, 3);
+        ctx.fill();
+
+        ctx.fillStyle = winGlass;
+        ctx.fillRect(px + 2, winTop + 5, paneW - 4, winH - 14);
+
+        if (v.family === '9tr' || v.family === '14tr' || v.family === '15tr' || v.family === 'yumz_t1') {
+          ctx.strokeStyle = '#1b222c';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px + 2, winTop + 17);
+          ctx.lineTo(px + paneW - 2, winTop + 17);
+          ctx.stroke();
         }
       }
     });
 
     if (!isTrailer) {
       ctx.fillStyle = v.id === '372' ? '#1e824c' : (v.id === '2012' ? '#1d4ed8' : '#ffffff');
-      ctx.font = 'bold 10px Arial'; ctx.fillText(v.number, secX + secW - 76, winTop + 14);
+      ctx.font = 'bold 10px Arial';
+      ctx.fillText(v.number, secX + secW - 76, winTop + 14);
     }
 
     doorPositions.forEach(dx => {
-      ctx.fillStyle = '#1c222b'; ctx.fillRect(dx, doorTop, doorW, doorH);
-      ctx.fillStyle = '#fbc02d'; ctx.fillRect(dx + 2, bodyBottom - 6, doorW - 4, 6);
-      ctx.fillStyle = '#f57f17'; ctx.fillRect(dx + 3, bodyBottom - 12, doorW - 6, 5);
-      const slide = doorProgress * 9, leafW = (doorW - 4) / 2;
+      ctx.fillStyle = '#1c222b';
+      ctx.fillRect(dx, doorTop, doorW, doorH);
+
+      ctx.fillStyle = '#fbc02d';
+      ctx.fillRect(dx + 2, bodyBottom - 6, doorW - 4, 6);
+      ctx.fillStyle = '#f57f17';
+      ctx.fillRect(dx + 3, bodyBottom - 12, doorW - 6, 5);
+
+      const slide = doorProgress * 9;
+      const leafW = (doorW - 4) / 2;
+
       [0, 1].forEach(leafIdx => {
-        const lx = leafIdx === 0 ? dx + 1 - slide * 0.4 : dx + 2 + leafW + slide * 0.4;
-        ctx.fillStyle = ['laz', 'volvo_hess', 'pts', 'solaris', '21tr'].includes(v.family) ? '#232832' : (L.retro9tr206 ? '#7a1c24' : L.bottom);
+        const lx = leafIdx === 0
+          ? dx + 1 - slide * 0.4
+          : dx + 2 + leafW + slide * 0.4;
+
+        ctx.fillStyle = (v.family === 'laz' || v.family === 'volvo_hess' || v.family === 'pts' || v.family === 'solaris' || v.family === '21tr')
+          ? '#232832'
+          : (L.retro9tr206 ? '#7a1c24' : L.bottom);
         ctx.fillRect(lx, doorTop + 1, leafW, doorH - 3);
+
         ctx.fillStyle = cabinLit ? '#ffd54f' : '#3a4d63';
         ctx.fillRect(lx + 2, doorTop + 4, leafW - 4, doorH - 22);
       });
     });
 
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2; ctx.strokeRect(secX, bodyTop, secW, bodyH);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(secX, bodyTop, secW, bodyH);
   }
 
   if (isArtic) {
     drawSideSection(sideStartX, trailerLen, true);
     const bx = sideStartX + trailerLen;
-    ctx.fillStyle = L.bellows || '#cfd6de'; ctx.fillRect(bx, bodyTop + 2, bellowsLen, bodyH - 2);
-    if (v.family === 'yumz_t1') { ctx.fillStyle = '#3298c8'; ctx.fillRect(bx + 10, bodyTop + 2, 12, bodyH - 2); }
-    ctx.strokeStyle = '#788492'; ctx.lineWidth = 1.5;
-    for (let gx = bx + 5; gx < bx + bellowsLen; gx += 6) { ctx.beginPath(); ctx.moveTo(gx, bodyTop + 2); ctx.lineTo(gx, bodyBottom); ctx.stroke(); }
+    ctx.fillStyle = L.bellows || '#cfd6de';
+    ctx.fillRect(bx, bodyTop + 2, bellowsLen, bodyH - 2);
+    if (v.family === 'yumz_t1') {
+      ctx.fillStyle = '#3298c8';
+      ctx.fillRect(bx + 10, bodyTop + 2, 12, bodyH - 2);
+    }
+    ctx.strokeStyle = '#788492';
+    ctx.lineWidth = 1.5;
+    for (let gx = bx + 5; gx < bx + bellowsLen; gx += 6) {
+      ctx.beginPath();
+      ctx.moveTo(gx, bodyTop + 2);
+      ctx.lineTo(gx, bodyBottom);
+      ctx.stroke();
+    }
     drawSideSection(bx + bellowsLen, mainLen, false);
-  } else drawSideSection(sideStartX, mainLen, false);
-
-  const fTopY = bodyTop + 2, fBotY = bodyBottom;
-  ctx.fillStyle = L.frontFace || L.bottom;
-  ctx.beginPath(); ctx.moveTo(frontLeftX, bodyTop); ctx.lineTo(frontRightX - 4, fTopY); ctx.lineTo(frontRightX, fBotY); ctx.lineTo(frontLeftX, fBotY); ctx.closePath(); ctx.fill();
-
-  if (L.frontLowerTint) { ctx.fillStyle = L.frontLowerTint; ctx.fillRect(frontLeftX, bodyTop + 72, frontW - 2, bodyH - 72); }
-  if (v.family === '21tr') { ctx.fillStyle = '#1e824c'; ctx.fillRect(frontLeftX, bodyTop + 78, frontW - 1, 14); ctx.fillStyle = '#16663b'; ctx.fillRect(frontLeftX, bodyTop + 100, frontW, bodyH - 100); }
-  if (L.retro9tr206) { ctx.fillStyle = '#7a1c24'; ctx.fillRect(frontLeftX, bodyTop + 8, 5, 62); ctx.fillRect(frontRightX - 6, fTopY + 8, 5, 62); ctx.fillRect(frontLeftX, fBotY - 22, frontW, 11); }
-  if (v.family === 'yumz_t1') { ctx.fillStyle = '#f4f6f8'; ctx.fillRect(frontLeftX, bodyTop, frontW - 3, 9); }
-  if (['302', '364', '381', '311'].includes(v.id)) { ctx.fillStyle = '#c62828'; ctx.fillRect(frontLeftX, bodyTop, 7, bodyH); ctx.fillRect(frontRightX - 7, fTopY, 6, bodyH - 2); }
-
-  const glassTop = bodyTop + 10, glassBot = ['laz', 'pts', 'solaris', '21tr'].includes(v.family) ? bodyTop + 76 : bodyTop + 68;
-  ctx.fillStyle = '#232d3b';
-  ctx.beginPath(); ctx.moveTo(frontLeftX + 6, glassTop); ctx.lineTo(frontRightX - 7, glassTop + 1); ctx.lineTo(frontRightX - 5, glassBot); ctx.lineTo(frontLeftX + 6, v.family === 'solaris' ? glassBot + 7 : glassBot); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = cabinLit ? '#ffe082' : '#3f536b';
-  ctx.beginPath(); ctx.moveTo(frontLeftX + 9, glassTop + 15); ctx.lineTo(frontRightX - 10, glassTop + 15); ctx.lineTo(frontRightX - 8, glassBot - 4); ctx.lineTo(frontLeftX + 9, glassBot - 4); ctx.closePath(); ctx.fill();
-
-  const rNum = routeOverride || v.route, rDest = destOverride || v.routeDest;
-  if (L.bukovynaSigns) {
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(frontLeftX + 8, glassTop + 2, 27, 11); ctx.fillRect(frontLeftX + 38, glassTop + 2, 27, 11);
-    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 5.5px Arial'; ctx.fillText('Буковина', frontLeftX + 9, glassTop + 9.5); ctx.fillText('Чернівці', frontLeftX + 39, glassTop + 9.5);
   } else {
-    ctx.fillStyle = '#11151c'; ctx.fillRect(frontLeftX + 8, glassTop + 2, frontW - 18, 12);
-    ctx.fillStyle = v.id === '383' ? '#ff9800' : (['345', '356'].includes(v.id) ? '#76ff03' : '#fbc02d');
-    ctx.font = 'bold 9px monospace'; ctx.fillText(rNum, frontLeftX + 10, glassTop + 11);
-    ctx.fillStyle = '#dce4ee'; ctx.font = '6px Arial'; ctx.fillText(rDest.slice(0, 16), frontLeftX + 24, glassTop + 10);
+    drawSideSection(sideStartX, mainLen, false);
   }
 
-  ctx.fillStyle = L.bumper || '#212121'; ctx.fillRect(frontLeftX + 2, fBotY - 11, frontW - 2, 11);
+  // C. Передняя маска
+  const fTopY = bodyTop + 2;
+  const fBotY = bodyBottom;
 
-  const hlY = fBotY - 22, leftHlX = frontLeftX + 12, rightHlX = frontRightX - 18;
-  ctx.fillStyle = '#181c24'; ctx.fillRect(leftHlX - 2, hlY - 2, 14, 9); ctx.fillRect(rightHlX - 2, hlY - 2, 14, 9);
-  ctx.fillStyle = highBeam ? '#ffffff' : (headlightsOn ? '#fff59d' : '#cfd8dc');
-  ctx.fillRect(leftHlX, hlY, 10, 6); ctx.fillRect(rightHlX, hlY, 10, 6);
+  ctx.fillStyle = L.frontFace || L.bottom;
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, fTopY);
+  ctx.lineTo(frontRightX, fBotY);
+  ctx.lineTo(frontLeftX, fBotY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = L.frontFace || L.windowBand;
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX, bodyTop);
+  ctx.lineTo(frontRightX - 4, fTopY);
+  ctx.lineTo(frontRightX - 2, bodyTop + 72);
+  ctx.lineTo(frontLeftX, bodyTop + 72);
+  ctx.closePath();
+  ctx.fill();
+
+  if (L.frontLowerTint) {
+    ctx.fillStyle = L.frontLowerTint;
+    ctx.fillRect(frontLeftX, bodyTop + 72, frontW - 2, bodyH - 72);
+  }
+
+  if (v.family === '21tr') {
+    ctx.fillStyle = '#1e824c';
+    ctx.fillRect(frontLeftX, bodyTop + 78, frontW - 1, 14);
+    ctx.fillStyle = '#16663b';
+    ctx.fillRect(frontLeftX, bodyTop + 100, frontW, bodyH - 100);
+  }
+
+  if (L.retro9tr206) {
+    ctx.fillStyle = '#7a1c24';
+    ctx.fillRect(frontLeftX, bodyTop + 8, 5, 62);
+    ctx.fillRect(frontRightX - 6, fTopY + 8, 5, 62);
+    ctx.fillRect(frontLeftX, fBotY - 22, frontW, 11);
+  }
+
+  if (v.family === 'yumz_t1') {
+    ctx.fillStyle = '#f4f6f8';
+    ctx.fillRect(frontLeftX, bodyTop, frontW - 3, 9);
+  }
+
+  if (v.id === '302' || v.id === '364' || v.id === '381' || v.id === '311') {
+    ctx.fillStyle = '#c62828';
+    ctx.fillRect(frontLeftX, bodyTop, 7, bodyH);
+    ctx.fillRect(frontRightX - 7, fTopY, 6, bodyH - 2);
+  }
+
+  const glassTop = bodyTop + 10;
+  let glassBot = bodyTop + 68;
+  if (v.family === 'laz' || v.family === 'pts' || v.family === 'solaris' || v.family === '21tr') {
+    glassBot = bodyTop + 76;
+  }
+
+  ctx.fillStyle = '#232d3b';
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX + 6, glassTop);
+  ctx.lineTo(frontRightX - 7, glassTop + 1);
+  ctx.lineTo(frontRightX - 5, glassBot);
+  ctx.lineTo(frontLeftX + 6, v.family === 'solaris' ? glassBot + 7 : glassBot);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = cabinLit ? '#ffe082' : '#3f536b';
+  ctx.beginPath();
+  ctx.moveTo(frontLeftX + 9, glassTop + 15);
+  ctx.lineTo(frontRightX - 10, glassTop + 15);
+  ctx.lineTo(frontRightX - 8, glassBot - 4);
+  ctx.lineTo(frontLeftX + 9, glassBot - 4);
+  ctx.closePath();
+  ctx.fill();
+
+  if (v.family === '9tr' || v.family === '14tr' || v.family === '15tr' || v.family === 'laz52522' || v.family === 'yumz_t1') {
+    ctx.strokeStyle = '#141920';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(frontLeftX + frontW * 0.5, glassTop);
+    ctx.lineTo(frontLeftX + frontW * 0.52, glassBot);
+    ctx.stroke();
+  }
+
+  const rNum = routeOverride || v.route;
+  const rDest = destOverride || v.routeDest;
+
+  if (L.bukovynaSigns) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(frontLeftX + 8, glassTop + 2, 27, 11);
+    ctx.fillRect(frontLeftX + 38, glassTop + 2, 27, 11);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 5.5px Arial';
+    ctx.fillText('Буковина', frontLeftX + 9, glassTop + 9.5);
+    ctx.fillText('Чернівці', frontLeftX + 39, glassTop + 9.5);
+  } else {
+    ctx.fillStyle = '#11151c';
+    ctx.fillRect(frontLeftX + 8, glassTop + 2, frontW - 18, 12);
+
+    ctx.fillStyle = v.id === '383' ? '#ff9800' : (v.id === '345' || v.id === '356' ? '#76ff03' : '#fbc02d');
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(rNum, frontLeftX + 10, glassTop + 11);
+
+    ctx.fillStyle = '#dce4ee';
+    ctx.font = '6px Arial';
+    ctx.fillText(rDest.slice(0, 16), frontLeftX + 24, glassTop + 10);
+  }
+
+  if (!v.service) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 9, glassBot - 15, 22, 12);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 9px Arial';
+    ctx.fillText(rNum, frontLeftX + 12, glassBot - 6);
+  }
+
+  // Бортовой номер спереди
+  if (v.id === '345') {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(v.number, frontRightX - 28, glassTop + 24);
+  } else if (v.id === '501') {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(v.number, frontLeftX + 10, glassBot - 18);
+  } else if (v.id === '511') {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(v.number, frontLeftX + 10, glassBot + 20);
+  } else if (v.id === '372') {
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText('372', frontRightX - 23, glassBot - 3);
+  } else if (v.id === '2012') {
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 11px Arial';
+    ctx.fillText('2012', frontLeftX + 8, glassBot + 15);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 8px Arial';
+    ctx.fillText('2012', frontRightX - 26, glassBot - 4);
+  } else if (L.retro9tr206) {
+    ctx.fillStyle = '#7a1c24';
+    ctx.font = 'bold 15px Georgia, serif';
+    ctx.fillText('206', frontLeftX + 12, glassBot + 17);
+  } else if (v.id === '328') {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText('328', frontLeftX + 11, glassBot + 14);
+  } else if (L.frontNumLeft) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(v.number, frontLeftX + 10, glassBot + 14);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(v.number, frontRightX - 28, glassBot - 4);
+  }
+
+  if (L.skoda21Logo) {
+    ctx.fillStyle = '#1e824c';
+    ctx.beginPath();
+    ctx.arc(frontLeftX + 37, glassBot + 9, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (L.yumzEmblem) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(frontLeftX + 41, glassBot + 15, 7, 3.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (L.lazEmblem) {
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(frontLeftX + 38, glassBot + 22, 5.5, 0, Math.PI * 2);
+    ctx.moveTo(frontLeftX + 38, glassBot + 17);
+    ctx.lineTo(frontLeftX + 35, glassBot + 26);
+    ctx.moveTo(frontLeftX + 38, glassBot + 17);
+    ctx.lineTo(frontLeftX + 41, glassBot + 26);
+    ctx.stroke();
+  }
+
+  if (L.ridnaEagle) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(frontLeftX + 24, glassBot + 24);
+    ctx.lineTo(frontLeftX + 34, glassBot + 14);
+    ctx.lineTo(frontLeftX + 44, glassBot + 18);
+    ctx.lineTo(frontLeftX + 54, glassBot + 14);
+    ctx.lineTo(frontLeftX + 62, glassBot + 24);
+    ctx.lineTo(frontLeftX + 52, glassBot + 34);
+    ctx.lineTo(frontLeftX + 34, glassBot + 34);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (L.frontMottoDark) {
+    ctx.fillStyle = '#374151';
+    ctx.font = 'bold 4.2px Arial';
+    ctx.fillText('КОМУНАЛЬНИЙ ТРАНСПОРТ', frontLeftX + 12, glassBot + 12);
+    ctx.fillText('ТВОГО МІСТА', frontLeftX + 24, glassBot + 18);
+  }
+
+  if (L.frontMottoWhite) {
+    ctx.fillStyle = '#161920';
+    ctx.beginPath();
+    ctx.moveTo(frontLeftX + 14, glassBot + 3);
+    ctx.lineTo(frontRightX - 14, glassBot + 3);
+    ctx.lineTo(frontRightX - 20, glassBot + 24);
+    ctx.lineTo(frontLeftX + 20, glassBot + 24);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 22, glassBot + 7, 7, 9);
+    ctx.fillStyle = '#e0e6ed';
+    ctx.font = 'bold 4.5px Arial';
+    ctx.fillText('КОМУНАЛЬНИЙ', frontLeftX + 32, glassBot + 12);
+    ctx.fillText('ТРАНСПОРТ', frontLeftX + 32, glassBot + 18);
+  }
+
+  if (L.skodaPlate) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 27, glassBot + 18, 24, 7);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 5px Arial';
+    ctx.fillText('ŠKODA', frontLeftX + 30, glassBot + 23);
+  } else if (L.skodaBadge) {
+    ctx.fillStyle = '#263238';
+    ctx.beginPath();
+    ctx.arc(frontLeftX + 39, glassBot + 20, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (L.hessLogo) {
+    ctx.fillStyle = '#b71c1c';
+    ctx.font = 'bold 7px Arial';
+    ctx.fillText('HESS', frontLeftX + 31, glassBot + 22);
+  }
+
+  ctx.fillStyle = L.bumper || '#212121';
+  ctx.fillRect(frontLeftX + 2, fBotY - 11, frontW - 2, 11);
+  if (v.id === '501') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frontLeftX + 26, fBotY - 9, 24, 6);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 5.5px Arial';
+    ctx.fillText('5 0 1', frontLeftX + 31, fBotY - 4.5);
+  }
+
+  // Фары и поворотники
+  const hlY = fBotY - 22;
+  const leftHlX = frontLeftX + 12;
+  const rightHlX = frontRightX - 18;
+
+  if (L.retro9tr206) {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(leftHlX + 10, hlY + 2);
+    ctx.lineTo(rightHlX, hlY + 2);
+    ctx.stroke();
+
+    [leftHlX + 5, rightHlX + 5].forEach(cx => {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(cx, hlY + 2, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = highBeam ? '#ffffff' : (headlightsOn ? '#fff59d' : '#e2e8f0');
+      ctx.beginPath();
+      ctx.arc(cx, hlY + 2, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else {
+    ctx.fillStyle = '#181c24';
+    ctx.fillRect(leftHlX - 2, hlY - 2, 14, 9);
+    ctx.fillRect(rightHlX - 2, hlY - 2, 14, 9);
+
+    ctx.fillStyle = highBeam ? '#ffffff' : (headlightsOn ? '#fff59d' : '#cfd8dc');
+    ctx.fillRect(leftHlX, hlY, 10, 6);
+    ctx.fillRect(rightHlX, hlY, 10, 6);
+  }
 
   const blink = hazardOn && (Math.floor(Date.now() / 260) % 2 === 0);
   ctx.fillStyle = blink ? '#ffea00' : '#ef6c00';
-  ctx.fillRect(leftHlX - 5, hlY, 3, 6); ctx.fillRect(rightHlX + 11, hlY, 3, 6);
+  ctx.fillRect(leftHlX - 5, hlY, 3, 6);
+  ctx.fillRect(rightHlX + 11, hlY, 3, 6);
 
   if (anyLight) {
-    const beamLen = highBeam ? 165 : (state.timeOfDay === 'night' ? 130 : 95), spread = highBeam ? 36 : 24;
+    const beamLen = highBeam ? 165 : (state.timeOfDay === 'night' ? 130 : 95);
+    const spread = highBeam ? 36 : 24;
     const alphaCore = highBeam ? 0.88 : (state.timeOfDay === 'night' ? 0.56 : 0.28);
+
     const grad = ctx.createLinearGradient(frontRightX, hlY + 3, frontRightX + beamLen, hlY + 10);
-    grad.addColorStop(0, `rgba(255, 248, 196, ${alphaCore})`); grad.addColorStop(1, 'rgba(255, 248, 196, 0)');
+    grad.addColorStop(0, `rgba(255, 248, 196, ${alphaCore})`);
+    grad.addColorStop(1, 'rgba(255, 248, 196, 0)');
     ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.moveTo(rightHlX + 8, hlY - 2); ctx.lineTo(frontRightX + beamLen, hlY - spread); ctx.lineTo(frontRightX + beamLen, hlY + spread + 6); ctx.lineTo(rightHlX + 8, hlY + 8); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(rightHlX + 8, hlY - 2);
+    ctx.lineTo(frontRightX + beamLen, hlY - spread);
+    ctx.lineTo(frontRightX + beamLen, hlY + spread + 6);
+    ctx.lineTo(rightHlX + 8, hlY + 8);
+    ctx.closePath();
+    ctx.fill();
   }
 
-  const wheelPositions = isArtic ? [sideStartX + 72, sideStartX + trailerLen + bellowsLen + 45, -48] : [sideStartX + 75, -52];
+  ctx.strokeStyle = '#181c24';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(frontRightX - 3, bodyTop + 14);
+  ctx.lineTo(frontRightX + 7, bodyTop + 14);
+  ctx.lineTo(frontRightX + 7, bodyTop + 34);
+  ctx.stroke();
+  ctx.fillStyle = '#181c24';
+  ctx.fillRect(frontRightX + 4, bodyTop + 18, 5, 14);
+
+  // D. Колёса
+  const wheelPositions = isArtic
+    ? [sideStartX + 72, sideStartX + trailerLen + bellowsLen + 45, -48]
+    : [sideStartX + 75, -52];
+
   wheelPositions.forEach(wx => {
-    const wy = -18, r = 18;
-    ctx.fillStyle = '#141820'; ctx.beginPath(); ctx.arc(wx, wy, r + 3, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#1f242d'; ctx.beginPath(); ctx.arc(wx, wy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = v.id === '394' ? '#d32f2f' : '#90a4ae'; ctx.beginPath(); ctx.arc(wx, wy, r * 0.56, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(wx, wy); ctx.rotate(wheelAngle); ctx.fillStyle = '#263238';
-    for (let a = 0; a < 6; a++) { const ang = (a / 6) * Math.PI * 2; ctx.fillRect(Math.cos(ang) * 5 - 1.2, Math.sin(ang) * 5 - 1.2, 2.4, 2.4); }
+    const wy = -18;
+    const r = 18;
+    ctx.fillStyle = '#141820';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r + 3, Math.PI, 0);
+    ctx.fill();
+
+    ctx.fillStyle = '#1f242d';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = v.id === '394' ? '#d32f2f' : '#90a4ae';
+    ctx.beginPath();
+    ctx.arc(wx, wy, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(wheelAngle);
+    ctx.fillStyle = '#263238';
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2;
+      ctx.fillRect(Math.cos(ang) * 5 - 1.2, Math.sin(ang) * 5 - 1.2, 2.4, 2.4);
+    }
     ctx.restore();
   });
 
   ctx.restore();
 }
 
-function drawBackgroundCar2D(ctx, car, x, y, scale, lightsOn) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(-scale, scale);
-  const len = car.kind === 'minibus' ? 210 : (car.kind === 'van' ? 190 : 168);
-  const h = car.kind === 'minibus' ? 92 : (car.kind === 'van' ? 84 : 64);
-  const bodyBottom = -16, bodyTop = bodyBottom - h;
+// Встречные фоновые машины и снегоуборочные машины (соразмерные троллейбусу)
+function drawBgVehicle2D(ctx, car, opts = {}) {
+  const { x = 0, y = 0, scale = 1, headlightsOn = false, wheelAngle = 0, cabinLit = false } = opts;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(-scale, scale); // движутся только навстречу
 
-  ctx.fillStyle = 'rgba(15, 22, 34, 0.24)'; ctx.beginPath(); ctx.roundRect(-len / 2 - 4, -6, len + 8, 9, 4); ctx.fill();
-  ctx.fillStyle = car.body; ctx.beginPath(); ctx.roundRect(-len / 2, bodyTop, len, h, [16, 12, 4, 4]); ctx.fill();
-  ctx.fillStyle = '#263238'; ctx.fillRect(-len / 2 + 14, bodyTop + 9, len - 32, h * 0.42);
+  const isPlow = car.kind === 'plow';
+  const isVan = car.kind === 'van';
+  const bodyLen = isPlow ? 195 : (isVan ? 185 : 165);
+  const bodyH = isPlow ? 86 : (isVan ? 82 : 52);
+  const r = 13;
 
-  if (lightsOn) {
-    const grad = ctx.createLinearGradient(len / 2, bodyBottom - 22, len / 2 + 96, bodyBottom - 16);
-    grad.addColorStop(0, 'rgba(255, 248, 196, 0.48)'); grad.addColorStop(1, 'rgba(255, 248, 196, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.moveTo(len / 2, bodyBottom - 28); ctx.lineTo(len / 2 + 96, bodyBottom - 44); ctx.lineTo(len / 2 + 96, bodyBottom - 2); ctx.lineTo(len / 2, bodyBottom - 14); ctx.closePath(); ctx.fill();
+  // Тень
+  ctx.fillStyle = 'rgba(15, 22, 34, 0.25)';
+  ctx.beginPath();
+  ctx.roundRect(-bodyLen + 4, -5, bodyLen + 14, 9, 4);
+  ctx.fill();
+
+  // Кузов
+  ctx.fillStyle = car.color;
+  ctx.beginPath();
+  if (isPlow || isVan) {
+    ctx.roundRect(-bodyLen + 8, -r - bodyH, bodyLen - 4, bodyH, [12, 8, 4, 4]);
+  } else {
+    ctx.moveTo(-bodyLen + 14, -r);
+    ctx.lineTo(-bodyLen + 26, -r - 28);
+    ctx.lineTo(-bodyLen + 74, -r - bodyH);
+    ctx.lineTo(-42, -r - bodyH);
+    ctx.lineTo(-10, -r - 30);
+    ctx.lineTo(4, -r - 24);
+    ctx.lineTo(4, -r);
+    ctx.closePath();
   }
-  ctx.fillStyle = '#fff59d'; ctx.fillRect(len / 2 - 5, bodyBottom - 26, 5, 10);
-  ctx.fillStyle = '#ff1744'; ctx.fillRect(-len / 2, bodyBottom - 26, 5, 10);
-  [-len * 0.31, len * 0.31].forEach(wx => {
-    ctx.fillStyle = '#1f242d'; ctx.beginPath(); ctx.arc(wx, -16, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#90a4ae'; ctx.beginPath(); ctx.arc(wx, -16, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fill();
+
+  // Окна
+  ctx.fillStyle = cabinLit ? '#ffe082' : '#37474f';
+  if (isPlow || isVan) {
+    ctx.fillRect(-bodyLen + 18, -r - bodyH + 10, 34, 26);
+    ctx.fillRect(-bodyLen + 58, -r - bodyH + 10, 32, 24);
+    ctx.fillRect(-bodyLen + 96, -r - bodyH + 10, 32, 24);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-bodyLen + 32, -r - 28);
+    ctx.lineTo(-bodyLen + 76, -r - bodyH + 5);
+    ctx.lineTo(-48, -r - bodyH + 5);
+    ctx.lineTo(-22, -r - 28);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Полоса снегоуборочной машины + отвал спереди
+  if (isPlow) {
+    ctx.fillStyle = '#fbc02d';
+    ctx.fillRect(-bodyLen + 8, -r - 22, bodyLen - 4, 8);
+    ctx.fillStyle = '#ff9800';
+    ctx.beginPath();
+    ctx.moveTo(4, -r + 6);
+    ctx.lineTo(34, -r + 12);
+    ctx.lineTo(28, -r - 26);
+    ctx.lineTo(4, -r - 18);
+    ctx.closePath();
+    ctx.fill();
+    // Мигалка на крыше
+    const beaconOn = Math.floor(Date.now() / 250) % 2 === 0;
+    ctx.fillStyle = beaconOn ? '#ff9800' : '#5d4037';
+    ctx.fillRect(-bodyLen + 62, -r - bodyH - 8, 18, 8);
+  }
+
+  // Фара
+  ctx.fillStyle = headlightsOn ? '#fff59d' : '#cfd8dc';
+  ctx.fillRect(-2, -r - 20, 7, 8);
+
+  // Колёса
+  [-bodyLen + 38, -32].forEach(wx => {
+    ctx.fillStyle = '#1b2028';
+    ctx.beginPath();
+    ctx.arc(wx, -r, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#90a4ae';
+    ctx.beginPath();
+    ctx.arc(wx, -r, r * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(wx, -r);
+    ctx.rotate(wheelAngle);
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(-5, -1.5, 10, 3);
+    ctx.fillRect(-1.5, -5, 3, 10);
+    ctx.restore();
   });
+
   ctx.restore();
 }
 
-function drawBackgroundSnowPlow2D(ctx, x, y, scale) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(-scale, scale);
-  const len = 240, h = 96, bodyBottom = -16, bodyTop = bodyBottom - h;
+// Новогодняя гирлянда вверху с отступом для HUD и тостов
+function drawHolidayGarland(ctx) {
+  const topY = 74;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const step = 46;
+  for (let x = 0; x <= W + step; x += step) {
+    const idx = Math.floor(x / step);
+    const sag = (idx % 2 === 0) ? 10 : 3;
+    if (x === 0) ctx.moveTo(x, topY + sag);
+    else ctx.lineTo(x, topY + sag);
+  }
+  ctx.stroke();
 
-  ctx.fillStyle = 'rgba(15, 22, 34, 0.26)'; ctx.beginPath(); ctx.roundRect(-len / 2 - 4, -6, len + 8, 9, 4); ctx.fill();
-  ctx.fillStyle = '#ef6c00'; ctx.beginPath(); ctx.roundRect(-len / 2, bodyTop, len, h, [9, 12, 4, 4]); ctx.fill();
-  ctx.fillStyle = '#263238'; ctx.fillRect(-len / 2 + 16, bodyTop + 10, len - 38, 36);
+  const colors = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff80ab'];
+  const phase = Math.floor(Date.now() / 420);
+  for (let x = 23; x < W; x += step) {
+    const idx = Math.floor(x / step);
+    const sag = (idx % 2 === 0) ? 10 : 3;
+    const col = colors[(idx + phase) % colors.length];
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.32;
+    ctx.beginPath();
+    ctx.arc(x, topY + sag + 6, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.ellipse(x, topY + sag + 6, 4.2, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
-  const beaconOn = Math.floor(Date.now() / 200) % 2 === 0;
-  ctx.fillStyle = beaconOn ? '#ffab00' : '#bf360c'; ctx.fillRect(len / 2 - 74, bodyTop - 14, 26, 14);
-  if (beaconOn) { ctx.fillStyle = 'rgba(255, 171, 0, 0.32)'; ctx.beginPath(); ctx.arc(len / 2 - 61, bodyTop - 7, 28, 0, Math.PI * 2); ctx.fill(); }
+// Зимние сугробы (особенно выраженные зимой и при снегопаде)
+function drawSnowdrifts(ctx, camX, groundY) {
+  const isSnowy = state.season === 'winter' || state.weather === 'snow';
+  const alpha = isSnowy ? 0.96 : 0.32;
+  const span = 220;
+  const first = Math.floor(camX / span) - 1;
+  const last = first + Math.ceil(W / span) + 3;
 
-  ctx.fillStyle = '#fbc02d';
-  ctx.beginPath(); ctx.moveTo(len / 2 - 5, bodyBottom - 54); ctx.lineTo(len / 2 + 36, bodyBottom - 30); ctx.lineTo(len / 2 + 31, bodyBottom); ctx.lineTo(len / 2 - 5, bodyBottom); ctx.closePath(); ctx.fill();
-
-  [-len * 0.31, len * 0.3].forEach(wx => {
-    ctx.fillStyle = '#1f242d'; ctx.beginPath(); ctx.arc(wx, -16, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#b0bec5'; ctx.beginPath(); ctx.arc(wx, -16, 8, 0, Math.PI * 2); ctx.fill();
-  });
+  ctx.save();
+  ctx.fillStyle = `rgba(241, 247, 253, ${alpha})`;
+  for (let i = first; i <= last; i++) {
+    const sx = i * span - camX;
+    const h = 11 + (Math.abs(i * 19) % 13);
+    const w = 85 + (Math.abs(i * 37) % 75);
+    ctx.beginPath();
+    ctx.moveTo(sx, groundY - 43);
+    ctx.quadraticCurveTo(sx + w * 0.5, groundY - 43 - h * 1.45, sx + w, groundY - 43);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
 // ============================================================================
-// 9. ЗНАКИ ОСТАНОВОК, ДЕРЕВЬЯ, СВЕТОФОРЫ И СУГРОБЫ
+// 8. ОТРИСОВКА ЗНАКОВ ОСТАНОВОК, ДЕРЕВЬЕВ И СВЕТОФОРОВ
 // ============================================================================
 function drawTrolleySilhouetteIcon(ctx, cx, cy, scale = 1) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
-  ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(3, -13); ctx.stroke();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-6, -6);
+  ctx.lineTo(3, -13);
+  ctx.stroke();
+
   ctx.fillStyle = '#111827';
-  ctx.beginPath(); ctx.moveTo(-13, -1); ctx.lineTo(-10, -6); ctx.lineTo(11, -6); ctx.lineTo(13, -1); ctx.lineTo(13, 5); ctx.lineTo(-13, 5); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-13, -1);
+  ctx.lineTo(-10, -6);
+  ctx.lineTo(11, -6);
+  ctx.lineTo(13, -1);
+  ctx.lineTo(13, 5);
+  ctx.lineTo(-13, 5);
+  ctx.closePath();
+  ctx.fill();
+
   ctx.fillStyle = '#ffffff';
-  [-10.5, -4.5, 1.5, 7.5].forEach(wx => ctx.fillRect(wx, -4.5, 4, 4));
-  [-7.5, 7.5].forEach(wx => { ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(wx, 5.5, 3.2, 0, Math.PI * 2); ctx.fill(); });
+  ctx.fillRect(-10.5, -4.5, 4.5, 4);
+  ctx.fillRect(-4.5, -4.5, 4.5, 4);
+  ctx.fillRect(1.5, -4.5, 4.5, 4);
+  ctx.fillRect(7.5, -4.5, 3.8, 4);
+
+  [-7.5, 7.5].forEach(wx => {
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(wx, 5.5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(wx, 5.5, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
   ctx.restore();
 }
 
 function drawStopSign(ctx, x, groundY, isTerminal) {
-  ctx.fillStyle = '#546e7a'; ctx.fillRect(x + 69, groundY - 92, 4, 48);
+  ctx.fillStyle = '#546e7a';
+  ctx.fillRect(x + 69, groundY - 92, 4, 48);
+
   if (!isTerminal) {
-    const sx = x + 56, sy = groundY - 134, sw = 30, sh = 42;
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0d6efd'; ctx.beginPath(); ctx.roundRect(sx + 2, sy + 2, sw - 4, sh - 4, 2.5); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(sx + 5, sy + 5, sw - 10, 19, 2); ctx.fill();
+    const sx = x + 56;
+    const sy = groundY - 134;
+    const sw = 30;
+    const sh = 42;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sh, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0d6efd';
+    ctx.beginPath();
+    ctx.roundRect(sx + 2, sy + 2, sw - 4, sh - 4, 2.5);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(sx + 5, sy + 5, sw - 10, 19, 2);
+    ctx.fill();
+
     drawTrolleySilhouetteIcon(ctx, sx + sw / 2, sy + 16, 0.62);
   } else {
-    const sx = x + 51, sy = groundY - 142, sw = 40, sh = 50;
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, 5); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sx, sy + 25); ctx.lineTo(sx + sw, sy + 25); ctx.stroke();
+    const sx = x + 51;
+    const sy = groundY - 142;
+    const sw = 40;
+    const sh = 50;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sh, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + 25);
+    ctx.lineTo(sx + sw, sy + 25);
+    ctx.stroke();
+
     drawTrolleySilhouetteIcon(ctx, sx + sw / 2, sy + 14.5, 0.85);
-    ctx.fillStyle = '#111827'; ctx.font = 'bold 6.5px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('Розклад', sx + sw / 2, sy + 35); ctx.fillText('руху', sx + sw / 2, sy + 44); ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 6.5px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Розклад', sx + sw / 2, sy + 35);
+    ctx.fillText('руху', sx + sw / 2, sy + 44);
+    ctx.textAlign = 'left';
   }
 }
 
 function getSeasonColors(season) {
   switch (season) {
-    case 'winter': return { pine: '#2c4c47', foliageA: '#6e7b8b', foliageB: '#8592a6', birchLeaf: '#9aa5b4', snowCap: '#f4f8fc', groundStrip: '#eef4fa', sidewalk: '#dce5ef', roofTint: '#eef3f8' };
-    case 'spring': return { pine: '#2e6b4e', foliageA: '#66bb6a', foliageB: '#81c784', birchLeaf: '#9ccc65', snowCap: null, groundStrip: '#689f38', sidewalk: '#bcc5cf', roofTint: null };
-    case 'autumn': return { pine: '#295443', foliageA: '#e67e22', foliageB: '#d35400', birchLeaf: '#f1c40f', snowCap: null, groundStrip: '#8d6e63', sidewalk: '#b5b8be', roofTint: null };
-    default: return { pine: '#1f5c3e', foliageA: '#388e3c', foliageB: '#2e7d32', birchLeaf: '#4caf50', snowCap: null, groundStrip: '#558b2f', sidewalk: '#b0b8c2', roofTint: null };
+    case 'winter':
+      return {
+        pine: '#2c4c47',
+        foliageA: '#6e7b8b',
+        foliageB: '#8592a6',
+        birchLeaf: '#9aa5b4',
+        snowCap: '#f4f8fc',
+        groundStrip: '#eef4fa',
+        sidewalk: '#dce5ef',
+        roofTint: '#eef3f8'
+      };
+    case 'spring':
+      return {
+        pine: '#2e6b4e',
+        foliageA: '#66bb6a',
+        foliageB: '#81c784',
+        birchLeaf: '#9ccc65',
+        snowCap: null,
+        groundStrip: '#689f38',
+        sidewalk: '#bcc5cf',
+        roofTint: null
+      };
+    case 'autumn':
+      return {
+        pine: '#295443',
+        foliageA: '#e67e22',
+        foliageB: '#d35400',
+        birchLeaf: '#f1c40f',
+        snowCap: null,
+        groundStrip: '#8d6e63',
+        sidewalk: '#b5b8be',
+        roofTint: null
+      };
+    case 'summer':
+    default:
+      return {
+        pine: '#1f5c3e',
+        foliageA: '#388e3c',
+        foliageB: '#2e7d32',
+        birchLeaf: '#4caf50',
+        snowCap: null,
+        groundStrip: '#558b2f',
+        sidewalk: '#b0b8c2',
+        roofTint: null
+      };
   }
 }
 
 function drawTreeShape(ctx, tree, baseGroundY, seasonColors) {
   const { type, scale } = tree;
-  ctx.save(); ctx.translate(0, baseGroundY); ctx.scale(scale, scale);
+  ctx.save();
+  ctx.translate(0, baseGroundY);
+  ctx.scale(scale, scale);
+
   ctx.fillStyle = type === 'birch' ? '#eceff1' : (type === 'pine' ? '#5d4037' : '#4e342e');
   const trunkW = type === 'oak' ? 11 : (type === 'poplar' ? 6 : 7);
   const trunkH = type === 'poplar' ? 86 : (type === 'pine' ? 66 : 54);
   ctx.fillRect(-trunkW / 2, -trunkH, trunkW, trunkH);
 
+  if (type === 'birch') {
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(-trunkW / 2 + 1, -16, 4, 2);
+    ctx.fillRect(-trunkW / 2 + 2, -30, 4, 2);
+    ctx.fillRect(-trunkW / 2 + 1, -44, 4, 2);
+  }
+
   if (type === 'pine') {
-    [{ y: -trunkH + 8, w: 38, h: 24 }, { y: -trunkH - 10, w: 30, h: 22 }, { y: -trunkH - 26, w: 20, h: 20 }].forEach(t => {
+    const tiers = [
+      { y: -trunkH + 8, w: 38, h: 24 },
+      { y: -trunkH - 10, w: 30, h: 22 },
+      { y: -trunkH - 26, w: 20, h: 20 }
+    ];
+    tiers.forEach(t => {
       ctx.fillStyle = seasonColors.pine;
-      ctx.beginPath(); ctx.moveTo(0, t.y - t.h); ctx.lineTo(t.w / 2, t.y); ctx.lineTo(-t.w / 2, t.y); ctx.closePath(); ctx.fill();
-      if (seasonColors.snowCap) { ctx.fillStyle = seasonColors.snowCap; ctx.beginPath(); ctx.moveTo(0, t.y - t.h); ctx.lineTo(t.w * 0.34, t.y - t.h * 0.35); ctx.lineTo(-t.w * 0.34, t.y - t.h * 0.35); ctx.closePath(); ctx.fill(); }
+      ctx.beginPath();
+      ctx.moveTo(0, t.y - t.h);
+      ctx.lineTo(t.w / 2, t.y);
+      ctx.lineTo(-t.w / 2, t.y);
+      ctx.closePath();
+      ctx.fill();
+
+      if (seasonColors.snowCap) {
+        ctx.fillStyle = seasonColors.snowCap;
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h);
+        ctx.lineTo(t.w * 0.34, t.y - t.h * 0.35);
+        ctx.lineTo(-t.w * 0.34, t.y - t.h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      }
     });
   } else if (type === 'birch') {
-    ctx.fillStyle = seasonColors.birchLeaf; ctx.beginPath(); ctx.arc(0, -trunkH - 16, 22, 0, Math.PI * 2); ctx.arc(-12, -trunkH - 8, 15, 0, Math.PI * 2); ctx.arc(12, -trunkH - 8, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = seasonColors.birchLeaf;
+    ctx.beginPath();
+    ctx.arc(0, -trunkH - 16, 22, 0, Math.PI * 2);
+    ctx.arc(-12, -trunkH - 8, 15, 0, Math.PI * 2);
+    ctx.arc(12, -trunkH - 8, 15, 0, Math.PI * 2);
+    ctx.fill();
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.arc(0, -trunkH - 22, 16, Math.PI, 0);
+      ctx.fill();
+    }
   } else if (type === 'oak') {
-    ctx.fillStyle = seasonColors.foliageB; ctx.beginPath(); ctx.arc(-14, -trunkH - 10, 20, 0, Math.PI * 2); ctx.arc(14, -trunkH - 10, 20, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = seasonColors.foliageA; ctx.beginPath(); ctx.arc(0, -trunkH - 20, 25, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.fillStyle = seasonColors.foliageA; ctx.beginPath(); ctx.ellipse(0, -trunkH - 34, 13, 42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = seasonColors.foliageB;
+    ctx.beginPath();
+    ctx.arc(-14, -trunkH - 10, 20, 0, Math.PI * 2);
+    ctx.arc(14, -trunkH - 10, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = seasonColors.foliageA;
+    ctx.beginPath();
+    ctx.arc(0, -trunkH - 20, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.arc(0, -trunkH - 26, 18, Math.PI, 0);
+      ctx.fill();
+    }
+  } else if (type === 'poplar') {
+    ctx.fillStyle = seasonColors.foliageA;
+    ctx.beginPath();
+    ctx.ellipse(0, -trunkH - 34, 13, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (seasonColors.snowCap) {
+      ctx.fillStyle = seasonColors.snowCap;
+      ctx.beginPath();
+      ctx.ellipse(0, -trunkH - 54, 9, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
+
   ctx.restore();
 }
 
 function getTrafficLightSignal(tl, simTime) {
-  const t = (simTime + tl.phaseOffset) % 16;
+  const cycle = 16;
+  const t = (simTime + tl.phaseOffset) % cycle;
   if (t < 6.5) return { red: true, yellow: false, green: false, isStop: true, label: 'червоний' };
   if (t < 8.0) return { red: true, yellow: true, green: false, isStop: false, label: 'червоно-жовтий' };
   if (t < 13.5) return { red: false, yellow: false, green: true, isStop: false, label: 'зелений' };
-  if (t < 15.0) return { red: false, yellow: false, green: Math.floor(t * 5) % 2 === 0, isStop: false, label: 'миготливий зелений' };
+  if (t < 15.0) {
+    const blink = Math.floor(t * 5) % 2 === 0;
+    return { red: false, yellow: false, green: blink, isStop: false, label: 'миготливий зелений' };
+  }
   return { red: false, yellow: true, green: false, isStop: false, label: 'жовтий' };
 }
 
 function drawTrafficLight(ctx, screenX, groundY, sig) {
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(screenX - 14, groundY - 22, 6, 36);
-  const poleX = screenX - 10, postTop = groundY - 148;
-  ctx.fillStyle = '#455a64'; ctx.fillRect(poleX - 3, postTop, 6, groundY - 30 - postTop);
-  ctx.fillStyle = '#181c24'; ctx.beginPath(); ctx.roundRect(poleX - 11, postTop - 8, 22, 54, 5); ctx.fill();
-  [
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(screenX - 14, groundY - 22, 6, 36);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let z = 0; z < 4; z++) {
+    ctx.fillRect(screenX + 10, groundY - 19 + z * 9, 28, 5);
+  }
+
+  const poleX = screenX - 10;
+  const postTop = groundY - 148;
+  ctx.fillStyle = '#455a64';
+  ctx.fillRect(poleX - 3, postTop, 6, groundY - 30 - postTop);
+
+  ctx.fillStyle = '#181c24';
+  ctx.beginPath();
+  ctx.roundRect(poleX - 11, postTop - 8, 22, 54, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#37474f';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const lamps = [
     { y: postTop + 3, on: sig.red, color: '#ff1744', glow: 'rgba(255, 23, 68, 0.5)' },
     { y: postTop + 19, on: sig.yellow, color: '#ffea00', glow: 'rgba(255, 234, 0, 0.5)' },
     { y: postTop + 35, on: sig.green, color: '#00e676', glow: 'rgba(0, 230, 118, 0.5)' }
-  ].forEach(l => {
-    if (l.on) { ctx.fillStyle = l.glow; ctx.beginPath(); ctx.arc(poleX, l.y, 11, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = l.on ? l.color : '#2c333f'; ctx.beginPath(); ctx.arc(poleX, l.y, 5.5, 0, Math.PI * 2); ctx.fill();
+  ];
+
+  lamps.forEach(l => {
+    if (l.on) {
+      ctx.fillStyle = l.glow;
+      ctx.beginPath();
+      ctx.arc(poleX, l.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = l.on ? l.color : '#2c333f';
+    ctx.beginPath();
+    ctx.arc(poleX, l.y, 5.5, 0, Math.PI * 2);
+    ctx.fill();
   });
 }
 
-function drawWinterSnowdrifts(ctx, camX, groundY) {
-  if (state.season !== 'winter') return;
-  const span = 185, first = Math.floor(camX / span) - 1, last = first + Math.ceil(W / span) + 3;
-  ctx.fillStyle = '#eef6fc';
-  for (let i = first; i <= last; i++) {
-    const sx = i * span - camX, h = 28 + (Math.abs(i * 17) % 18);
-    ctx.beginPath();
-    ctx.moveTo(sx - 24, groundY - 24);
-    ctx.quadraticCurveTo(sx + span * 0.35, groundY - 24 - h * 1.35, sx + span * 0.72, groundY - 24 - h * 0.75);
-    ctx.quadraticCurveTo(sx + span + 18, groundY - 24 - h * 1.2, sx + span + 32, groundY - 24);
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.fillStyle = 'rgba(238, 246, 252, 0.48)'; ctx.fillRect(0, groundY - 24, W, 8);
-}
-
 // ============================================================================
-// 10. ОТРИСОВКА ГОРОДА И АТМОСФЕРЫ
+// 9. ОТРИСОВКА ГОРОДА ЧЕРНОВЦЫ И АТМОСФЕРЫ
 // ============================================================================
 function getViewMetrics() {
   const isNarrow = W < 720;
   const bottomReserved = isNarrow ? 128 : 74;
   const groundY = Math.round(H - bottomReserved - Math.max(24, H * 0.05));
-  const playerScale = isNarrow ? Math.max(0.62, Math.min(0.86, W / 560)) : 1.0;
+  const playerScale = isNarrow
+    ? Math.max(0.62, Math.min(0.86, W / 560))
+    : 1.0;
   return { groundY, playerScale, isNarrow };
 }
 
 function getSkyPalette() {
   const { timeOfDay, weather, season } = state;
-  let top = '#78a5d1', mid = '#bed6ec', bot = '#e4edf5';
-  if (timeOfDay === 'evening') { top = '#2c3e66'; mid = '#c96a4b'; bot = '#f3b36b'; }
-  else if (timeOfDay === 'night') { top = '#0b101d'; mid = '#152036'; bot = '#22314d'; }
-  else if (season === 'winter') { top = '#8ab0d0'; mid = '#c5dcf0'; bot = '#edf4fa'; }
-  if (weather === 'cloudy' || weather === 'rain') { top = '#58697a'; mid = '#7d8e9e'; bot = '#a3b2c0'; }
-  else if (weather === 'snow') { top = '#7b93ab'; mid = '#b2c5d6'; bot = '#dce8f2'; }
+  let top = '#78a5d1';
+  let mid = '#bed6ec';
+  let bot = '#e4edf5';
+
+  if (timeOfDay === 'evening') {
+    top = '#2c3e66';
+    mid = '#c96a4b';
+    bot = '#f3b36b';
+  } else if (timeOfDay === 'night') {
+    top = '#0b101d';
+    mid = '#152036';
+    bot = '#22314d';
+  } else if (season === 'winter') {
+    top = '#8ab0d0';
+    mid = '#c5dcf0';
+    bot = '#edf4fa';
+  }
+
+  if (weather === 'cloudy' || weather === 'rain') {
+    top = timeOfDay === 'night' ? '#0d121c' : '#58697a';
+    mid = timeOfDay === 'night' ? '#192230' : '#7d8e9e';
+    bot = timeOfDay === 'night' ? '#263244' : '#a3b2c0';
+  } else if (weather === 'snow') {
+    top = timeOfDay === 'night' ? '#111827' : '#7b93ab';
+    mid = timeOfDay === 'night' ? '#1e293b' : '#b2c5d6';
+    bot = timeOfDay === 'night' ? '#334155' : '#dce8f2';
+  }
+
   return { top, mid, bot };
 }
 
@@ -1954,151 +2915,325 @@ function drawWorld(camX) {
   const seasonColors = getSeasonColors(state.season);
   const sky = getSkyPalette();
   const isNightOrEvening = state.timeOfDay === 'night' || state.timeOfDay === 'evening';
-  const windowsLit = isNightOrEvening || state.weather === 'rain';
+  const windowsLit = state.timeOfDay === 'night' || state.timeOfDay === 'evening' || state.weather === 'rain';
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, sky.top); skyGrad.addColorStop(0.62, sky.mid); skyGrad.addColorStop(1, sky.bot);
-  ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, groundY);
+  skyGrad.addColorStop(0, sky.top);
+  skyGrad.addColorStop(0.62, sky.mid);
+  skyGrad.addColorStop(1, sky.bot);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, groundY);
 
-  const treeBaseY = groundY - 46, parallaxX = camX * 0.34;
+  if (state.timeOfDay === 'night' && state.weather === 'clear') {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let s = 0; s < 38; s++) {
+      const sx = ((s * 197 + 43) % Math.max(200, W));
+      const sy = 18 + ((s * 73) % Math.max(80, Math.round(groundY * 0.42)));
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  if (state.weather !== 'clear' || state.season === 'winter') {
+    const cSpan = 280;
+    const firstC = Math.floor((camX * 0.2) / cSpan) - 1;
+    const lastC = firstC + Math.ceil(W / cSpan) + 3;
+    ctx.fillStyle = state.timeOfDay === 'night'
+      ? 'rgba(30, 41, 59, 0.55)'
+      : (state.weather === 'rain' ? 'rgba(90, 104, 120, 0.65)' : 'rgba(255, 255, 255, 0.55)');
+    for (let c = firstC; c <= lastC; c++) {
+      const cx = c * cSpan - camX * 0.2;
+      const cy = 42 + (Math.abs(c) % 3) * 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 5, 30, 0, Math.PI * 2);
+      ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Фоновые деревья (дальняя лесополоса)
+  const treeBaseY = groundY - 46;
+  const parallaxX = camX * 0.34;
   BG_TREES.forEach(tr => {
     const tx = tr.index * 210 + tr.offsetX - parallaxX;
     if (tx < -120 || tx > W + 120) return;
-    ctx.save(); ctx.translate(tx, 0); drawTreeShape(ctx, tr, treeBaseY, seasonColors); ctx.restore();
+    ctx.save();
+    ctx.translate(tx, 0);
+    drawTreeShape(ctx, tr, treeBaseY, seasonColors);
+    ctx.restore();
   });
 
-  const bSpan = 380, firstB = Math.floor((camX * 0.48) / bSpan) - 1, lastB = firstB + Math.ceil(W / bSpan) + 3;
+  // Исторические здания Черновцов
+  const bSpan = 380;
+  const firstB = Math.floor((camX * 0.48) / bSpan) - 1;
+  const lastB = firstB + Math.ceil(W / bSpan) + 3;
   const buildingColors = ['#e8cfc1', '#f0dec4', '#d9c5b2', '#e2d4c8', '#cfd8dc'];
+
   for (let i = firstB; i <= lastB; i++) {
-    const bx = i * bSpan - camX * 0.48, bh = 165 + ((Math.abs(i) * 37) % 58), by = groundY - 46 - bh;
-    ctx.fillStyle = buildingColors[Math.abs(i) % buildingColors.length]; ctx.fillRect(bx + 12, by, bSpan - 24, bh);
-    if (isNightOrEvening) { ctx.fillStyle = 'rgba(10, 15, 28, 0.35)'; ctx.fillRect(bx + 12, by, bSpan - 24, bh); }
+    const bx = i * bSpan - camX * 0.48;
+    const bh = 165 + ((Math.abs(i) * 37) % 58);
+    const by = groundY - 46 - bh;
+    ctx.fillStyle = buildingColors[Math.abs(i) % buildingColors.length];
+    ctx.fillRect(bx + 12, by, bSpan - 24, bh);
+
+    if (isNightOrEvening) {
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.35)';
+      ctx.fillRect(bx + 12, by, bSpan - 24, bh);
+    }
+
     ctx.fillStyle = i % 2 === 0 ? '#a84332' : '#7b3b32';
-    ctx.beginPath(); ctx.moveTo(bx + 8, by); ctx.lineTo(bx + 28, by - 24); ctx.lineTo(bx + bSpan - 28, by - 24); ctx.lineTo(bx + bSpan - 8, by); ctx.closePath(); ctx.fill();
-    if (seasonColors.roofTint) { ctx.fillStyle = 'rgba(244, 248, 252, 0.88)'; ctx.beginPath(); ctx.moveTo(bx + 10, by - 8); ctx.lineTo(bx + 28, by - 28); ctx.lineTo(bx + bSpan - 28, by - 28); ctx.lineTo(bx + bSpan - 10, by - 8); ctx.closePath(); ctx.fill(); }
+    ctx.beginPath();
+    ctx.moveTo(bx + 8, by);
+    ctx.lineTo(bx + 28, by - 24);
+    ctx.lineTo(bx + bSpan - 28, by - 24);
+    ctx.lineTo(bx + bSpan - 8, by);
+    ctx.closePath();
+    ctx.fill();
+
+    if (seasonColors.roofTint) {
+      ctx.fillStyle = 'rgba(244, 248, 252, 0.75)';
+      ctx.beginPath();
+      ctx.moveTo(bx + 12, by - 6);
+      ctx.lineTo(bx + 28, by - 24);
+      ctx.lineTo(bx + bSpan - 28, by - 24);
+      ctx.lineTo(bx + bSpan - 12, by - 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 5; col++) {
+        const wx = bx + 32 + col * 62;
+        const wy = by + 26 + row * 66;
         const lit = windowsLit && ((Math.abs(i * 13 + row * 5 + col * 3)) % 3 !== 0);
         ctx.fillStyle = lit ? '#ffe082' : '#455a64';
-        ctx.fillRect(bx + 32 + col * 62, by + 26 + row * 66, 28, 42);
+        ctx.fillRect(wx, wy, 28, 42);
       }
     }
   }
 
-  ctx.fillStyle = seasonColors.groundStrip; ctx.fillRect(0, groundY - 52, W, 8);
-  ctx.fillStyle = seasonColors.sidewalk; ctx.fillRect(0, groundY - 44, W, 14);
-  ctx.fillStyle = '#8c96a3'; ctx.fillRect(0, groundY - 30, W, 6);
+  // Полоса газона / снега и тротуар
+  ctx.fillStyle = seasonColors.groundStrip;
+  ctx.fillRect(0, groundY - 52, W, 8);
 
+  ctx.fillStyle = seasonColors.sidewalk;
+  ctx.fillRect(0, groundY - 44, W, 14);
+  ctx.fillStyle = '#8c96a3';
+  ctx.fillRect(0, groundY - 30, W, 6);
+
+  // Зимние сугробы
+  drawSnowdrifts(ctx, camX, groundY);
+
+  // Уличные деревья вдоль тротуара и газона (перед домами, не перекрывая остановки и светофоры)
   STREET_TREES.forEach(st => {
     const sx = st.worldX - camX;
     if (sx < -120 || sx > W + 120) return;
-    if (state.stops.some(stop => Math.abs(st.worldX - stop.x) < 175)) return;
-    if (state.trafficLights.some(tl => Math.abs(st.worldX - tl.x) < 115)) return;
-    ctx.save(); ctx.translate(sx, 0); drawTreeShape(ctx, st, groundY - 44, seasonColors); ctx.restore();
+
+    const nearStop = state.stops.some(stop => Math.abs(st.worldX - stop.x) < 175);
+    const nearLight = state.trafficLights.some(tl => Math.abs(st.worldX - tl.x) < 115);
+    if (nearStop || nearLight) return;
+
+    ctx.save();
+    ctx.translate(sx, 0);
+    drawTreeShape(ctx, st, groundY - 44, seasonColors);
+    ctx.restore();
+
+    ctx.fillStyle = seasonColors.groundStrip;
+    ctx.fillRect(sx - 12, groundY - 44, 24, 4);
   });
 
+  // Дорога
   ctx.fillStyle = state.weather === 'rain' ? '#363d47' : '#4c5460';
   ctx.fillRect(0, groundY - 24, W, H - (groundY - 24));
-  drawWinterSnowdrifts(ctx, camX, groundY);
 
-  const poleStep = 420, firstPole = Math.floor(camX / poleStep) - 1, lastPole = firstPole + Math.ceil(W / poleStep) + 2;
-  ctx.strokeStyle = '#1f2630'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, wireWorldY); ctx.lineTo(W, wireWorldY); ctx.moveTo(0, wireWorldY - 7); ctx.lineTo(W, wireWorldY - 7); ctx.stroke();
-  for (let p = firstPole; p <= lastPole; p++) {
-    const px = p * poleStep - camX;
-    ctx.fillStyle = '#606c7a'; ctx.fillRect(px - 4, wireWorldY - 34, 8, groundY - 30 - (wireWorldY - 34));
+  const tileStep = 48;
+  const firstTile = Math.floor(camX / tileStep) - 1;
+  const lastTile = firstTile + Math.ceil(W / tileStep) + 3;
+  for (let t = firstTile; t <= lastTile; t++) {
+    const tx = t * tileStep - camX;
+    ctx.fillStyle = state.weather === 'rain' ? 'rgba(180,215,255,0.12)' : 'rgba(255,255,255,0.06)';
+    if (t % 2 === 0) ctx.fillRect(tx, groundY - 18, 22, 6);
+    if (Math.abs(t) % 3 === 0) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.fillRect(tx, groundY + 14, 34, 4);
+    }
   }
 
+  // Столбы и контактная сеть
+  const poleStep = 420;
+  const firstPole = Math.floor(camX / poleStep) - 1;
+  const lastPole = firstPole + Math.ceil(W / poleStep) + 2;
+
+  ctx.strokeStyle = '#1f2630';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, wireWorldY);
+  ctx.lineTo(W, wireWorldY);
+  ctx.moveTo(0, wireWorldY - 7);
+  ctx.lineTo(W, wireWorldY - 7);
+  ctx.stroke();
+
+  for (let p = firstPole; p <= lastPole; p++) {
+    const px = p * poleStep - camX;
+    ctx.fillStyle = '#606c7a';
+    ctx.fillRect(px - 4, wireWorldY - 34, 8, groundY - 30 - (wireWorldY - 34));
+    ctx.strokeStyle = '#37474f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px, wireWorldY - 20);
+    ctx.lineTo(px + 26, wireWorldY - 20);
+    ctx.lineTo(px + 26, wireWorldY);
+    ctx.stroke();
+
+    if (isNightOrEvening) {
+      ctx.fillStyle = 'rgba(255, 224, 130, 0.22)';
+      ctx.beginPath();
+      ctx.arc(px + 26, wireWorldY - 16, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(px + 26, wireWorldY - 16, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Спецчасти (стрелки)
   state.switches.forEach(sw => {
     const screenX = sw.x - camX;
     if (screenX < -80 || screenX > W + 80) return;
-    ctx.fillStyle = '#fbc02d'; ctx.fillRect(screenX - 18, wireWorldY - 12, 36, 16);
-    ctx.fillStyle = '#111'; ctx.font = 'bold 9px Arial'; ctx.fillText('≤20', screenX - 10, wireWorldY - 1);
+    ctx.fillStyle = '#fbc02d';
+    ctx.fillRect(screenX - 18, wireWorldY - 12, 36, 16);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 9px Arial';
+    ctx.fillText('≤20', screenX - 10, wireWorldY - 1);
   });
 
+  // Светофоры
   state.trafficLights.forEach(tl => {
     const screenX = tl.x - camX;
     if (screenX < -100 || screenX > W + 100) return;
-    drawTrafficLight(ctx, screenX, groundY, getTrafficLightSignal(tl, state.simTime));
+    const sig = getTrafficLightSignal(tl, state.simTime);
+    drawTrafficLight(ctx, screenX, groundY, sig);
   });
 
+  // Остановки выбранного маршрута
   state.stops.forEach((stop, idx) => {
     const sx = stop.x - camX;
     if (sx < -260 || sx > W + 260) return;
     const isTerminal = idx === 0 || idx === state.stops.length - 1;
+
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(sx - 55, groundY - 105, 110, 6);
+    ctx.fillRect(sx - 50, groundY - 99, 5, 55);
+    ctx.fillRect(sx + 45, groundY - 99, 5, 55);
+    ctx.fillStyle = isNightOrEvening ? 'rgba(255, 236, 179, 0.35)' : 'rgba(129, 212, 250, 0.28)';
+    ctx.fillRect(sx - 45, groundY - 99, 90, 55);
+
     drawStopSign(ctx, sx, groundY, isTerminal);
+
     ctx.font = 'bold 10px Arial';
     const labelW = Math.max(136, ctx.measureText(stop.name).width + 22);
-    ctx.fillStyle = '#141820'; ctx.fillRect(sx - labelW / 2, groundY - 134, labelW, 18);
-    ctx.fillStyle = isTerminal ? '#ffca28' : '#90caf9'; ctx.textAlign = 'center';
-    ctx.fillText(stop.name, sx, groundY - 122); ctx.textAlign = 'left';
+    ctx.fillStyle = '#141820';
+    ctx.fillRect(sx - labelW / 2, groundY - 134, labelW, 18);
+    ctx.fillStyle = isTerminal ? '#ffca28' : '#90caf9';
+    ctx.textAlign = 'center';
+    ctx.fillText(stop.name, sx, groundY - 122);
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = '#fbc02d';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(sx - 95, groundY - 20, 190, 16);
+    ctx.setLineDash([]);
   });
 
-  // Фоновые машины: нормальный размер и движение только в противоположную сторону
+  // Встречные фоновые машины и снегоуборочные машины (соразмерные троллейбусу)
   state.bgCars.forEach(car => {
     const cx = car.x - camX;
-    if (cx < -450 || cx > W + 450) return;
-    drawBackgroundCar2D(ctx, car, cx, groundY - 16, 0.54 * playerScale, isNightOrEvening || state.weather === 'rain');
+    if (cx < -380 || cx > W + 380) return;
+    drawBgVehicle2D(ctx, car, {
+      x: cx,
+      y: groundY - 12,
+      scale: 0.96 * playerScale,
+      headlightsOn: isNightOrEvening || state.weather === 'rain',
+      wheelAngle: -car.x * 0.05,
+      cabinLit: windowsLit
+    });
   });
 
-  // Фоновые снегоуборочные машины зимой: нормальный размер и движение навстречу
-  if (state.season === 'winter') {
-    state.bgSnowPlows.forEach(plow => {
-      const px = plow.x - camX;
-      if (px < -500 || px > W + 500) return;
-      drawBackgroundSnowPlow2D(ctx, px, groundY - 16, 0.62 * playerScale);
-    });
-  }
-
-  // Встречные троллейбусы
+  // Спокойный встречный трафик троллейбусов
   state.aiTraffic.forEach(ai => {
     const ax = ai.x - camX;
     if (ax < -550 || ax > W + 550) return;
     drawTrolleybus2D(ctx, ai.vehicle, {
-      x: ax, y: groundY - 18, scale: 0.78 * playerScale,
+      x: ax,
+      y: groundY - 18,
+      scale: 0.84 * playerScale,
       headlightsOn: isNightOrEvening || state.weather === 'rain',
-      flashOn: ai.flashTimer > 0, polesUp: true, wheelAngle: -ai.x * 0.04,
-      wireY: -252, facingLeft: true, cabinLit: windowsLit
+      flashOn: ai.flashTimer > 0,
+      polesUp: true,
+      wheelAngle: -ai.x * 0.04,
+      wireY: -252,
+      facingLeft: true,
+      cabinLit: windowsLit
     });
   });
 
   // Троллейбус игрока
-  const playerScreenX = state.x - camX, rObj = ROUTES_DATA[state.routeIndex], playerY = groundY + 10;
+  const playerScreenX = state.x - camX;
+  const rObj = ROUTES_DATA[state.routeIndex];
+  const playerY = groundY + 10;
   drawTrolleybus2D(ctx, state.vehicle, {
-    x: playerScreenX, y: playerY, scale: playerScale,
-    doorProgress: state.doorProgress, headlightsOn: state.headlightsOn,
-    flashOn: state.headlightsFlash > 0, hazardOn: state.hazardOn,
-    polesUp: state.polesUp, dewired: state.dewired, wheelAngle: state.wheelAngle,
+    x: playerScreenX,
+    y: playerY,
+    scale: playerScale,
+    doorProgress: state.doorProgress,
+    headlightsOn: state.headlightsOn,
+    flashOn: state.headlightsFlash > 0,
+    hazardOn: state.hazardOn,
+    polesUp: state.polesUp,
+    dewired: state.dewired,
+    wheelAngle: state.wheelAngle,
     wireY: (wireWorldY - playerY) / playerScale,
     routeOverride: state.vehicle.service ? state.vehicle.route : rObj.num,
     destOverride: state.vehicle.service ? state.vehicle.routeDest : rObj.name,
-    facingLeft: false, cabinLit: windowsLit || state.headlightsOn
+    facingLeft: false,
+    cabinLit: windowsLit || state.headlightsOn
   });
 
-  snowSpray.forEach(sp => {
-    const sx = sp.x - camX;
-    if (sx < -40 || sx > W + 40) return;
-    ctx.fillStyle = `rgba(244, 249, 253, ${sp.alpha})`;
-    ctx.beginPath(); ctx.arc(sx, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
-  });
-
+  // Осадки
   if (state.weather === 'rain' || state.weather === 'snow') {
     ctx.save();
     if (state.weather === 'rain') {
-      ctx.strokeStyle = 'rgba(187, 222, 251, 0.55)'; ctx.lineWidth = 1.4;
-      particles.forEach(pt => { ctx.beginPath(); ctx.moveTo(pt.x * W, pt.y * H); ctx.lineTo(pt.x * W - 4, pt.y * H + pt.len); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(187, 222, 251, 0.55)';
+      ctx.lineWidth = 1.4;
+      particles.forEach(pt => {
+        const px = pt.x * W;
+        const py = pt.y * H;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - 4, py + pt.len);
+        ctx.stroke();
+      });
     } else {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      particles.forEach(pt => { ctx.beginPath(); ctx.arc(pt.x * W, pt.y * H, pt.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      particles.forEach(pt => {
+        const px = pt.x * W;
+        const py = pt.y * H;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
     ctx.restore();
   }
 
-  drawTopGarland(ctx, W, state.simTime);
+  // Новогодняя гирлянда сверху (с отступом для HUD и тостов)
+  drawHolidayGarland(ctx);
 }
 
 // ============================================================================
-// 11. ИГРОВОЙ ЦИКЛ, УПРАВЛЕНИЕ, ДЕПО И МАГАЗИН
+// 10. ИГРОВОЙ ЦИКЛ, ШТРАФ -10 ОЧКОВ ЗА КРАСНЫЙ И УВЕДОМЛЕНИЯ О СТРЕЛКЕ
 // ============================================================================
 let lastTime = performance.now();
 
@@ -2107,64 +3242,155 @@ function updateSoundButtonsUI() {
   const btn = document.getElementById('btnSound');
   btn.innerHTML = active ? 'Звук: Увімк <kbd>N</kbd>' : 'Звук: Вимк <kbd>N</kbd>';
   btn.classList.toggle('sound-on', active);
+
   const menuBtn = document.getElementById('btnMenuSoundToggle');
-  if (menuBtn) { menuBtn.textContent = active ? 'Звук: Увімк' : 'Звук: Вимк'; menuBtn.classList.toggle('primary', active); }
+  if (menuBtn) {
+    menuBtn.textContent = active ? 'Звук: Увімк' : 'Звук: Вимк';
+    menuBtn.classList.toggle('primary', active);
+  }
 }
-function toggleSound() { const active = soundEngine.toggle(); updateSoundButtonsUI(); showToast(active ? 'Звук увімкнено.' : 'Звук вимкнено.'); }
-function toggleHeadlights() { state.headlightsOn = !state.headlightsOn; document.getElementById('btnHeadlights').classList.toggle('beams-on', state.headlightsOn); }
+
+function toggleSound() {
+  const active = soundEngine.toggle();
+  updateSoundButtonsUI();
+  showToast(active ? 'Звук двигуна, реле аварійки та систем увімкнено.' : 'Звук вимкнено.');
+}
+
+function toggleHeadlights() {
+  state.headlightsOn = !state.headlightsOn;
+  document.getElementById('btnHeadlights').classList.toggle('beams-on', state.headlightsOn);
+  showToast(state.headlightsOn ? 'Фари увімкнено (ближнє світло).' : 'Фари вимкнено.');
+}
+
 function triggerFlash() {
   state.headlightsFlash = 0.45;
   state.aiTraffic.forEach(ai => {
-    if (Math.abs(ai.x - state.x) < 780 && !ai.replied) {
+    const dist = Math.abs(ai.x - state.x);
+    if (dist < 780 && !ai.replied) {
       ai.replied = true;
-      setTimeout(() => { ai.flashTimer = 0.55; state.morgashkiScore += 1; document.getElementById('hudMorgashki').textContent = state.morgashkiScore; showToast(`Блим-блим! Борт № ${ai.vehicle.number} відповів! (+1)`); }, 280);
+      setTimeout(() => {
+        ai.flashTimer = 0.55;
+        state.morgashkiScore += 1;
+        document.getElementById('hudMorgashki').textContent = state.morgashkiScore;
+        showToast(`Блим-блим! Борт № ${ai.vehicle.number} (${ai.vehicle.model}) відповів моргашкою! (+1)`);
+      }, 280);
     }
   });
 }
+
 function toggleDoors() {
-  if (Math.abs(state.speed) > 15) { showToast('Зупиніться перед відкриттям дверей!', true); return; }
+  if (Math.abs(state.speed) > 15) {
+    showToast('Зупиніться перед відкриттям дверей!', true);
+    return;
+  }
   state.doorsOpen = !state.doorsOpen;
   document.getElementById('btnDoors').classList.toggle('active', state.doorsOpen);
   soundEngine.playDoorSound(state.doorsOpen);
+
   const nearStop = state.stops.findIndex(s => Math.abs(s.x - state.x) < 190);
   if (state.doorsOpen && nearStop !== -1) {
     const isFinal = nearStop === state.stops.length - 1;
     if (isFinal && !state.routeRewardClaimed) {
-      state.routeRewardClaimed = true; state.lastStopServed = nearStop; state.coins += 10;
-      savePlayerProgress(); updateCoinsUI(); soundEngine.playCoinSound();
-      showToast(`Рейс виконано! +10 монет.`); return;
+      state.routeRewardClaimed = true;
+      state.lastStopServed = nearStop;
+      state.coins += 10;
+      savePlayerProgress();
+      updateCoinsUI();
+      soundEngine.playCoinSound();
+      showToast(`Рейс за маршрутом № ${ROUTES_DATA[state.routeIndex].num} виконано! Нараховано +10 монет.`);
+      return;
     }
+
     if (state.lastStopServed !== nearStop) {
       state.lastStopServed = nearStop;
-      state.passengers = Math.max(2, Math.min(68, state.passengers + Math.max(2, Math.floor(Math.random() * 7) - 2)));
+      const delta = Math.floor(Math.random() * 7) - 2;
+      state.passengers = Math.max(2, Math.min(68, state.passengers + Math.max(2, delta)));
       document.getElementById('hudPassengers').textContent = state.passengers;
+      showToast(isFinal
+        ? `Кінцева зупинка «${state.stops[nearStop].name}»!`
+        : `Зупинка «${state.stops[nearStop].name}»: посадка пасажирів виконана.`);
     }
   }
 }
+
 function togglePoles() {
-  if (Math.abs(state.speed) > 10) { showToast('Зупиніться для роботи зі штангами!', true); return; }
-  if (state.dewired) { state.dewired = false; state.polesUp = true; return; }
+  if (Math.abs(state.speed) > 10) {
+    showToast('Зупиніться, щоб підняти або опустити штанги!', true);
+    return;
+  }
+  if (state.dewired) {
+    state.dewired = false;
+    state.polesUp = true;
+    showToast('Штанги встановлено на контактну мережу!');
+    return;
+  }
   state.polesUp = !state.polesUp;
+  if (state.polesUp) {
+    showToast('Штанги піднято на лінію.');
+  } else {
+    showToast(state.vehicle.autonomous
+      ? 'Штанги опущено — увімкнено автономний хід (Solaris № 511)!'
+      : 'Штанги опущено — живлення від мережі вимкнено.');
+  }
 }
+
 function updateEnvBadge() {
-  const sObj = SEASONS.find(s => s.id === state.season), tObj = TIMES_OF_DAY.find(t => t.id === state.timeOfDay), wObj = WEATHERS.find(w => w.id === state.weather);
-  document.getElementById('hudEnvBadge').textContent = state.weather === 'clear' ? `${sObj.label} • ${tObj.label}` : `${sObj.label} • ${wObj.label}`;
+  const sObj = SEASONS.find(s => s.id === state.season);
+  const tObj = TIMES_OF_DAY.find(t => t.id === state.timeOfDay);
+  const wObj = WEATHERS.find(w => w.id === state.weather);
+  document.getElementById('hudEnvBadge').textContent =
+    state.weather === 'clear' ? `${sObj.label} • ${tObj.label}` : `${sObj.label} • ${wObj.label}`;
 }
-function setSeason(id) { state.season = id; if (id === 'winter' && state.weather === 'rain') state.weather = 'snow'; renderEnvChips(); updateEnvBadge(); }
-function setTimeOfDay(id) { state.timeOfDay = id; renderEnvChips(); updateEnvBadge(); }
-function setWeather(id) { state.weather = id; if (id === 'snow' && state.season !== 'winter') state.season = 'winter'; renderEnvChips(); updateEnvBadge(); }
-function cycleSeason() { setSeason(SEASONS[(SEASONS.findIndex(s => s.id === state.season) + 1) % SEASONS.length].id); }
-function cycleTimeOfDay() { setTimeOfDay(TIMES_OF_DAY[(TIMES_OF_DAY.findIndex(t => t.id === state.timeOfDay) + 1) % TIMES_OF_DAY.length].id); }
-function cycleWeather() { setWeather(WEATHERS[(WEATHERS.findIndex(w => w.id === state.weather) + 1) % WEATHERS.length].id); }
+
+function setSeason(id) {
+  state.season = id;
+  if (id === 'winter' && state.weather === 'rain') state.weather = 'snow';
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function setTimeOfDay(id) {
+  state.timeOfDay = id;
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function setWeather(id) {
+  state.weather = id;
+  if (id === 'snow' && state.season !== 'winter') state.season = 'winter';
+  renderEnvChips();
+  updateEnvBadge();
+}
+
+function cycleSeason() {
+  const idx = SEASONS.findIndex(s => s.id === state.season);
+  setSeason(SEASONS[(idx + 1) % SEASONS.length].id);
+}
+
+function cycleTimeOfDay() {
+  const idx = TIMES_OF_DAY.findIndex(t => t.id === state.timeOfDay);
+  setTimeOfDay(TIMES_OF_DAY[(idx + 1) % TIMES_OF_DAY.length].id);
+}
+
+function cycleWeather() {
+  const idx = WEATHERS.findIndex(w => w.id === state.weather);
+  setWeather(WEATHERS[(idx + 1) % WEATHERS.length].id);
+}
 
 function update(dt) {
   state.simTime += dt;
-  const isSnowing = state.weather === 'snow' || state.season === 'winter';
 
   if (state.menuOpen) {
-    if (state.weather === 'rain' || isSnowing) {
-      const vy = state.weather === 'rain' ? 0.95 : 0.32;
-      particles.forEach(pt => { pt.y += vy * pt.speed * dt; pt.x -= 0.05 * dt; if (pt.y > 1) { pt.y = -0.05; pt.x = Math.random(); } if (pt.x < 0) pt.x += 1; });
+    if (state.weather === 'rain' || state.weather === 'snow') {
+      const vy = state.weather === 'rain' ? 0.95 : 0.28;
+      const vx = state.weather === 'rain' ? -0.18 : (Math.sin(performance.now() * 0.0015) * 0.06 - 0.05);
+      particles.forEach(pt => {
+        pt.y += vy * pt.speed * dt;
+        pt.x += vx * dt;
+        if (pt.y > 1) { pt.y = -0.05; pt.x = Math.random(); }
+        if (pt.x < 0) pt.x += 1;
+        if (pt.x > 1) pt.x -= 1;
+      });
     }
     return;
   }
@@ -2173,73 +3399,227 @@ function update(dt) {
   const gas = !!(state.keys['KeyD'] || state.keys['ArrowRight']);
   const brake = !!(state.keys['KeyS'] || state.keys['ArrowDown'] || state.keys['KeyA'] || state.keys['ArrowLeft']);
 
-  if (gas && !state.doorsOpen && hasPower) state.speed = Math.min(state.maxSpeed, state.speed + 230 * dt);
-  else if (brake) state.speed = Math.max(0, state.speed - 420 * dt);
-  else state.speed = Math.max(0, state.speed - 95 * dt);
+  if (gas && !state.doorsOpen && hasPower) {
+    state.speed = Math.min(state.maxSpeed, state.speed + 230 * dt);
+  } else if (brake) {
+    state.speed = Math.max(0, state.speed - 420 * dt);
+  } else {
+    state.speed = Math.max(0, state.speed - 95 * dt);
+  }
 
   const prevX = state.x;
   state.x += state.speed * dt;
   state.wheelAngle += (state.speed * dt) / 18;
-  soundEngine.update(dt, state.speed, state.maxSpeed, gas && !state.doorsOpen, brake, hasPower, state.vehicle.family, state.hazardOn);
 
+  soundEngine.update(
+    dt,
+    state.speed,
+    state.maxSpeed,
+    gas && !state.doorsOpen,
+    brake,
+    hasPower,
+    state.vehicle.family,
+    state.hazardOn
+  );
+
+  // Уведомление перед приближением к следующей остановке
+  const nextStopIdx = state.stops.findIndex(s => s.x > state.x - 90);
+  if (nextStopIdx !== -1) {
+    const nextStop = state.stops[nextStopIdx];
+    const distPx = nextStop.x - state.x;
+    if (distPx > 140 && distPx < 700 && state.lastApproachedStop !== nextStopIdx && state.speed > 55) {
+      state.lastApproachedStop = nextStopIdx;
+      const isFinal = nextStopIdx === state.stops.length - 1;
+      showToast(isFinal
+        ? `Попереду кінцева зупинка «${nextStop.name}» — зупиніться та відкрийте двері для отримання +10 монет.`
+        : `Попереду зупинка «${nextStop.name}» — знижуйте швидкість для зупинки.`);
+    }
+  }
+
+  // Предупреждение о приближении к стрелке (спецчасти)
+  state.switches.forEach(sw => {
+    const distToSwitch = sw.x - state.x;
+    if (distToSwitch > 150 && distToSwitch < 780 && !sw.warned && state.speed > 35) {
+      sw.warned = true;
+      showToast('Незабаром стрілка, знизьте швидкість до 20 км/год.', true);
+    }
+  });
+
+  // Светофоры: жёлтый и красно-жёлтый не считаются нарушением; за проезд на чистый красный -10 очков
   state.trafficLights.forEach(tl => {
     const sig = getTrafficLightSignal(tl, state.simTime);
-    const frontX = state.x + 74, prevFrontX = prevX + 74;
+    const frontX = state.x + 74;
+    const prevFrontX = prevX + 74;
+    const distToLight = tl.x - frontX;
+
+    if (distToLight > 180 && distToLight < 720 && !tl.warned && state.speed > 45) {
+      tl.warned = true;
+      if (sig.isStop) {
+        showToast('Попереду світлофор (червоний) — готуйтесь до зупинки перед стоп-лінією.', true);
+      } else {
+        showToast(`Попереду світлофор (${sig.label}) — проїзд дозволено.`);
+      }
+    }
+
     if (prevFrontX < tl.x - 10 && frontX >= tl.x - 10) {
-      if (sig.isStop && !tl.passedRed) { tl.passedRed = true; state.points = Math.max(0, state.points - 10); updatePointsUI(); showToast('Проїзд на червоний! -10 очок.', true); }
-      else if (!sig.isStop && !tl.passedRed) tl.passedRed = true;
+      if (sig.isStop && !tl.passedRed) {
+        tl.passedRed = true;
+        state.points = Math.max(0, state.points - 10);
+        updatePointsUI();
+        showToast('Проїзд світлофора на червоний сигнал! Віднято 10 очок.', true);
+      } else if (!sig.isStop && !tl.passedRed) {
+        tl.passedRed = true;
+      }
     }
   });
 
   if (state.x > state.worldLength) {
-    state.x = state.stops[0].x - 60; state.lastStopServed = -1; state.lastApproachedStop = -1; state.routeRewardClaimed = false;
-    state.trafficLights.forEach(tl => { tl.passedRed = false; tl.warned = false; });
+    state.x = state.stops[0].x - 60;
+    state.lastStopServed = -1;
+    state.lastApproachedStop = -1;
+    state.routeRewardClaimed = false;
+    state.switches.forEach(sw => { sw.warned = false; });
+    state.trafficLights.forEach(tl => {
+      tl.passedRed = false;
+      tl.warned = false;
+    });
+    showToast(`Новий рейс за маршрутом № ${ROUTES_DATA[state.routeIndex].num}!`);
   }
 
-  if (state.weather === 'rain' || isSnowing) {
-    const vy = state.weather === 'rain' ? 0.95 : 0.32;
-    particles.forEach(pt => { pt.y += vy * pt.speed * dt; pt.x -= 0.05 * dt; if (pt.y > 1) { pt.y = -0.05; pt.x = Math.random(); } if (pt.x < 0) pt.x += 1; });
-  }
-
-  state.doorProgress += ((state.doorsOpen ? 1 : 0) - state.doorProgress) * Math.min(1, dt * 7);
-  if (state.headlightsFlash > 0) state.headlightsFlash = Math.max(0, state.headlightsFlash - dt);
-
-  // Встречный поток движется строго навстречу игроку
-  state.aiTraffic.forEach(ai => { ai.x -= ai.speed * dt; if (ai.flashTimer > 0) ai.flashTimer = Math.max(0, ai.flashTimer - dt); if (ai.x < state.x - 950) { ai.x = state.x + 6800 + Math.random() * 4500; ai.replied = false; } });
-  state.bgCars.forEach(car => { car.x -= car.speed * dt; if (car.x < state.x - 950) car.x = state.x + 6400 + Math.random() * 4200; });
-
-  if (state.season === 'winter') {
-    const { groundY, playerScale } = getViewMetrics();
-    state.bgSnowPlows.forEach(plow => {
-      plow.x -= plow.speed * dt;
-      if (Math.random() < 0.45) snowSpray.push({ x: plow.x + 88 * playerScale, y: groundY - 24 - Math.random() * 20, vx: 25 + Math.random() * 35, vy: -25 - Math.random() * 40, r: 2 + Math.random() * 2.5, alpha: 0.78 });
-      if (plow.x < state.x - 1050) plow.x = state.x + 7600 + Math.random() * 4500;
+  // Сход штанг на спецчасти при превышении 20 км/ч (200 px/s)
+  if (state.polesUp && !state.dewired && state.speed > 235) {
+    state.switches.forEach(sw => {
+      if (Math.abs(state.x - 165 - sw.x) < 10 && Math.random() < 0.08) {
+        state.dewired = true;
+        soundEngine.playDewireSound();
+        showToast('Схід штанг на стрілці! Зупиніться і натисніть [P].', true);
+      }
     });
   }
-  for (let i = snowSpray.length - 1; i >= 0; i--) {
-    const sp = snowSpray[i]; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 120 * dt; sp.alpha -= dt * 1.1;
-    if (sp.alpha <= 0) snowSpray.splice(i, 1);
+
+  if (state.weather === 'rain' || state.weather === 'snow') {
+    const vy = state.weather === 'rain' ? 0.95 : 0.28;
+    const vx = state.weather === 'rain' ? -0.18 : (Math.sin(performance.now() * 0.0015) * 0.06 - 0.05);
+    particles.forEach(pt => {
+      pt.y += vy * pt.speed * dt;
+      pt.x += vx * dt;
+      if (pt.y > 1) { pt.y = -0.05; pt.x = Math.random(); }
+      if (pt.x < 0) pt.x += 1;
+      if (pt.x > 1) pt.x -= 1;
+    });
   }
 
-  document.getElementById('hudSpeed').textContent = Math.round(state.speed / 10);
+  const targetDoor = state.doorsOpen ? 1 : 0;
+  state.doorProgress += (targetDoor - state.doorProgress) * Math.min(1, dt * 7);
+
+  if (state.headlightsFlash > 0) state.headlightsFlash = Math.max(0, state.headlightsFlash - dt);
+
+  // Спокойное движение встречного трафика троллейбусов
+  state.aiTraffic.forEach(ai => {
+    ai.x -= ai.speed * dt;
+    if (ai.flashTimer > 0) ai.flashTimer = Math.max(0, ai.flashTimer - dt);
+    if (ai.x < state.x - 1800) {
+      ai.x = state.x + 6800 + Math.random() * 4500;
+      ai.replied = false;
+    }
+  });
+
+  // Встречное движение фоновых авто и снегоуборочных машин
+  state.bgCars.forEach(car => {
+    car.x -= car.speed * dt;
+    if (car.x < state.x - 1500) {
+      car.x = state.x + 4800 + Math.random() * 4200;
+    }
+  });
+
+  const kmh = Math.round(state.speed / 10);
+  document.getElementById('hudSpeed').textContent = kmh;
+  const polesEl = document.getElementById('hudPoles');
+  if (state.dewired) {
+    polesEl.textContent = 'СХІД!';
+    polesEl.style.color = '#ef5350';
+  } else if (state.polesUp) {
+    polesEl.textContent = 'НА ЛІНІЇ';
+    polesEl.style.color = '#66bb6a';
+  } else if (state.vehicle.autonomous) {
+    polesEl.textContent = 'АВТОНОМ';
+    polesEl.style.color = '#29b6f6';
+  } else {
+    polesEl.textContent = 'ОПУЩЕНІ';
+    polesEl.style.color = '#ffa726';
+  }
 }
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  drawWorld(state.x - (W < 720 ? W * 0.66 : W * 0.42));
+  const camOffset = W < 720 ? W * 0.66 : W * 0.42;
+  const camX = state.x - camOffset;
+  drawWorld(camX);
   requestAnimationFrame(loop);
 }
 
-const mainMenuOverlay = document.getElementById('mainMenuOverlay'), menuMainButtons = document.getElementById('menuMainButtons'), menuSettingsPanel = document.getElementById('menuSettingsPanel'), menuAboutPanel = document.getElementById('menuAboutPanel');
-document.getElementById('btnMenuStart').addEventListener('click', () => { state.menuOpen = false; mainMenuOverlay.classList.add('hidden'); });
-document.getElementById('btnOpenMenu').addEventListener('click', () => { state.menuOpen = true; mainMenuOverlay.classList.remove('hidden'); });
-document.getElementById('btnMenuSettings').addEventListener('click', () => { menuMainButtons.classList.add('hidden'); menuSettingsPanel.classList.remove('hidden'); renderEnvChips(); });
-document.getElementById('btnMenuSettingsBack').addEventListener('click', () => { menuSettingsPanel.classList.add('hidden'); menuMainButtons.classList.remove('hidden'); });
-document.getElementById('btnMenuSoundToggle').addEventListener('click', () => { soundEngine.toggle(); updateSoundButtonsUI(); });
-document.getElementById('btnMenuAbout').addEventListener('click', () => { menuMainButtons.classList.add('hidden'); menuAboutPanel.classList.remove('hidden'); });
-document.getElementById('btnMenuAboutBack').addEventListener('click', () => { menuAboutPanel.classList.add('hidden'); menuMainButtons.classList.remove('hidden'); });
+// ============================================================================
+// 11. ГЛАВНОЕ МЕНЮ, УПРАВЛЕНИЕ, ДЕПО И МАГАЗИН
+// ============================================================================
+const mainMenuOverlay = document.getElementById('mainMenuOverlay');
+const menuMainButtons = document.getElementById('menuMainButtons');
+const menuSettingsPanel = document.getElementById('menuSettingsPanel');
+const menuAboutPanel = document.getElementById('menuAboutPanel');
+
+function openMainMenu() {
+  state.menuOpen = true;
+  state.keys['KeyD'] = false;
+  state.keys['KeyS'] = false;
+  menuMainButtons.classList.remove('hidden');
+  menuSettingsPanel.classList.add('hidden');
+  menuAboutPanel.classList.add('hidden');
+  renderEnvChips();
+  updateSoundButtonsUI();
+  mainMenuOverlay.classList.remove('hidden');
+}
+
+function closeMainMenu() {
+  state.menuOpen = false;
+  mainMenuOverlay.classList.add('hidden');
+  showToast(`CheTroll: борт № ${state.vehicle.number} (${state.vehicle.model}) на лінії!`);
+}
+
+document.getElementById('btnMenuStart').addEventListener('click', closeMainMenu);
+document.getElementById('btnOpenMenu').addEventListener('click', openMainMenu);
+
+document.getElementById('btnMenuSettings').addEventListener('click', () => {
+  menuMainButtons.classList.add('hidden');
+  menuSettingsPanel.classList.remove('hidden');
+  renderEnvChips();
+  updateSoundButtonsUI();
+});
+
+document.getElementById('btnMenuSettingsBack').addEventListener('click', () => {
+  menuSettingsPanel.classList.add('hidden');
+  menuMainButtons.classList.remove('hidden');
+});
+
+document.getElementById('btnMenuSoundToggle').addEventListener('click', () => {
+  soundEngine.toggle();
+  updateSoundButtonsUI();
+});
+
+document.getElementById('btnMenuAbout').addEventListener('click', () => {
+  menuMainButtons.classList.add('hidden');
+  menuAboutPanel.classList.remove('hidden');
+});
+
+document.getElementById('btnMenuAboutBack').addEventListener('click', () => {
+  menuAboutPanel.classList.add('hidden');
+  menuMainButtons.classList.remove('hidden');
+});
+
+function toggleHazard() {
+  state.hazardOn = !state.hazardOn;
+  document.getElementById('btnHazard').classList.toggle('active', state.hazardOn);
+}
 
 window.addEventListener('keydown', e => {
   if (state.menuOpen) return;
@@ -2250,22 +3630,39 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyF') triggerFlash();
   if (e.code === 'KeyH') soundEngine.playHorn();
   if (e.code === 'KeyP') togglePoles();
-  if (e.code === 'KeyX') { state.hazardOn = !state.hazardOn; document.getElementById('btnHazard').classList.toggle('active', state.hazardOn); }
-  if (e.code === 'KeyM') { applyRoute((state.routeIndex + 1) % ROUTES_DATA.length, true); }
+  if (e.code === 'KeyX') toggleHazard();
+  if (e.code === 'KeyM') cycleRoute();
   if (e.code === 'KeyT') cycleSeason();
   if (e.code === 'KeyG') cycleTimeOfDay();
   if (e.code === 'KeyV') cycleWeather();
 });
-window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+window.addEventListener('keyup', e => {
+  state.keys[e.code] = false;
+});
+
+function cycleRoute() {
+  const nextIndex = (state.routeIndex + 1) % ROUTES_DATA.length;
+  applyRoute(nextIndex, true);
+  const r = ROUTES_DATA[nextIndex];
+  showToast(`Маршрут № ${r.num}: ${r.stopNames.join(' — ')}`);
+}
 
 function updateHudHeader() {
-  const v = state.vehicle, r = ROUTES_DATA[state.routeIndex];
+  const v = state.vehicle;
+  const r = ROUTES_DATA[state.routeIndex];
   document.getElementById('hudVehicleTitle').textContent = `№ ${v.number} • ${v.model}`;
-  document.getElementById('hudRouteSub').textContent = v.service ? `${v.routeDest} (Маршрут ${r.num})` : `Маршрут ${r.num}: ${r.name}`;
+  const routeTxt = v.service
+    ? `${v.routeDest} (Маршрут ${r.num})`
+    : `Маршрут ${r.num}: ${r.name}`;
+  document.getElementById('hudRouteSub').textContent = routeTxt;
 }
 
 const envDrawer = document.getElementById('envDrawer');
-document.getElementById('btnEnv').addEventListener('click', () => { envDrawer.classList.toggle('hidden'); });
+document.getElementById('btnEnv').addEventListener('click', () => {
+  const willOpen = envDrawer.classList.contains('hidden');
+  envDrawer.classList.toggle('hidden', !willOpen);
+  document.getElementById('btnEnv').classList.toggle('active', willOpen);
+});
 
 function renderChipSet(containerId, items, activeId, onSelect) {
   const box = document.getElementById(containerId);
@@ -2273,15 +3670,22 @@ function renderChipSet(containerId, items, activeId, onSelect) {
   box.innerHTML = '';
   items.forEach(item => {
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'chip' + (activeId === item.id ? ' active' : '');
-    el.textContent = item.label; el.addEventListener('click', () => onSelect(item.id));
+    el.type = 'button';
+    el.className = 'chip' + (activeId === item.id ? ' active' : '');
+    el.textContent = item.label;
+    el.addEventListener('click', () => onSelect(item.id));
     box.appendChild(el);
   });
 }
+
 function renderEnvChips() {
-  ['seasonChips', 'menuSeasonChips'].forEach(id => renderChipSet(id, SEASONS, state.season, setSeason));
-  ['timeChips', 'menuTimeChips'].forEach(id => renderChipSet(id, TIMES_OF_DAY, state.timeOfDay, setTimeOfDay));
-  ['weatherChips', 'menuWeatherChips'].forEach(id => renderChipSet(id, WEATHERS, state.weather, setWeather));
+  renderChipSet('seasonChips', SEASONS, state.season, setSeason);
+  renderChipSet('timeChips', TIMES_OF_DAY, state.timeOfDay, setTimeOfDay);
+  renderChipSet('weatherChips', WEATHERS, state.weather, setWeather);
+
+  renderChipSet('menuSeasonChips', SEASONS, state.season, setSeason);
+  renderChipSet('menuTimeChips', TIMES_OF_DAY, state.timeOfDay, setTimeOfDay);
+  renderChipSet('menuWeatherChips', WEATHERS, state.weather, setWeather);
 }
 
 document.getElementById('btnSound').addEventListener('click', toggleSound);
@@ -2290,10 +3694,11 @@ document.getElementById('btnFlash').addEventListener('click', triggerFlash);
 document.getElementById('btnHorn').addEventListener('click', () => soundEngine.playHorn());
 document.getElementById('btnDoors').addEventListener('click', toggleDoors);
 document.getElementById('btnPoles').addEventListener('click', togglePoles);
-document.getElementById('btnRoute').addEventListener('click', () => applyRoute((state.routeIndex + 1) % ROUTES_DATA.length, true));
-document.getElementById('btnHazard').addEventListener('click', () => { state.hazardOn = !state.hazardOn; document.getElementById('btnHazard').classList.toggle('active', state.hazardOn); });
+document.getElementById('btnRoute').addEventListener('click', cycleRoute);
+document.getElementById('btnHazard').addEventListener('click', toggleHazard);
 
-const btnGas = document.getElementById('btnGas'), btnBrake = document.getElementById('btnBrake');
+const btnGas = document.getElementById('btnGas');
+const btnBrake = document.getElementById('btnBrake');
 ['mousedown', 'touchstart'].forEach(ev => {
   btnGas.addEventListener(ev, e => { e.preventDefault(); state.keys['KeyD'] = true; });
   btnBrake.addEventListener(ev, e => { e.preventDefault(); state.keys['KeyS'] = true; });
@@ -2304,47 +3709,138 @@ const btnGas = document.getElementById('btnGas'), btnBrake = document.getElement
 });
 
 function selectVehicleForLine(v) {
-  state.vehicle = v; state.dewired = false; state.polesUp = true; state.doorsOpen = false;
+  state.vehicle = v;
+  state.dewired = false;
+  state.polesUp = true;
+  state.doorsOpen = false;
+  document.getElementById('btnDoors').classList.remove('active');
+
   const matchedRouteIdx = ROUTES_DATA.findIndex(r => r.num === v.route);
-  if (matchedRouteIdx !== -1) applyRoute(matchedRouteIdx, true); else updateHudHeader();
+  if (matchedRouteIdx !== -1) {
+    applyRoute(matchedRouteIdx, true);
+  } else {
+    updateHudHeader();
+  }
+
   spawnTraffic();
+  showToast(`CheTroll: виїхав борт № ${v.number} (${v.model})`);
 }
 
-const depotModal = document.getElementById('depotModal'), depotGrid = document.getElementById('depotGrid');
+// Депо
+const depotModal = document.getElementById('depotModal');
+const depotGrid = document.getElementById('depotGrid');
+
 function renderDepotCards() {
   depotGrid.innerHTML = '';
-  getAvailableDepotFleet().forEach(v => {
+  const availableList = getAvailableDepotFleet();
+  availableList.forEach(v => {
+    const isFromShop = SHOP_FLEET.some(sv => sv.id === v.id);
     const card = document.createElement('div');
-    card.className = 'fleet-card' + (state.vehicle.id === v.id ? ' selected' : '');
-    card.innerHTML = `<div class="fleet-card-top"><span class="fleet-num">№ ${v.number}</span><span class="fleet-type">${v.articulated ? 'Гармошка' : v.doors + ' дв.'}</span></div><div style="font-size:13px;font-weight:700;">${v.model}</div><canvas class="fleet-preview" width="260" height="92"></canvas><div class="fleet-desc">${v.desc}</div>`;
-    drawTrolleybus2D(card.querySelector('canvas').getContext('2d'), v, { x: v.articulated ? 216 : 196, y: 84, scale: v.articulated ? 0.39 : 0.49, polesUp: false });
-    card.addEventListener('click', () => { selectVehicleForLine(v); depotModal.classList.add('hidden'); });
+    card.className = 'fleet-card' +
+      (state.vehicle.id === v.id ? ' selected' : '') +
+      (isFromShop ? ' owned-shop' : '');
+    card.innerHTML = `
+      <div class="fleet-card-top">
+        <span class="fleet-num">№ ${v.number}${v.subNumber ? ' (' + v.subNumber + ')' : ''}</span>
+        <span class="fleet-type">${v.articulated ? 'Гармошка • 4 дв.' : v.doors + ' дв.'}${v.service ? ' • Службовий' : ''}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;">${v.model}</div>
+      <canvas class="fleet-preview" width="260" height="92"></canvas>
+      <div class="fleet-desc">${v.desc}</div>
+    `;
+    const pCanvas = card.querySelector('canvas');
+    const pCtx = pCanvas.getContext('2d');
+    drawTrolleybus2D(pCtx, v, {
+      x: v.articulated ? 216 : 196,
+      y: 84,
+      scale: v.articulated ? 0.39 : 0.49,
+      polesUp: false
+    });
+
+    card.addEventListener('click', () => {
+      selectVehicleForLine(v);
+      depotModal.classList.add('hidden');
+    });
     depotGrid.appendChild(card);
   });
 }
-document.getElementById('btnDepot').addEventListener('click', () => { renderDepotCards(); depotModal.classList.remove('hidden'); });
-document.getElementById('btnCloseDepot').addEventListener('click', () => depotModal.classList.add('hidden'));
 
-const shopModal = document.getElementById('shopModal'), shopGrid = document.getElementById('shopGrid');
+document.getElementById('btnDepot').addEventListener('click', () => {
+  renderDepotCards();
+  depotModal.classList.remove('hidden');
+});
+document.getElementById('btnCloseDepot').addEventListener('click', () => {
+  depotModal.classList.add('hidden');
+});
+
+// Магазин
+const shopModal = document.getElementById('shopModal');
+const shopGrid = document.getElementById('shopGrid');
+
 function renderShopCards() {
-  updateCoinsUI(); shopGrid.innerHTML = '';
+  updateCoinsUI();
+  shopGrid.innerHTML = '';
   SHOP_FLEET.forEach(v => {
     const owned = state.unlockedIds.includes(v.id);
+    const canAfford = state.coins >= v.price;
     const card = document.createElement('div');
     card.className = 'fleet-card' + (owned ? ' owned-shop' : '');
-    card.innerHTML = `<div class="fleet-card-top"><span class="fleet-num">№ ${v.number}</span><span class="fleet-type">${v.price} монет</span></div><div style="font-size:13px;font-weight:700;">${v.model}</div><canvas class="fleet-preview" width="260" height="92"></canvas><div class="fleet-desc">${v.desc}</div><div class="shop-action-bar"><span class="price-tag ${owned ? 'purchased' : ''}">${owned ? 'Придбано' : v.price + ' монет'}</span><button class="btn gold active" type="button">${owned ? 'Виїхати' : 'Купити'}</button></div>`;
-    drawTrolleybus2D(card.querySelector('canvas').getContext('2d'), v, { x: v.articulated ? 216 : 196, y: 84, scale: v.articulated ? 0.39 : 0.49, polesUp: false });
-    card.querySelector('button').addEventListener('click', e => {
-      e.stopPropagation();
-      if (owned) { selectVehicleForLine(v); shopModal.classList.add('hidden'); return; }
-      if (state.coins < v.price) { showToast('Недостатньо монет!', true); return; }
-      state.coins -= v.price; state.unlockedIds.push(v.id); savePlayerProgress(); updateCoinsUI(); soundEngine.playCoinSound(); renderShopCards();
+    card.innerHTML = `
+      <div class="fleet-card-top">
+        <span class="fleet-num">№ ${v.number}</span>
+        <span class="fleet-type">${v.articulated ? 'Гармошка • 4 дв.' : v.doors + ' дв.'}${v.service ? ' • Службовий' : ''}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;">${v.model}</div>
+      <canvas class="fleet-preview" width="260" height="92"></canvas>
+      <div class="fleet-desc">${v.desc}</div>
+      <div class="shop-action-bar">
+        <span class="price-tag ${owned ? 'purchased' : ''}">${owned ? 'Придбано' : v.price + ' монет'}</span>
+        <button class="btn ${owned ? 'gold active' : (canAfford ? 'gold active' : '')}" type="button">
+          ${owned ? 'Виїхати на лінію' : 'Купити'}
+        </button>
+      </div>
+    `;
+    const pCanvas = card.querySelector('canvas');
+    const pCtx = pCanvas.getContext('2d');
+    drawTrolleybus2D(pCtx, v, {
+      x: v.articulated ? 216 : 196,
+      y: 84,
+      scale: v.articulated ? 0.39 : 0.49,
+      polesUp: false
     });
+
+    const actionBtn = card.querySelector('button');
+    actionBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (owned) {
+        selectVehicleForLine(v);
+        shopModal.classList.add('hidden');
+        return;
+      }
+      if (state.coins < v.price) {
+        showToast(`Недостатньо монет! Потрібно ${v.price} монет (у вас ${state.coins}).`, true);
+        return;
+      }
+      state.coins -= v.price;
+      state.unlockedIds.push(v.id);
+      savePlayerProgress();
+      updateCoinsUI();
+      soundEngine.playCoinSound();
+      renderShopCards();
+      showToast(`Придбано борт № ${v.number} (${v.model})! Він доданий у Депо.`);
+    });
+
     shopGrid.appendChild(card);
   });
 }
-document.getElementById('btnShop').addEventListener('click', () => { renderShopCards(); shopModal.classList.remove('hidden'); });
-document.getElementById('btnCloseShop').addEventListener('click', () => shopModal.classList.add('hidden'));
+
+document.getElementById('btnShop').addEventListener('click', () => {
+  renderShopCards();
+  shopModal.classList.remove('hidden');
+});
+document.getElementById('btnCloseShop').addEventListener('click', () => {
+  shopModal.classList.add('hidden');
+});
 
 renderEnvChips();
 updateEnvBadge();
